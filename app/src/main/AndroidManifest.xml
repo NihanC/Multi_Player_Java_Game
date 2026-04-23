@@ -12,6 +12,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme._306">
         <activity
+            android:name=".VillageActivity"
+            android:exported="false" />
+        <activity
             android:name=".LoginPage"
             android:exported="true">
             <intent-filter>
