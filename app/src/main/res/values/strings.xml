@@ -1,4 +1,26 @@
 <resources>
-    <string name="app_name">306</string>
+    <string name="amethyst">306</string>
     <string name="title_activity_village">VillageActivity</string>
+
+    <!-- Village scene content descriptions (for accessibility) -->
+    <string name="market_desc">Market</string>
+    <string name="pond_desc">Pond</string>
+    <string name="house_desc">House</string>
+    <string name="forest_desc">Forest</string>
+    <string name="bank_desc">Bank</string>
+    <string name="mountain_desc">Mountain</string>
+    <string name="portal_desc">Magical portal</string>
+    <string name="character_desc">Player character</string>
+    <string name="settings_desc">Settings</string>
+
+    <!-- D-pad (only needed if you kept the D-pad layout) -->
+    <string name="up_desc">Move up</string>
+    <string name="down_desc">Move down</string>
+    <string name="left_desc">Move left</string>
+    <string name="right_desc">Move right</string>
+
+    <!-- Village HUD -->
+    <string name="village_title">village</string>
+    <string name="xp_label">XP</string>
+    <string name="gold_label">gold</string>
 </resources>
