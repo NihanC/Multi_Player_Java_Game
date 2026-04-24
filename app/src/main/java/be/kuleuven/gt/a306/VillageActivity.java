@@ -37,10 +37,10 @@ public class VillageActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_village);
 
-        //worldLayer = findViewById(R.id.worldLayer);
-        //character = findViewById(R.id.character);
-        //xpValue = findViewById(R.id.xpValue);
-        //goldValue = findViewById(R.id.goldValue);
+        worldLayer = findViewById(R.id.worldLayer);
+        character = findViewById(R.id.character);
+        xpValue = findViewById(R.id.xpValue);
+        goldValue = findViewById(R.id.goldValue);
 
         setupPortals();
         setupTapToMove();
