@@ -12,6 +12,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme._306">
         <activity
+            android:name=".PlayerHouse"
+            android:exported="false" />
+        <activity
             android:name=".NewUserActivity"
             android:exported="false" />
 
