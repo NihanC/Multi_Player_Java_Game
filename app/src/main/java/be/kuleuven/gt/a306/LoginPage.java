@@ -42,7 +42,6 @@ public class LoginPage extends AppCompatActivity {
             Intent intent = new Intent(this, VillageActivity.class);
             startActivity(intent);
         });
-
     }
 
     private void handleLogin() {
@@ -80,8 +79,6 @@ public class LoginPage extends AppCompatActivity {
         }
 
         Toast.makeText(this, "Login successful!", Toast.LENGTH_SHORT).show();
-
-
         goToVillageActivity();
     }
 

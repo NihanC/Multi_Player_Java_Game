@@ -12,6 +12,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme._306">
         <activity
+            android:name=".AvatarCustomActivity"
+            android:exported="false" />
+        <activity
             android:name=".PlayerHouse"
             android:exported="false" />
         <activity
@@ -31,7 +34,7 @@
             android:name=".BankActivity"
             android:exported="false"
             android:screenOrientation="landscape"
-            tools:ignore="LockedOrientationActivity,DiscouragedApi"/>
+            tools:ignore="LockedOrientationActivity,DiscouragedApi" />
         <activity
             android:name=".LoginPage"
             android:exported="true"
