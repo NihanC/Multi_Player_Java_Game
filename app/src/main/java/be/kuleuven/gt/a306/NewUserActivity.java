@@ -39,8 +39,8 @@ public class NewUserActivity extends AppCompatActivity {
     }
 
     private void handleRegister() {
-        String username = usernameField.getText().toString().trim();
-        String passwordInput = passwordField.getText().toString().trim();
+        String username = newUsernameField.getText().toString().trim();
+        String passwordInput = newPasswordField.getText().toString().trim();
         String confirmPasswordInput = confirmPasswordField.getText().toString().trim();
 
         if (username.isEmpty() || passwordInput.isEmpty() || confirmPasswordInput.isEmpty()) {
