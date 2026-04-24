@@ -14,8 +14,8 @@ import androidx.core.view.WindowInsetsCompat;
 
 public class NewUserActivity extends AppCompatActivity {
 
-    private EditText usernameField;
-    private EditText passwordField;
+    private EditText newUsernameField;
+    private EditText newPasswordField;
     private EditText confirmPasswordField;
     private Button registerButton;
 
@@ -30,8 +30,8 @@ public class NewUserActivity extends AppCompatActivity {
 
         dataBaseService = new DataBaseService();
 
-        usernameField = findViewById(R.id.usernameField);
-        passwordField = findViewById(R.id.passwordField);
+        newUsernameField = findViewById(R.id.newUsernameField);
+        newPasswordField = findViewById(R.id.newPasswordField);
         confirmPasswordField = findViewById(R.id.confirmPasswordField);
         registerButton = findViewById(R.id.registerButton);
 
