@@ -54,43 +54,75 @@ public class ForestMinigame extends AppCompatActivity {
     }
 
     private void showPopupTree(String text, View clickedView){
-        textTreeChop.setText(text);
-        textTreeChop.setX(clickedView.getX());
-        textTreeChop.setY(clickedView.getX()-50);
+        textTreeChop.animate().cancel();
 
-        textTreeChop.setAlpha(1f);
-        textTreeChop.setTranslationY(0f);
+        textTreeChop.setText(text);
         textTreeChop.setVisibility(View.VISIBLE);
+        textTreeChop.setAlpha(1f);
+
+        textTreeChop.measure(
+                View.MeasureSpec.UNSPECIFIED,
+                View.MeasureSpec.UNSPECIFIED
+        );
+
+        float centerX = clickedView.getX() + clickedView.getWidth() / 2f;
+        float centerY = clickedView.getY() + clickedView.getHeight() / 2f;
+
+        float startX = centerX + 50f;
+        float startY = centerY + 25f;
+
+        float endY = centerY - 75f;
+
+        textTreeChop.setX(startX);
+        textTreeChop.setY(startY);
 
         textTreeChop.animate()
-                .translationYBy(-100)
+                .x(startX)
+                .y(endY)
                 .alpha(0f)
                 .setDuration(1000)
                 .withEndAction(() -> {
                     textTreeChop.setVisibility(View.GONE);
                     textTreeChop.setAlpha(1f);
-                    textTreeChop.setTranslationY(0f);
                 })
                 .start();
+
+
+
+
     }
 
     private void showPopupBerry(String text, View clickedView){
-        textBerryGrab.setText(text);
-        textBerryGrab.setX(clickedView.getX());
-        textBerryGrab.setY(clickedView.getX()-50);
+        textBerryGrab.animate().cancel();
 
-        textBerryGrab.setAlpha(1f);
-        textBerryGrab.setTranslationY(0f);
+        textBerryGrab.setText(text);
         textBerryGrab.setVisibility(View.VISIBLE);
+        textBerryGrab.setAlpha(1f);
+
+        textBerryGrab.measure(
+                View.MeasureSpec.UNSPECIFIED,
+                View.MeasureSpec.UNSPECIFIED
+        );
+
+        float centerX = clickedView.getX() + clickedView.getWidth() / 2f;
+        float centerY = clickedView.getY() + clickedView.getHeight() / 2f;
+
+        float startX = centerX + 125f;
+        float startY = centerY + 25f;
+
+        float endY = centerY - 75f;
+
+        textBerryGrab.setX(startX);
+        textBerryGrab.setY(startY);
 
         textBerryGrab.animate()
-                .translationYBy(-100)
+                .x(startX)
+                .y(endY)
                 .alpha(0f)
                 .setDuration(1000)
                 .withEndAction(() -> {
                     textBerryGrab.setVisibility(View.GONE);
                     textBerryGrab.setAlpha(1f);
-                    textBerryGrab.setTranslationY(0f);
                 })
                 .start();
     }
