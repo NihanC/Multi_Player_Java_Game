@@ -16,7 +16,9 @@
             android:exported="false" />
         <activity
             android:name=".PotionBrewingActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:screenOrientation="landscape"
+            tools:ignore="LockedOrientationActivity,DiscouragedApi"/>
         <activity
             android:name=".PlayerHouse"
             android:exported="false" />
