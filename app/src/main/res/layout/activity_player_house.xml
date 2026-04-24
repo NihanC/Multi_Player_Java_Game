@@ -11,17 +11,22 @@
         android:id="@+id/houseBackground"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:srcCompat="@drawable/house_background"
-        tools:layout_editor_absoluteX="0dp"
+        android:contentDescription="@null"
         android:scaleType="centerCrop"
-        android:contentDescription="@null"/>
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:srcCompat="@drawable/house_background" />
 
     <ImageView
         android:id="@+id/houseBed"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        app:srcCompat="@drawable/bed_home"
-        tools:layout_editor_absoluteX="202dp"
-        tools:layout_editor_absoluteY="105dp" />
+        android:layout_marginStart="100dp"
+        android:layout_marginTop="100dp"
+        android:layout_marginEnd="100dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/bed_home" />
 </androidx.constraintlayout.widget.ConstraintLayout>
