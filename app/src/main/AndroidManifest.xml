@@ -16,9 +16,7 @@
             android:exported="false" />
         <activity
             android:name=".PotionBrewingActivity"
-            android:exported="false"
-            android:screenOrientation="landscape"
-            tools:ignore="LockedOrientationActivity,DiscouragedApi"/>
+            android:exported="false" />
         <activity
             android:name=".PlayerHouse"
             android:exported="false" />
@@ -33,6 +31,11 @@
         <activity
             android:name=".VillageActivity"
             android:exported="false"
+            android:screenOrientation="landscape"
+            tools:ignore="LockedOrientationActivity,DiscouragedApi" />
+        <activity
+            android:name=".ForestMinigame"
+            android:exported="true"
             android:screenOrientation="landscape"
             tools:ignore="LockedOrientationActivity,DiscouragedApi" />
         <activity
