@@ -1,0 +1,79 @@
+package be.kuleuven.gt.a306;
+
+import android.content.pm.ActivityInfo;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
+
+import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+public class NewUserActivity extends AppCompatActivity {
+
+    private EditText usernameField;
+    private EditText passwordField;
+    private EditText confirmPasswordField;
+    private Button registerButton;
+
+    private DataBaseService dataBaseService;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
+        EdgeToEdge.enable(this);
+        setContentView(R.layout.activity_new_user);
+
+        dataBaseService = new DataBaseService();
+
+        usernameField = findViewById(R.id.usernameField);
+        passwordField = findViewById(R.id.passwordField);
+        confirmPasswordField = findViewById(R.id.confirmPasswordField);
+        registerButton = findViewById(R.id.registerButton);
+
+        registerButton.setOnClickListener(v -> handleRegister());
+    }
+
+    private void handleRegister() {
+        String username = usernameField.getText().toString().trim();
+        String passwordInput = passwordField.getText().toString().trim();
+        String confirmPasswordInput = confirmPasswordField.getText().toString().trim();
+
+        if (username.isEmpty() || passwordInput.isEmpty() || confirmPasswordInput.isEmpty()) {
+            Toast.makeText(this, "Please fill in all fields.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (passwordInput.length() != 4 || confirmPasswordInput.length() != 4) {
+            Toast.makeText(this, "Password must be exactly 4 digits.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (!passwordInput.equals(confirmPasswordInput)) {
+            Toast.makeText(this, "Passwords do not match.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        int password;
+        try {
+            password = Integer.parseInt(passwordInput);
+        } catch (NumberFormatException e) {
+            Toast.makeText(this, "Password must be numeric.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        boolean usernameExists = dataBaseService.verifyUsername(username);
+        if (usernameExists) {
+            Toast.makeText(this, "Username already taken.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        dataBaseService.postNewUser(username, password);
+        Toast.makeText(this, "Account created! You can now log in.", Toast.LENGTH_SHORT).show();
+        finish(); // go back to LoginActivity
+    }
+}
