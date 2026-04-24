@@ -15,6 +15,9 @@
             android:name=".AvatarCustomActivity"
             android:exported="false" />
         <activity
+            android:name=".PotionBrewingActivity"
+            android:exported="false" />
+        <activity
             android:name=".PlayerHouse"
             android:exported="false" />
         <activity

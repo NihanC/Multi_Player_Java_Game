@@ -1,8 +1,8 @@
 package be.kuleuven.gt.a306;
 
 public enum MinigameType {
-    example(1, "example", LoginPage.class);
-//    POTION_BREWING(1, "Potion Brewing", PotionBrewingActivity.class),
+    example(0, "example", LoginPage.class),
+    POTION_BREWING(1, "Potion Brewing", PotionBrewingActivity.class);
 //    CONSTELLATION(2, "Constellation", ConstellationActivity.class),
 //    BANK(3, "Royal Bank", BankActivity.class),
 //    ENCHANTED_GARDEN(4, "Enchanted Garden", EnchantedGardenActivity.class),

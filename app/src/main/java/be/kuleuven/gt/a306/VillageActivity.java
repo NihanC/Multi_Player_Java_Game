@@ -4,6 +4,7 @@ import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
+import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.graphics.Rect;
 import android.os.Bundle;
@@ -49,7 +50,7 @@ public class VillageActivity extends AppCompatActivity {
     }
 
     private void setupPortals() {
-//        portals.add(new Portal(findViewById(R.id.market), MinigameType.POTION_BREWING));
+        portals.add(new Portal(findViewById(R.id.portalGreen), MinigameType.POTION_BREWING));
 //        portals.add(new Portal(findViewById(R.id.pond), MinigameType.CONSTELLATION));
 //        portals.add(new Portal(findViewById(R.id.bank), MinigameType.BANK));
 //        portals.add(new Portal(findViewById(R.id.forest), MinigameType.ENCHANTED_GARDEN));
@@ -63,6 +64,7 @@ public class VillageActivity extends AppCompatActivity {
      * Listen for taps on the world layer and walk the character to where the user tapped.
      * Using an OnTouchListener (rather than OnClickListener) gives us the exact tap coordinates.
      */
+    @SuppressLint("ClickableViewAccessibility")
     private void setupTapToMove() {
         worldLayer.setOnTouchListener((view, event) -> {
             if (event.getAction() == MotionEvent.ACTION_UP) {
@@ -122,23 +124,26 @@ public class VillageActivity extends AppCompatActivity {
 
     /** If the character ends up within trigger radius of a portal, launch its minigame. */
     private void checkPortalCollision() {
-        Rect charBounds = new Rect();
-        character.getHitRect(charBounds);
-        charBounds.offset(
-                (int) character.getTranslationX(),
-                (int) character.getTranslationY()
-        );
-        int charCenterX = charBounds.centerX();
-        int charCenterY = charBounds.centerY();
+        int[] charLoc = new int[2];
+        character.getLocationOnScreen(charLoc);
+        int charCenterX = charLoc[0] + character.getWidth() / 2;
+        int charCenterY = charLoc[1] + character.getHeight() / 2;
 
         for (Portal portal : portals) {
-            Rect portalBounds = new Rect();
-            portal.view.getHitRect(portalBounds);
-            int pdx = portalBounds.centerX() - charCenterX;
-            int pdy = portalBounds.centerY() - charCenterY;
+            int[] portalLoc = new int[2];
+            portal.view.getLocationOnScreen(portalLoc);
+            int portalCenterX = portalLoc[0] + portal.view.getWidth() / 2;
+            int portalCenterY = portalLoc[1] + portal.view.getHeight() / 2;
+
+            int pdx = portalCenterX - charCenterX;
+            int pdy = portalCenterY - charCenterY;
             double distance = Math.sqrt(pdx * pdx + pdy * pdy);
 
-            if (distance < PORTAL_TRIGGER_RADIUS_PX + portalBounds.width() / 2.0) {
+            android.util.Log.d("Village", "Char (" + charCenterX + "," + charCenterY +
+                    ") vs portal " + portal.minigameType + " (" + portalCenterX + "," + portalCenterY +
+                    "), distance=" + distance + ", trigger=" + (PORTAL_TRIGGER_RADIUS_PX + portal.view.getWidth() / 2.0));
+
+            if (distance < PORTAL_TRIGGER_RADIUS_PX + portal.view.getWidth() / 2.0) {
                 launchMinigame(portal.minigameType);
                 return;
             }
@@ -146,9 +151,7 @@ public class VillageActivity extends AppCompatActivity {
     }
 
     private void launchMinigame(MinigameType type) {
-        Intent intent = new Intent(this, MinigameLauncher.class);
-        intent.putExtra(MinigameLauncher.EXTRA_MINIGAME_TYPE, type.name());
-        startActivity(intent);
+        MinigameLauncher.launch(this, type);
     }
 
     private void refreshHud() {

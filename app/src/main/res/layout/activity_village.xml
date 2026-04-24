@@ -74,16 +74,16 @@ tools:context=".VillageActivity">
         android:id="@+id/mountain"
         android:layout_width="100dp"
         android:layout_height="80dp"
-        android:layout_marginStart="560dp"
+        android:layout_marginStart="600dp"
         android:layout_marginTop="290dp"
         android:contentDescription="@string/mountain_desc"
         android:src="@drawable/ic_mountain" />
 
     <ImageView
-        android:id="@+id/portalBlue"
+        android:id="@+id/portalGreen"
         android:layout_width="70dp"
         android:layout_height="70dp"
-        android:layout_marginStart="720dp"
+        android:layout_marginStart="570dp"
         android:layout_marginTop="230dp"
         android:contentDescription="@string/portal_desc"
         android:src="@drawable/ic_portal_green" />
@@ -92,8 +92,8 @@ tools:context=".VillageActivity">
         android:id="@+id/character"
         android:layout_width="50dp"
         android:layout_height="70dp"
-        android:layout_marginStart="380dp"
-        android:layout_marginTop="390dp"
+        android:layout_marginStart="350dp"
+        android:layout_marginTop="320dp"
         android:contentDescription="@string/character_desc"
         android:src="@drawable/ic_character" />
 </FrameLayout>
