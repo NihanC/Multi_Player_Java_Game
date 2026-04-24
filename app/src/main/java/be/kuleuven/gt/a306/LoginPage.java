@@ -26,7 +26,6 @@ public class LoginPage extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login_page);
         dataBaseService = new DataBaseService();

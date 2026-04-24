@@ -11,10 +11,9 @@
         android:id="@+id/loginBackground"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:contentDescription="@null"
-        android:scaleType="centerCrop"
         android:src="@drawable/login_background"
-        tools:layout_editor_absoluteY="49dp" />
+        android:scaleType="centerCrop"
+        android:contentDescription="@null" />
 
     <Button
         android:id="@+id/notSignedInButton"
@@ -63,10 +62,8 @@
         android:id="@+id/cheatButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="528dp"
-        android:layout_marginBottom="228dp"
-        android:text="cheatButton"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        android:text="Button"
+        tools:layout_editor_absoluteX="545dp"
+        tools:layout_editor_absoluteY="166dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
