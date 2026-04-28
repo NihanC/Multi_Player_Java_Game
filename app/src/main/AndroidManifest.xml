@@ -21,8 +21,10 @@
             android:name=".PlayerHouse"
             android:exported="false" />
         <activity
-            android:name=".NewUserActivity"
-            android:exported="false" />
+            android:name=".login.NewUserActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            tools:ignore="LockedOrientationActivity,DiscouragedApi"/>
 
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
@@ -44,7 +46,7 @@
             android:screenOrientation="landscape"
             tools:ignore="LockedOrientationActivity,DiscouragedApi" />
         <activity
-            android:name=".LoginPage"
+            android:name=".login.LoginPage"
             android:exported="true"
             android:screenOrientation="landscape"
             tools:ignore="LockedOrientationActivity,DiscouragedApi">

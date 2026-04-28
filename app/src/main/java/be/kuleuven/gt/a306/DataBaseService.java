@@ -1,17 +1,11 @@
 package be.kuleuven.gt.a306;
 
-import com.google.firebase.crashlytics.buildtools.reloc.org.apache.http.HttpRequest;
-
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
-import java.net.URI;
 import java.net.URL;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import org.json.JSONArray;
-import org.json.JSONObject;
 public class DataBaseService {
     private static final String BASE_URL = "https://studev.groept.be/api/a25pt306/";
     // --- GET Methods ---
@@ -23,7 +17,7 @@ public class DataBaseService {
      */
     public boolean verifyUsername(String username) {
         try {
-            URL url = new URL(BASE_URL + "/verifyUserName/" + username);
+            URL url = new URL(BASE_URL + "verifyUserName/" + username);
             HttpURLConnection connection = (HttpURLConnection) url.openConnection();
             connection.setRequestMethod("GET");
             connection.setRequestProperty("Accept", "application/json");
@@ -53,9 +47,9 @@ public class DataBaseService {
      * @param password the 4-digit integer password to verify
      * @return true if the password matches, false otherwise
      */
-    public boolean verifyPassword(String username, int password) {
+    public boolean verifyPassword(String username, String password) {
         try {
-            URL url = new URL(BASE_URL + "/verifyPassword/" + username);
+            URL url = new URL(BASE_URL + "verifyPassword/" + username +"/"+password);
             HttpURLConnection connection = (HttpURLConnection) url.openConnection();
             connection.setRequestMethod("GET");
             connection.setRequestProperty("Accept", "application/json");
@@ -90,7 +84,7 @@ public class DataBaseService {
      */
     public void postNewUser(String username, int password) {
         try {
-            URL url = new URL(BASE_URL + "/users/register");
+            URL url = new URL(BASE_URL + "registerNewUser");
             HttpURLConnection connection = (HttpURLConnection) url.openConnection();
             connection.setRequestMethod("POST");
             connection.setRequestProperty("Content-Type", "application/json");

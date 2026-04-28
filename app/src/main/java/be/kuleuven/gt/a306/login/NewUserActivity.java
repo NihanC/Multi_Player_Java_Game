@@ -1,4 +1,4 @@
-package be.kuleuven.gt.a306;
+package be.kuleuven.gt.a306.login;
 
 import android.content.pm.ActivityInfo;
 import android.os.Bundle;
@@ -8,9 +8,10 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+
+import be.kuleuven.gt.a306.DataBaseService;
+import be.kuleuven.gt.a306.R;
+import be.kuleuven.gt.a306.helperclass.HashUtil;
 
 public class NewUserActivity extends AppCompatActivity {
 
@@ -71,7 +72,7 @@ public class NewUserActivity extends AppCompatActivity {
             Toast.makeText(this, "Username already taken.", Toast.LENGTH_SHORT).show();
             return;
         }
-
+        String hashedPassword = HashUtil.hash(passwordInput);
         dataBaseService.postNewUser(username, password);
         Toast.makeText(this, "Account created! You can now log in.", Toast.LENGTH_SHORT).show();
         finish(); // go back to LoginActivity

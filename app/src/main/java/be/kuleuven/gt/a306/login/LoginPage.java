@@ -1,17 +1,22 @@
-package be.kuleuven.gt.a306;
+package be.kuleuven.gt.a306.login;
 
 import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-import android.content.pm.ActivityInfo;
+
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
+
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+import be.kuleuven.gt.a306.DataBaseService;
+import be.kuleuven.gt.a306.R;
+import be.kuleuven.gt.a306.VillageActivity;
+import be.kuleuven.gt.a306.helperclass.HashUtil;
 
 public class LoginPage extends AppCompatActivity {
 
@@ -66,20 +71,33 @@ public class LoginPage extends AppCompatActivity {
             return;
         }
 
-        boolean usernameExists = dataBaseService.verifyUsername(username);
-        if (!usernameExists) {
-            Toast.makeText(this, "Username not found.", Toast.LENGTH_SHORT).show();
-            return;
-        }
+        // Run network calls on a background thread
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        executor.execute(() -> {
+            boolean usernameExists = dataBaseService.verifyUsername(username);
 
-        boolean passwordCorrect = dataBaseService.verifyPassword(username, password);
-        if (!passwordCorrect) {
-            Toast.makeText(this, "Incorrect password.", Toast.LENGTH_SHORT).show();
-            return;
-        }
+            runOnUiThread(() -> {
+                if (!usernameExists) {
+                    Toast.makeText(this, "Username not found.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
 
-        Toast.makeText(this, "Login successful!", Toast.LENGTH_SHORT).show();
-        goToVillageActivity();
+                // Check password on background thread too
+                executor.execute(() -> {
+                    String hashedPassword = HashUtil.hash(passwordInput);
+                    boolean passwordCorrect = dataBaseService.verifyPassword(username, hashedPassword);
+
+                    runOnUiThread(() -> {
+                        if (!passwordCorrect) {
+                            Toast.makeText(this, "Incorrect password.", Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        Toast.makeText(this, "Login successful!", Toast.LENGTH_SHORT).show();
+                        goToVillageActivity();
+                    });
+                });
+            });
+        });
     }
 
     private void goToNewUserPage() {
