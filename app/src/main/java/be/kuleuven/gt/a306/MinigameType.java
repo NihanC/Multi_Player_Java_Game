@@ -1,5 +1,7 @@
 package be.kuleuven.gt.a306;
 
+import be.kuleuven.gt.a306.login.LoginPage;
+
 public enum MinigameType {
     example(0, "example", LoginPage.class),
     POTION_BREWING(1, "Potion Brewing", PotionBrewingActivity.class);
