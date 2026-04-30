@@ -2,12 +2,17 @@ package be.kuleuven.gt.a306.login;
 
 import android.content.pm.ActivityInfo;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import be.kuleuven.gt.a306.DataBaseService;
 import be.kuleuven.gt.a306.R;
@@ -66,15 +71,29 @@ public class NewUserActivity extends AppCompatActivity {
             Toast.makeText(this, "Password must be numeric.", Toast.LENGTH_SHORT).show();
             return;
         }
+        registerButton.setEnabled(false);
 
-        boolean usernameExists = dataBaseService.verifyUsername(username);
-        if (usernameExists) {
-            Toast.makeText(this, "Username already taken.", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        String hashedPassword = HashUtil.hash(passwordInput);
-        dataBaseService.postNewUser(username, hashedPassword);
-        Toast.makeText(this, "Account created! You can now log in.", Toast.LENGTH_SHORT).show();
-        finish(); // go back to LoginActivity
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        Handler mainHandler = new Handler(Looper.getMainLooper());
+        executor.execute(() -> {
+            // --- background thread: do network here ---
+            boolean usernameExists = dataBaseService.verifyUsername(username);
+
+            mainHandler.post(() -> {
+                // --- back on UI thread: update the UI ---
+                registerButton.setEnabled(true);
+
+                if (usernameExists) {
+                    Toast.makeText(this, "Username already taken.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                String hashedPassword = HashUtil.hash(passwordInput);
+                // Fire-and-forget post (no UI update needed after)
+                executor.execute(() -> dataBaseService.postNewUser(username, hashedPassword, 0, 0, 1));
+
+                Toast.makeText(this, "Account created! You can now log in.", Toast.LENGTH_SHORT).show();
+                finish();
+            });
+        });
     }
 }

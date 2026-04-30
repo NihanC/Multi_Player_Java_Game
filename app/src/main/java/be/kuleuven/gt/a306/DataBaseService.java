@@ -82,15 +82,19 @@ public class DataBaseService {
      * @param username the new user's username
      * @param password the new user's 4-digit integer password
      */
-    public void postNewUser(String username, String password) {
+    public void postNewUser(String username, String password, int point, int gold, int village_id) {
         try {
-            URL url = new URL(BASE_URL + "registerNewUser");
+            URL url = new URL(BASE_URL + "registerNewUser/"+username+"/"+password+"/"+point+"/"+gold+"/"+village_id);
             HttpURLConnection connection = (HttpURLConnection) url.openConnection();
             connection.setRequestMethod("POST");
             connection.setRequestProperty("Content-Type", "application/json");
             connection.setDoOutput(true);
 
-            String body = "{\"username\": \"" + username + "\", \"password\": " + password + "}";
+            String body = "{\"username\": \"" + username + "\", " +
+                    "\"password\": \"" + password + "\", " +
+                    "\"points\": " + point + ", " +
+                    "\"gold\": " + gold + ", " +
+                    "\"village\": " + village_id + "}";
 
             OutputStream os = connection.getOutputStream();
             os.write(body.getBytes());
