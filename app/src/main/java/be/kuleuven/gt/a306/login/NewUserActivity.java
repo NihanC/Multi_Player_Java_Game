@@ -73,7 +73,7 @@ public class NewUserActivity extends AppCompatActivity {
             return;
         }
         String hashedPassword = HashUtil.hash(passwordInput);
-        dataBaseService.postNewUser(username, password);
+        dataBaseService.postNewUser(username, hashedPassword);
         Toast.makeText(this, "Account created! You can now log in.", Toast.LENGTH_SHORT).show();
         finish(); // go back to LoginActivity
     }

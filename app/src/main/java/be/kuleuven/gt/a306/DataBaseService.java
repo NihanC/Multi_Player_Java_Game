@@ -82,7 +82,7 @@ public class DataBaseService {
      * @param username the new user's username
      * @param password the new user's 4-digit integer password
      */
-    public void postNewUser(String username, int password) {
+    public void postNewUser(String username, String password) {
         try {
             URL url = new URL(BASE_URL + "registerNewUser");
             HttpURLConnection connection = (HttpURLConnection) url.openConnection();
