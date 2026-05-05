@@ -25,7 +25,7 @@ public class NewUserActivity extends AppCompatActivity {
     private EditText confirmPasswordField;
     private Button registerButton;
 
-    private DataBaseService dataBaseService;
+    private DataBaseService db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -34,7 +34,7 @@ public class NewUserActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_new_user);
 
-        dataBaseService = new DataBaseService();
+        this.db = new DataBaseService(this);
 
         newUsernameField = findViewById(R.id.newUsernameField);
         newPasswordField = findViewById(R.id.newPasswordField);
@@ -63,37 +63,31 @@ public class NewUserActivity extends AppCompatActivity {
             Toast.makeText(this, "Passwords do not match.", Toast.LENGTH_SHORT).show();
             return;
         }
+//
+//        int password;
+//        try {
+//            password = Integer.parseInt(passwordInput);
+//        } catch (NumberFormatException e) {
+//            Toast.makeText(this, "Password must be numeric.", Toast.LENGTH_SHORT).show();
+//            return;
+//        }
 
-        int password;
-        try {
-            password = Integer.parseInt(passwordInput);
-        } catch (NumberFormatException e) {
-            Toast.makeText(this, "Password must be numeric.", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        registerButton.setEnabled(false);
-
-        ExecutorService executor = Executors.newSingleThreadExecutor();
-        Handler mainHandler = new Handler(Looper.getMainLooper());
-        executor.execute(() -> {
-            // --- background thread: do network here ---
-            boolean usernameExists = dataBaseService.verifyUsername(username);
-
-            mainHandler.post(() -> {
-                // --- back on UI thread: update the UI ---
-                registerButton.setEnabled(true);
-
+        db.verifyUsername(username, new DataBaseService.VolleyCallback() {
+            @Override
+            public void onSuccess(boolean usernameExists) {
                 if (usernameExists) {
-                    Toast.makeText(this, "Username already taken.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(NewUserActivity.this, "Username already taken.", Toast.LENGTH_SHORT).show();
                     return;
                 }
                 String hashedPassword = HashUtil.hash(passwordInput);
-                // Fire-and-forget post (no UI update needed after)
-                executor.execute(() -> dataBaseService.postNewUser(username, hashedPassword, 0, 0, 1));
-
-                Toast.makeText(this, "Account created! You can now log in.", Toast.LENGTH_SHORT).show();
+                db.postNewUser(username, hashedPassword, 0, 0, 1);
+                Toast.makeText(NewUserActivity.this, "Account created! You can now log in.", Toast.LENGTH_SHORT).show();
                 finish();
-            });
+            }
+            @Override
+            public void onFailure(String error) {
+                Toast.makeText(NewUserActivity.this, "Error in signing up: " + error, Toast.LENGTH_SHORT).show();
+            }
         });
     }
 }

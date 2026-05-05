@@ -12,7 +12,6 @@ public enum MinigameType {
 //    MEMORY_BALL(6, "Princess's Memory Ball", MemoryBallActivity.class),
 //    TEA_PARTY(7, "Tea Party Seating", TeaPartyActivity.class),
 //    MAGIC_MIRROR(8, "Magic Mirror", MagicMirrorActivity.class);
-
     private final int minigameId;
     private final String displayName;
     private final Class<?> activityClass;
