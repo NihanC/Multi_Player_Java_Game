@@ -10,16 +10,23 @@
         android:label="@string/amethyst"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme._306">
+        android:theme="@style/Theme._306"
+        android:largeHeap="true">
         <activity
             android:name=".AvatarCustomActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:screenOrientation="landscape"
+            tools:ignore="LockedOrientationActivity,DiscouragedApi"/>
         <activity
             android:name=".PotionBrewingActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:screenOrientation="landscape"
+            tools:ignore="LockedOrientationActivity,DiscouragedApi"/>
         <activity
             android:name=".PlayerHouse"
-            android:exported="false" />
+            android:exported="false"
+            android:screenOrientation="landscape"
+            tools:ignore="LockedOrientationActivity,DiscouragedApi"/>
         <activity
             android:name=".login.NewUserActivity"
             android:exported="false"
