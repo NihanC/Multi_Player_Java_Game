@@ -16,6 +16,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.constraintlayout.widget.ConstraintLayout;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,7 +26,7 @@ public class VillageActivity extends AppCompatActivity {
     private static final long MIN_DURATION_MS = 120;       // don't animate absurdly fast for tiny taps
     private static final int PORTAL_TRIGGER_RADIUS_PX = 60;
 
-    private FrameLayout worldLayer;
+    private ConstraintLayout worldLayer;
     private ImageView character;
     private TextView xpValue;
     private TextView goldValue;
@@ -40,24 +41,16 @@ public class VillageActivity extends AppCompatActivity {
 
         worldLayer = findViewById(R.id.worldLayer);
         character = findViewById(R.id.character);
-        xpValue = findViewById(R.id.xpValue);
-        goldValue = findViewById(R.id.goldValue);
 
         setupPortals();
         setupTapToMove();
 //        setupSettingsButton();
-        refreshHud();
+//        refreshHud();
     }
 
     private void setupPortals() {
         portals.add(new Portal(findViewById(R.id.portalGreen), MinigameType.POTION_BREWING));
-//        portals.add(new Portal(findViewById(R.id.pond), MinigameType.CONSTELLATION));
-//        portals.add(new Portal(findViewById(R.id.bank), MinigameType.BANK));
         portals.add(new Portal(findViewById(R.id.forest), MinigameType.FOREST));
-//        portals.add(new Portal(findViewById(R.id.mountain), MinigameType.TROLL_RIDDLE));
-//        portals.add(new Portal(findViewById(R.id.houseUpper), MinigameType.MEMORY_BALL));
-//        portals.add(new Portal(findViewById(R.id.houseLower), MinigameType.TEA_PARTY));
-//        portals.add(new Portal(findViewById(R.id.portalBlue), MinigameType.MAGIC_MIRROR));
     }
 
     /**
@@ -154,15 +147,15 @@ public class VillageActivity extends AppCompatActivity {
         MinigameLauncher.launch(this, type);
     }
 
-    private void refreshHud() {
-        xpValue.setText(String.valueOf(PlayerState.getInstance().getXp()));
-        goldValue.setText(String.valueOf(PlayerState.getInstance().getGold()));
-    }
+//    private void refreshHud() {
+//        xpValue.setText(String.valueOf(PlayerState.getInstance().getXp()));
+//        goldValue.setText(String.valueOf(PlayerState.getInstance().getGold()));
+//    }
 
     @Override
     protected void onResume() {
         super.onResume();
-        refreshHud();
+//        refreshHud();
     }
 
     private static class Portal {

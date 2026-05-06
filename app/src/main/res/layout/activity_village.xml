@@ -8,176 +8,239 @@ android:layout_height="match_parent"
 android:background="@drawable/village_background"
 tools:context=".VillageActivity">
 
-<!-- World layer: receives taps for movement, contains all world objects -->
-<FrameLayout
-    android:id="@+id/worldLayer"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:clickable="true"
-    android:focusable="true">
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/worldLayer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="true"
+        android:focusable="true">
 
-    <ImageView
-        android:id="@+id/market"
-        android:layout_width="80dp"
-        android:layout_height="80dp"
-        android:layout_marginStart="24dp"
-        android:layout_marginTop="140dp"
-        android:contentDescription="@string/market_desc"
-        android:src="@drawable/ic_market" />
+        <ImageView
+            android:id="@+id/market"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:layout_constraintWidth_percent="0.11"
+            app:layout_constraintDimensionRatio="1:1"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintHorizontal_bias="0.05"
+            app:layout_constraintVertical_bias="0.50"
+            android:contentDescription="@string/market_desc"
+            android:src="@drawable/ic_market" />
 
-    <ImageView
-        android:id="@+id/pond"
-        android:layout_width="100dp"
-        android:layout_height="70dp"
-        android:layout_marginStart="180dp"
-        android:layout_marginTop="110dp"
-        android:contentDescription="@string/pond_desc"
-        android:src="@drawable/ic_pond" />
+        <ImageView
+            android:id="@+id/pond"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:layout_constraintWidth_percent="0.14"
+            app:layout_constraintDimensionRatio="10:7"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintHorizontal_bias="0.18"
+            app:layout_constraintVertical_bias="0.20"
+            android:contentDescription="@string/pond_desc"
+            android:src="@drawable/ic_pond" />
 
-    <ImageView
-        android:id="@+id/houseUpper"
-        android:layout_width="70dp"
-        android:layout_height="80dp"
-        android:layout_marginStart="440dp"
-        android:layout_marginTop="70dp"
-        android:contentDescription="@string/house_desc"
-        android:src="@drawable/ic_house" />
+        <ImageView
+            android:id="@+id/houseUpper"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:contentDescription="@string/house_desc"
+            android:src="@drawable/ic_house"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintDimensionRatio="7:8"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.351"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.464"
+            app:layout_constraintWidth_percent="0.10" />
 
-    <ImageView
-        android:id="@+id/forest"
-        android:layout_width="120dp"
-        android:layout_height="100dp"
-        android:layout_marginStart="600dp"
-        android:layout_marginTop="100dp"
-        android:contentDescription="@string/forest_desc"
-        android:src="@drawable/ic_forest" />
+        <ImageView
+            android:id="@+id/forest"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:contentDescription="@string/forest_desc"
+            android:src="@drawable/ic_forest"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintDimensionRatio="6:5"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.93"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.325"
+            app:layout_constraintWidth_percent="0.18" />
 
-    <ImageView
-        android:id="@+id/bank"
-        android:layout_width="110dp"
-        android:layout_height="100dp"
-        android:layout_marginStart="380dp"
-        android:layout_marginTop="200dp"
-        android:contentDescription="@string/bank_desc"
-        android:src="@drawable/ic_bank" />
+        <ImageView
+            android:id="@+id/bank"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:contentDescription="@string/bank_desc"
+            android:src="@drawable/ic_bank"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintDimensionRatio="10:10"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.523"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.518"
+            app:layout_constraintWidth_percent="0.13" />
 
-    <ImageView
-        android:id="@+id/houseLower"
-        android:layout_width="70dp"
-        android:layout_height="80dp"
-        android:layout_marginStart="240dp"
-        android:layout_marginTop="280dp"
-        android:contentDescription="@string/house_desc"
-        android:src="@drawable/ic_house" />
+        <ImageView
+            android:id="@+id/houseLower"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:layout_constraintWidth_percent="0.10"
+            app:layout_constraintDimensionRatio="7:8"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintHorizontal_bias="0.26"
+            app:layout_constraintVertical_bias="0.85"
+            android:contentDescription="@string/house_desc"
+            android:src="@drawable/ic_house" />
 
-    <ImageView
-        android:id="@+id/mountain"
-        android:layout_width="100dp"
-        android:layout_height="80dp"
-        android:layout_marginStart="600dp"
-        android:layout_marginTop="290dp"
-        android:contentDescription="@string/mountain_desc"
-        android:src="@drawable/ic_mountain" />
+        <ImageView
+            android:id="@+id/mountain"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:contentDescription="@string/mountain_desc"
+            android:src="@drawable/ic_mountain"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintDimensionRatio="10:8"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.887"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.878"
+            app:layout_constraintWidth_percent="0.14" />
 
-    <ImageView
-        android:id="@+id/portalGreen"
-        android:layout_width="70dp"
-        android:layout_height="70dp"
-        android:layout_marginStart="570dp"
-        android:layout_marginTop="230dp"
-        android:contentDescription="@string/portal_desc"
-        android:src="@drawable/ic_portal_green" />
+        <ImageView
+            android:id="@+id/portalGreen"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:contentDescription="@string/portal_desc"
+            android:src="@drawable/ic_portal_green"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintDimensionRatio="1:1"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.724"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.639"
+            app:layout_constraintWidth_percent="0.10" />
 
-    <ImageView
-        android:id="@+id/character"
-        android:layout_width="50dp"
-        android:layout_height="70dp"
-        android:layout_marginStart="350dp"
-        android:layout_marginTop="320dp"
-        android:contentDescription="@string/character_desc"
-        android:src="@drawable/ic_character" />
-</FrameLayout>
+        <ImageView
+            android:id="@+id/character"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:contentDescription="@string/character_desc"
+            android:src="@drawable/ic_character"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintDimensionRatio="5:7"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.395"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.852"
+            app:layout_constraintWidth_percent="0.07" />
 
-<!-- HUD layer: top bar with title, XP, gold, settings -->
-<LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_gravity="top"
-    android:orientation="horizontal"
-    android:padding="12dp"
-    android:gravity="center_vertical">
+        <TextView
+            android:id="@+id/villageTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_pill"
+            android:paddingHorizontal="32dp"
+            android:paddingVertical="8dp"
+            android:text="@string/village_title"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.53"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.04000002" />
 
-    <View
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
-
-    <TextView
-        android:id="@+id/sceneTitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_pill"
-        android:paddingHorizontal="24dp"
-        android:paddingVertical="8dp"
-        android:text="@string/village_title"
-        android:textSize="20sp"
-        android:textStyle="bold" />
-
-    <View
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
-
+    </androidx.constraintlayout.widget.ConstraintLayout>
     <LinearLayout
-        android:layout_width="wrap_content"
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_pill"
+        android:layout_gravity="top"
         android:orientation="horizontal"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="8dp"
+        android:padding="12dp"
         android:gravity="center_vertical">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <!-- Spacer to push the title toward the center -->
+        <Space
+            android:layout_width="102dp"
             android:layout_height="wrap_content"
-            android:text="@string/xp_label"
-            android:textSize="14sp" />
+            android:layout_weight="1" />
 
-        <TextView
-            android:id="@+id/xpValue"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
-            android:layout_marginEnd="16dp"
-            android:text="0"
-            android:textColor="#2E6BE6"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+        <!-- Village title pill -->
 
-        <TextView
-            android:layout_width="wrap_content"
+        <Space
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="@string/gold_label"
-            android:textSize="14sp" />
+            android:layout_weight="1" />
 
-        <TextView
-            android:id="@+id/goldValue"
+        <!-- XP / Gold / Settings pill -->
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
-            android:text="0"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:background="@drawable/bg_pill"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="8dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/xp_label"
+                android:textStyle="bold"
+                android:layout_marginEnd="6dp" />
+
+            <TextView
+                android:id="@+id/xpValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0"
+                android:textColor="#E07A1F"
+                android:textStyle="bold"
+                android:layout_marginEnd="16dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/gold_label"
+                android:textStyle="bold"
+                android:layout_marginEnd="6dp" />
+
+            <TextView
+                android:id="@+id/goldValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0"
+                android:textColor="#E07A1F"
+                android:textStyle="bold"
+                android:layout_marginEnd="12dp" />
+
+            <ImageButton
+                android:id="@+id/settingsButton"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="@string/settings_desc"
+                android:src="@drawable/ic_settings" />
+
+        </LinearLayout>
+
     </LinearLayout>
-
-    <ImageButton
-        android:id="@+id/settingsButton"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_marginStart="12dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/settings_desc"
-        android:src="@drawable/ic_settings" />
-</LinearLayout>
-
 </FrameLayout>

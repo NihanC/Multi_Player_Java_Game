@@ -10,9 +10,6 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-
 import be.kuleuven.gt.a306.DataBaseService;
 import be.kuleuven.gt.a306.R;
 import be.kuleuven.gt.a306.VillageActivity;
@@ -25,15 +22,14 @@ public class LoginPage extends AppCompatActivity {
     private Button loginButton;
     private Button notSignedInButton;
     private Button cheatButton;
-
-    private DataBaseService dataBaseService;
+    private DataBaseService db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login_page);
-        dataBaseService = new DataBaseService();
+        this.db = new DataBaseService(this);
 
         usernameField = findViewById(R.id.usernameField);
         passwordField = findViewById(R.id.passwordField);
@@ -43,15 +39,13 @@ public class LoginPage extends AppCompatActivity {
 
         loginButton.setOnClickListener(v -> handleLogin());
         notSignedInButton.setOnClickListener(v -> goToNewUserPage());
-        cheatButton.setOnClickListener(v -> {
-            Intent intent = new Intent(this, VillageActivity.class);
-            startActivity(intent);
-        });
+        cheatButton.setOnClickListener(v -> goToVillageActivity());
     }
 
     private void handleLogin() {
         String username = usernameField.getText().toString().trim();
         String passwordInput = passwordField.getText().toString().trim();
+        String hashedPassword = HashUtil.hash(passwordInput);
 
         if (username.isEmpty() || passwordInput.isEmpty()) {
             Toast.makeText(this, "Please fill in all fields.", Toast.LENGTH_SHORT).show();
@@ -63,40 +57,46 @@ public class LoginPage extends AppCompatActivity {
             return;
         }
 
-        int password;
         try {
-            password = Integer.parseInt(passwordInput);
+            Integer.parseInt(passwordInput);
         } catch (NumberFormatException e) {
             Toast.makeText(this, "Password must be numeric.", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        // Run network calls on a background thread
-        ExecutorService executor = Executors.newSingleThreadExecutor();
-        executor.execute(() -> {
-            boolean usernameExists = dataBaseService.verifyUsername(username);
-
-            runOnUiThread(() -> {
+        // Volley handles background threading automatically.
+        db.verifyUsername(username, new DataBaseService.VolleyCallback() {
+            @Override
+            public void onSuccess(boolean usernameExists) {
                 if (!usernameExists) {
-                    Toast.makeText(this, "Username not found.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(LoginPage.this, "Username not found.", Toast.LENGTH_SHORT).show();
                     return;
                 }
 
-                // Check password on background thread too
-                executor.execute(() -> {
-                    String hashedPassword = HashUtil.hash(passwordInput);
-                    boolean passwordCorrect = dataBaseService.verifyPassword(username, hashedPassword);
-
-                    runOnUiThread(() -> {
+                // --- Step 2: Verify password (nested inside username success) ---
+                db.verifyPassword(username, hashedPassword, new DataBaseService.VolleyCallback() {
+                    @Override
+                    public void onSuccess(boolean passwordCorrect) {
                         if (!passwordCorrect) {
-                            Toast.makeText(this, "Incorrect password.", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(LoginPage.this, "Incorrect password.", Toast.LENGTH_SHORT).show();
                             return;
                         }
-                        Toast.makeText(this, "Login successful!", Toast.LENGTH_SHORT).show();
+                        // --- Step 3: Both checks passed, go to village ---
+                        Toast.makeText(LoginPage.this, "Login successful!", Toast.LENGTH_SHORT).show();
                         goToVillageActivity();
-                    });
+                    }
+
+                    @Override
+                    public void onFailure(String error) {
+                        Toast.makeText(LoginPage.this, "Error verifying password: " + error, Toast.LENGTH_SHORT).show();
+                    }
                 });
-            });
+            }
+
+            @Override
+            public void onFailure(String error) {
+                Toast.makeText(LoginPage.this, "Error verifying username: " + error, Toast.LENGTH_SHORT).show();
+            }
         });
     }
 
@@ -104,10 +104,9 @@ public class LoginPage extends AppCompatActivity {
         Intent intent = new Intent(this, NewUserActivity.class);
         startActivity(intent);
     }
-    private void goToVillageActivity(){
+
+    private void goToVillageActivity() {
         Intent intent = new Intent(this, VillageActivity.class);
         startActivity(intent);
     }
-
-
 }

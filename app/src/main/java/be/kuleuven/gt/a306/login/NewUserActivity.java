@@ -2,12 +2,17 @@ package be.kuleuven.gt.a306.login;
 
 import android.content.pm.ActivityInfo;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import be.kuleuven.gt.a306.DataBaseService;
 import be.kuleuven.gt.a306.R;
@@ -20,7 +25,7 @@ public class NewUserActivity extends AppCompatActivity {
     private EditText confirmPasswordField;
     private Button registerButton;
 
-    private DataBaseService dataBaseService;
+    private DataBaseService db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -29,7 +34,7 @@ public class NewUserActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_new_user);
 
-        dataBaseService = new DataBaseService();
+        this.db = new DataBaseService(this);
 
         newUsernameField = findViewById(R.id.newUsernameField);
         newPasswordField = findViewById(R.id.newPasswordField);
@@ -58,23 +63,31 @@ public class NewUserActivity extends AppCompatActivity {
             Toast.makeText(this, "Passwords do not match.", Toast.LENGTH_SHORT).show();
             return;
         }
+//
+//        int password;
+//        try {
+//            password = Integer.parseInt(passwordInput);
+//        } catch (NumberFormatException e) {
+//            Toast.makeText(this, "Password must be numeric.", Toast.LENGTH_SHORT).show();
+//            return;
+//        }
 
-        int password;
-        try {
-            password = Integer.parseInt(passwordInput);
-        } catch (NumberFormatException e) {
-            Toast.makeText(this, "Password must be numeric.", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        boolean usernameExists = dataBaseService.verifyUsername(username);
-        if (usernameExists) {
-            Toast.makeText(this, "Username already taken.", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        String hashedPassword = HashUtil.hash(passwordInput);
-        dataBaseService.postNewUser(username, password);
-        Toast.makeText(this, "Account created! You can now log in.", Toast.LENGTH_SHORT).show();
-        finish(); // go back to LoginActivity
+        db.verifyUsername(username, new DataBaseService.VolleyCallback() {
+            @Override
+            public void onSuccess(boolean usernameExists) {
+                if (usernameExists) {
+                    Toast.makeText(NewUserActivity.this, "Username already taken.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                String hashedPassword = HashUtil.hash(passwordInput);
+                db.postNewUser(username, hashedPassword, 0, 0, 1);
+                Toast.makeText(NewUserActivity.this, "Account created! You can now log in.", Toast.LENGTH_SHORT).show();
+                finish();
+            }
+            @Override
+            public void onFailure(String error) {
+                Toast.makeText(NewUserActivity.this, "Error in signing up: " + error, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 }
