@@ -47,6 +47,7 @@
             android:exported="true"
             android:screenOrientation="landscape"
             tools:ignore="LockedOrientationActivity,DiscouragedApi" />
+        <activity android:name=".MarketActivity" />
         <activity
             android:name=".BankActivity"
             android:exported="false"
