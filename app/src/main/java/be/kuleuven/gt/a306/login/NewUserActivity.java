@@ -36,6 +36,12 @@ public class NewUserActivity extends AppCompatActivity {
 
         this.db = new DataBaseService(this);
 
+        Button backButton = findViewById(R.id.backToLogin);
+
+        backButton.setOnClickListener(v -> {
+            finish();
+        });
+
         newUsernameField = findViewById(R.id.newUsernameField);
         newPasswordField = findViewById(R.id.newPasswordField);
         confirmPasswordField = findViewById(R.id.confirmPasswordField);

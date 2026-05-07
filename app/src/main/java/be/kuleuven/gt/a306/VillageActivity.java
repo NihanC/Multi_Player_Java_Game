@@ -27,6 +27,9 @@ public class VillageActivity extends AppCompatActivity {
     private static final int PORTAL_TRIGGER_RADIUS_PX = 60;
 
     private final List<View> marketPortals = new ArrayList<>();
+
+    private final List<View> bankPortals = new ArrayList<>();
+    private final List<View> housePortals = new ArrayList<>();
     private ConstraintLayout worldLayer;
     private ImageView character;
     private TextView xpValue;
@@ -52,7 +55,11 @@ public class VillageActivity extends AppCompatActivity {
     private void setupPortals() {
         portals.add(new Portal(findViewById(R.id.portalGreen), MinigameType.POTION_BREWING));
         portals.add(new Portal(findViewById(R.id.forest), MinigameType.FOREST));
+        portals.add(new Portal(findViewById(R.id.pond), MinigameType.FISHING));
         marketPortals.add(findViewById(R.id.market));
+        bankPortals.add(findViewById(R.id.bank));
+        housePortals.add(findViewById(R.id.houseLower));
+
     }
 
     /**
@@ -156,6 +163,44 @@ public class VillageActivity extends AppCompatActivity {
 
             if (distance < PORTAL_TRIGGER_RADIUS_PX + marketView.getWidth() / 2.0) {
                 Intent intent = new Intent(this, MarketActivity.class);
+                startActivity(intent);
+                return;
+            }
+        }
+
+        for (View bankView : bankPortals) {
+            int[] bankLoc = new int[2];
+            bankView.getLocationOnScreen(bankLoc);
+            int bankCenterX = bankLoc[0] + bankView.getWidth() / 2;
+            int bankCenterY = bankLoc[1] + bankView.getHeight() / 2;
+
+            int bdx = bankCenterX - charCenterX;
+            int bdy = bankCenterY - charCenterY;
+            double distance = Math.sqrt(bdx * bdx + bdy * bdy);
+
+            if (distance < PORTAL_TRIGGER_RADIUS_PX + bankView.getWidth() / 2.0) {
+                Intent intent = new Intent(this, BankActivity.class);
+                startActivity(intent);
+                return;
+            }
+        }
+
+        for (View houseView : housePortals) {
+
+            int[] houseLoc = new int[2];
+            houseView.getLocationOnScreen(houseLoc);
+
+            int houseCenterX = houseLoc[0] + houseView.getWidth() / 2;
+            int houseCenterY = houseLoc[1] + houseView.getHeight() / 2;
+
+            int hdx = houseCenterX - charCenterX;
+            int hdy = houseCenterY - charCenterY;
+
+            double distance = Math.sqrt(hdx * hdx + hdy * hdy);
+
+            if (distance < PORTAL_TRIGGER_RADIUS_PX + houseView.getWidth() / 2.0) {
+
+                Intent intent = new Intent(this, PlayerHouse.class);
                 startActivity(intent);
                 return;
             }

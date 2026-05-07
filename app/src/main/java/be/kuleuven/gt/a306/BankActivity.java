@@ -34,6 +34,12 @@ public class BankActivity extends AppCompatActivity {
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
         setContentView(R.layout.activity_bank);
 
+        ImageView bankIcon = findViewById(R.id.bankIcon);
+
+        bankIcon.setOnClickListener(v -> {
+            finish();
+        });
+
         if (getIntent().hasExtra("username")) {
             currentUser = getIntent().getStringExtra("username");
         }

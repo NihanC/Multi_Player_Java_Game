@@ -2,6 +2,7 @@ package be.kuleuven.gt.a306;
 
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
@@ -33,6 +34,12 @@ public class ForestMinigame extends AppCompatActivity {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
+        });
+
+        Button toVillage = findViewById(R.id.forestToVillage);
+
+        toVillage.setOnClickListener(v -> {
+            finish();
         });
 
         textTreeChop=findViewById(R.id.treeChopText);

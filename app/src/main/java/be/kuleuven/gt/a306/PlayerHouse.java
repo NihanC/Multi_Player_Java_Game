@@ -2,6 +2,8 @@ package be.kuleuven.gt.a306;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
 import android.widget.ImageView;
 
 import androidx.activity.EdgeToEdge;
@@ -24,9 +26,15 @@ public class PlayerHouse extends AppCompatActivity {
             return insets;
         });
 
-        ImageView bed = findViewById(R.id.houseBed);
+        Button toVillage = findViewById(R.id.houseToVillage);
 
-        bed.setOnClickListener(v -> {
+        toVillage.setOnClickListener(v -> {
+            finish();
+        });
+
+        View drawerClickArea = findViewById(R.id.drawerClickArea);
+
+        drawerClickArea.setOnClickListener(v -> {
             Intent intent = new Intent(this, AvatarCustomActivity.class);
             startActivity(intent);
         });
