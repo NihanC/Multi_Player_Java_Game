@@ -26,6 +26,7 @@ public class VillageActivity extends AppCompatActivity {
     private static final long MIN_DURATION_MS = 120;       // don't animate absurdly fast for tiny taps
     private static final int PORTAL_TRIGGER_RADIUS_PX = 60;
 
+    private final List<View> marketPortals = new ArrayList<>();
     private ConstraintLayout worldLayer;
     private ImageView character;
     private TextView xpValue;
@@ -51,6 +52,7 @@ public class VillageActivity extends AppCompatActivity {
     private void setupPortals() {
         portals.add(new Portal(findViewById(R.id.portalGreen), MinigameType.POTION_BREWING));
         portals.add(new Portal(findViewById(R.id.forest), MinigameType.FOREST));
+        marketPortals.add(findViewById(R.id.market));
     }
 
     /**
@@ -138,6 +140,23 @@ public class VillageActivity extends AppCompatActivity {
 
             if (distance < PORTAL_TRIGGER_RADIUS_PX + portal.view.getWidth() / 2.0) {
                 launchMinigame(portal.minigameType);
+                return;
+            }
+        }
+
+        for (View marketView : marketPortals) {
+            int[] marketLoc = new int[2];
+            marketView.getLocationOnScreen(marketLoc);
+            int marketCenterX = marketLoc[0] + marketView.getWidth() / 2;
+            int marketCenterY = marketLoc[1] + marketView.getHeight() / 2;
+
+            int mdx = marketCenterX - charCenterX;
+            int mdy = marketCenterY - charCenterY;
+            double distance = Math.sqrt(mdx * mdx + mdy * mdy);
+
+            if (distance < PORTAL_TRIGGER_RADIUS_PX + marketView.getWidth() / 2.0) {
+                Intent intent = new Intent(this, MarketActivity.class);
+                startActivity(intent);
                 return;
             }
         }
