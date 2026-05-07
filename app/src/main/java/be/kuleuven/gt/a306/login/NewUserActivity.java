@@ -80,9 +80,18 @@ public class NewUserActivity extends AppCompatActivity {
                     return;
                 }
                 String hashedPassword = HashUtil.hash(passwordInput);
-                db.postNewUser(username, hashedPassword, 0, 0, 1);
-                Toast.makeText(NewUserActivity.this, "Account created! You can now log in.", Toast.LENGTH_LONG).show();
-                finish();
+                db.postNewUser(username, hashedPassword, 0, 0, 1, new DataBaseService.VolleyCallback() {
+                    @Override
+                    public void onSuccess(boolean result) {
+                        Toast.makeText(NewUserActivity.this, "Account created! You can now log in.", Toast.LENGTH_LONG).show();
+                        finish();
+                    }
+
+                    @Override
+                    public void onFailure(String error) {
+                        Toast.makeText(NewUserActivity.this, "Registration failed: " + error, Toast.LENGTH_LONG).show();
+                    }
+                });
             }
             @Override
             public void onFailure(String error) {

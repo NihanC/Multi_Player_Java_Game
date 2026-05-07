@@ -62,29 +62,40 @@ public class DataBaseService {
         requestQueue.add(request);
     }
 
-    public void postNewUser(String username, String password, int point, int gold, int village_id) {
-        String url = BASE_URL + "registerNewUser/" + username + "/" + password + "/" + point + "/" + gold + "/" + village_id;
+    public void postNewUser(String username, String password, int points, int gold, int village, VolleyCallback callback) {
+        String url = BASE_URL + "registerNewUser/" + username + "/" + password + "/" + points + "/" + gold + "/" + village;
 
         StringRequest stringRequest = new StringRequest(
-                Request.Method.POST,
+                Request.Method.GET,
                 url,
-                response -> Log.d("Volley", "User registered successfully: " + response),
-                error -> Log.e("Volley", "Error registering user: " + error.toString())
+                response -> {
+                   // Log.d("Volley", "User registered successfully: " + response);
+                    Log.d("Volley_RAW", "Raw response: " + response);
+                    callback.onSuccess(true);},
+                error -> {
+                    //Log.e("Volley", "Error registering user: " + error.toString());
+                    Log.e("Volley_ERROR", "Error: " + error.toString());
+                    if (error.networkResponse != null) {
+                        Log.e("Volley_ERROR", "Status code: " + error.networkResponse.statusCode);
+                        Log.e("Volley_ERROR", "Response body: " + new String(error.networkResponse.data));
+                    }
+                    callback.onFailure(error.toString()); }
         ) {
-            @Override
-            public byte[] getBody() {
-                String body = "{\"username\": \"" + username + "\", " +
-                        "\"password\": \"" + password + "\", " +
-                        "\"points\": " + point + ", " +
-                        "\"gold\": " + gold + ", " +
-                        "\"village\": " + village_id + "}";
-                return body.getBytes();
-            }
+//            @Override
+//            public byte[] getBody() {
+//                String body = "{\"username\": \"" + username + "\", " +
+//                        "\"password\": \"" + password + "\", " +
+//                        "\"points\": " + points + ", " +
+//                        "\"gold\": " + gold + ", " +
+//                        "\"village\": " + village + "}";
+//                Log.d("Volley_BODY", "Sending body: " + body);  // Log what we're sending
+//                return body.getBytes();
+//            }
 
-            @Override
-            public String getBodyContentType() {
-                return "application/json";
-            }
+//            @Override
+//            public String getBodyContentType() {
+//                return "application/json";
+//            }
         };
 
         requestQueue.add(stringRequest);
