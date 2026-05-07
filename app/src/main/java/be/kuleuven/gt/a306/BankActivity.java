@@ -235,6 +235,7 @@ public class BankActivity extends AppCompatActivity {
             case "potion": return R.drawable.ic_potion;
             case "crystal": return R.drawable.ic_crystal;
             case "money_bag": return R.drawable.ic_money_bag;
+            case "fish": return R.drawable.ic_fish1;
             default: return R.drawable.ic_settings;
         }
     }

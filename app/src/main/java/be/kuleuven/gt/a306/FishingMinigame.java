@@ -59,7 +59,7 @@ public class FishingMinigame extends AppCompatActivity {
         GridLayout gridLayout = findViewById(R.id.fishingGrid);
         gridLayout.removeAllViews();
 
-        int tileSize = dpToPx(60);
+        int tileSize = dpToPx(50);
 
         for (int row = 0; row < GRID_SIZE; row++) {
             for (int col = 0; col < GRID_SIZE; col++) {
@@ -228,7 +228,7 @@ public class FishingMinigame extends AppCompatActivity {
         int fishToSave = fishEarned;
         new Thread(() -> {
             DataBaseService db = new DataBaseService(this);
-            db.sendItem("system", currentUser, "fish", fishToSave);
+            db.addFishToInventory(currentUser, fishToSave);
         }).start();
     }
 

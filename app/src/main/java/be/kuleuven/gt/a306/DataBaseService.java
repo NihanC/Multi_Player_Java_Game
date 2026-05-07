@@ -177,5 +177,19 @@ public class DataBaseService {
         }
     }
 
+    public void addFishToInventory(String username, int quantity) {
+        try {
+            URL url = new URL(BASE_URL + "addFishToInventory/" + username + "/" + quantity);
+            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+            connection.setRequestMethod("GET");
+            connection.setRequestProperty("Accept", "application/json");
+            connection.connect();
+            connection.getResponseCode();
+            connection.disconnect();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
 
 }
