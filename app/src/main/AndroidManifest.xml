@@ -54,6 +54,11 @@
             android:screenOrientation="landscape"
             tools:ignore="LockedOrientationActivity,DiscouragedApi" />
         <activity
+            android:name=".FishingMinigame"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            tools:ignore="LockedOrientationActivity,DiscouragedApi"/>
+        <activity
             android:name=".login.LoginPage"
             android:exported="true"
             android:screenOrientation="landscape"

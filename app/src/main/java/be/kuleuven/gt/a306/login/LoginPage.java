@@ -11,6 +11,7 @@ import android.widget.EditText;
 import android.widget.Toast;
 
 import be.kuleuven.gt.a306.DataBaseService;
+import be.kuleuven.gt.a306.FishingMinigame;
 import be.kuleuven.gt.a306.R;
 import be.kuleuven.gt.a306.VillageActivity;
 import be.kuleuven.gt.a306.helperclass.HashUtil;
@@ -106,7 +107,7 @@ public class LoginPage extends AppCompatActivity {
     }
 
     private void goToVillageActivity() {
-        Intent intent = new Intent(this, VillageActivity.class);
+        Intent intent = new Intent(this, FishingMinigame.class);
         startActivity(intent);
     }
 }
