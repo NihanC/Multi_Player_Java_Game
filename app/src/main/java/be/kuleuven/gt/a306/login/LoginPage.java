@@ -107,7 +107,7 @@ public class LoginPage extends AppCompatActivity {
     }
 
     private void goToVillageActivity() {
-        Intent intent = new Intent(this, FishingMinigame.class);
+        Intent intent = new Intent(this, VillageActivity.class);
         startActivity(intent);
     }
 }
