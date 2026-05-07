@@ -227,7 +227,7 @@ public class FishingMinigame extends AppCompatActivity {
     private void saveFishToDatabase() {
         int fishToSave = fishEarned;
         new Thread(() -> {
-            DataBaseService db = new DataBaseService();
+            DataBaseService db = new DataBaseService(this);
             db.sendItem("system", currentUser, "fish", fishToSave);
         }).start();
     }

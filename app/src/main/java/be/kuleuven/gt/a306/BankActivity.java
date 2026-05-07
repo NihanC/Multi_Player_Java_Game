@@ -66,7 +66,7 @@ public class BankActivity extends AppCompatActivity {
 
     private void loadInventoryFromDatabase() {
         new Thread(() -> {
-            DataBaseService db = new DataBaseService();
+            DataBaseService db = new DataBaseService(this);
             JSONArray items = db.getInventory(currentUser);
             runOnUiThread(() -> {
                 try {
@@ -90,7 +90,7 @@ public class BankActivity extends AppCompatActivity {
 
     private void loadPostBoxFromDatabase() {
         new Thread(() -> {
-            DataBaseService db = new DataBaseService();
+            DataBaseService db = new DataBaseService(this);
             JSONArray items = db.getPostBox(currentUser);
             runOnUiThread(() -> {
                 try {
@@ -117,7 +117,7 @@ public class BankActivity extends AppCompatActivity {
 
     private void loadFriendsFromDatabase() {
         new Thread(() -> {
-            DataBaseService db = new DataBaseService();
+            DataBaseService db = new DataBaseService(this);
             JSONArray result = db.getFriends(currentUser);
             runOnUiThread(() -> {
                 try {
@@ -210,7 +210,7 @@ public class BankActivity extends AppCompatActivity {
                 .setItems(friends, (dialog, which) -> {
                     String friendName = friends[which];
                     new Thread(() -> {
-                        DataBaseService db = new DataBaseService();
+                        DataBaseService db = new DataBaseService(this);
                         db.sendItem(currentUser, friendName, selectedItem, 1);
                         runOnUiThread(() -> {
                             Toast.makeText(this, selectedItem + " sent to " + friendName + "! 🎉", Toast.LENGTH_SHORT).show();
