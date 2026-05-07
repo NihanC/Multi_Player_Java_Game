@@ -22,5 +22,5 @@
     <!-- Village HUD -->
     <string name="village_title">village</string>
     <string name="xp_label">XP</string>
-    <string name="gold_label">gold</string>
+    <string name="wood_label">wood</string>
 </resources>
