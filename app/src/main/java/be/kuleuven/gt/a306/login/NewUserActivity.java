@@ -50,17 +50,17 @@ public class NewUserActivity extends AppCompatActivity {
         String confirmPasswordInput = confirmPasswordField.getText().toString().trim();
 
         if (username.isEmpty() || passwordInput.isEmpty() || confirmPasswordInput.isEmpty()) {
-            Toast.makeText(this, "Please fill in all fields.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Please fill in all fields.", Toast.LENGTH_LONG).show();
             return;
         }
 
         if (passwordInput.length() != 4 || confirmPasswordInput.length() != 4) {
-            Toast.makeText(this, "Password must be exactly 4 digits.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Password must be exactly 4 digits.", Toast.LENGTH_LONG).show();
             return;
         }
 
         if (!passwordInput.equals(confirmPasswordInput)) {
-            Toast.makeText(this, "Passwords do not match.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Passwords do not match.", Toast.LENGTH_LONG).show();
             return;
         }
 //
@@ -76,17 +76,17 @@ public class NewUserActivity extends AppCompatActivity {
             @Override
             public void onSuccess(boolean usernameExists) {
                 if (usernameExists) {
-                    Toast.makeText(NewUserActivity.this, "Username already taken.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(NewUserActivity.this, "Username already taken.", Toast.LENGTH_LONG).show();
                     return;
                 }
                 String hashedPassword = HashUtil.hash(passwordInput);
                 db.postNewUser(username, hashedPassword, 0, 0, 1);
-                Toast.makeText(NewUserActivity.this, "Account created! You can now log in.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(NewUserActivity.this, "Account created! You can now log in.", Toast.LENGTH_LONG).show();
                 finish();
             }
             @Override
             public void onFailure(String error) {
-                Toast.makeText(NewUserActivity.this, "Error in signing up: " + error, Toast.LENGTH_SHORT).show();
+                Toast.makeText(NewUserActivity.this, "Error in signing up: " + error, Toast.LENGTH_LONG).show();
             }
         });
     }

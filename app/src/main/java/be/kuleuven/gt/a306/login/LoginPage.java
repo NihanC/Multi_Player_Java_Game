@@ -57,12 +57,12 @@ public class LoginPage extends AppCompatActivity {
             return;
         }
 
-        try {
-            Integer.parseInt(passwordInput);
-        } catch (NumberFormatException e) {
-            Toast.makeText(this, "Password must be numeric.", Toast.LENGTH_SHORT).show();
-            return;
-        }
+//        try {
+//            Integer.parseInt(passwordInput);
+//        } catch (NumberFormatException e) {
+//            Toast.makeText(this, "Password must be numeric.", Toast.LENGTH_SHORT).show();
+//            return;
+//        }
 
         // Volley handles background threading automatically.
         db.verifyUsername(username, new DataBaseService.VolleyCallback() {

@@ -57,8 +57,8 @@ public class DataBaseService {
         requestQueue.add(request);
     }
 
-    public void postNewUser(String username, String password, int point, int gold, int village_id) {
-        String url = BASE_URL + "registerNewUser/" + username + "/" + password + "/" + point + "/" + gold + "/" + village_id;
+    public void postNewUser(String username, String password, int points, int gold, int village) {
+        String url = BASE_URL + "registerNewUser/" + username + "/" + password + "/" + points + "/" + gold + "/" + village;
 
         StringRequest stringRequest = new StringRequest(
                 Request.Method.POST,
@@ -70,9 +70,9 @@ public class DataBaseService {
             public byte[] getBody() {
                 String body = "{\"username\": \"" + username + "\", " +
                         "\"password\": \"" + password + "\", " +
-                        "\"points\": " + point + ", " +
+                        "\"points\": " + points + ", " +
                         "\"gold\": " + gold + ", " +
-                        "\"village\": " + village_id + "}";
+                        "\"village\": " + village + "}";
                 return body.getBytes();
             }
 
