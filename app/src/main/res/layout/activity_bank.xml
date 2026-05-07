@@ -95,6 +95,7 @@
             android:scrollbars="none">
 
             <LinearLayout
+                android:id="@+id/inventorySlots"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
@@ -213,6 +214,7 @@
             android:scrollbars="none">
 
             <LinearLayout
+                android:id="@+id/postBoxSlots"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"

@@ -5,7 +5,8 @@ import be.kuleuven.gt.a306.login.LoginPage;
 public enum MinigameType {
     example(0, "example", LoginPage.class),
     POTION_BREWING(1, "Potion Brewing", PotionBrewingActivity.class),
-    FOREST(2, "Forest", ForestMinigame.class);
+    FOREST(2, "Forest", ForestMinigame.class),
+    FISHING(3, "Fishing", FishingMinigame.class);
 //    BANK(3, "Royal Bank", BankActivity.class),
 //    ENCHANTED_GARDEN(4, "Enchanted Garden", EnchantedGardenActivity.class),
 //    TROLL_RIDDLE(5, "Troll's Riddle", TrollRiddleActivity.class),
