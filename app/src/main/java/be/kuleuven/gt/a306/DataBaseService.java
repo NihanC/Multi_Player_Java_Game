@@ -8,6 +8,7 @@ import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 
 import org.json.JSONArray;
+import org.json.JSONObject;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -62,6 +63,46 @@ public class DataBaseService {
         requestQueue.add(request);
     }
 
+    public void fetchPlayerStats(String username, PlayerStatsCallback callback) {
+        String url = BASE_URL + "getPlayerStats/" + username;
+
+        StringRequest request = new StringRequest(
+                Request.Method.GET,
+                url,
+                response -> {
+                    try {
+                        JSONArray jsonArray = new JSONArray(response);
+                        if (jsonArray.length() == 0) {
+                            callback.onFailure("No stats found for user " + username);
+                            return;
+                        }
+                        JSONObject row = jsonArray.getJSONObject(0);
+                        int xp = row.getInt("points");
+                        int gold = row.getInt("gold");
+                        callback.onSuccess(xp, gold);
+                    } catch (Exception e) {
+                        callback.onFailure(e.toString());
+                    }
+                },
+                error -> callback.onFailure(error.toString())
+        );
+
+        requestQueue.add(request);
+    }
+
+    public void updatePlayerStats(String username, int xp, int gold, VolleyCallback callback) {
+        String url = BASE_URL + "updatePlayerStats/" + username + "/" + xp + "/" + gold;
+
+        StringRequest request = new StringRequest(
+                Request.Method.GET,
+                url,
+                response -> callback.onSuccess(true),
+                error -> callback.onFailure(error.toString())
+        );
+
+        requestQueue.add(request);
+    }
+
     public void postNewUser(String username, String password, int points, int gold, int village, VolleyCallback callback) {
         String url = BASE_URL + "registerNewUser/" + username + "/" + password + "/" + points + "/" + gold + "/" + village;
 
@@ -69,7 +110,7 @@ public class DataBaseService {
                 Request.Method.GET,
                 url,
                 response -> {
-                   // Log.d("Volley", "User registered successfully: " + response);
+                    // Log.d("Volley", "User registered successfully: " + response);
                     Log.d("Volley_RAW", "Raw response: " + response);
                     callback.onSuccess(true);},
                 error -> {
@@ -106,6 +147,13 @@ public class DataBaseService {
         void onSuccess(boolean result);
         void onFailure(String error);
     }
+
+    // Callback interface for fetching player stats (XP + gold)
+    public interface PlayerStatsCallback {
+        void onSuccess(int xp, int gold);
+        void onFailure(String error);
+    }
+
     public JSONArray getInventory(String username) {
         try {
             URL url = new URL(BASE_URL + "getInventory/" + username);
@@ -190,6 +238,28 @@ public class DataBaseService {
             e.printStackTrace();
         }
     }
+    public void collectItem(int itemId) {
+        try {
+            // First decrease quantity
+            URL url = new URL(BASE_URL + "collectItem/" + itemId);
+            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+            connection.setRequestMethod("GET");
+            connection.connect();
+            connection.getResponseCode();
+            connection.disconnect();
+
+            // Then clean up empty rows
+            URL url2 = new URL(BASE_URL + "cleanPostBox");
+            HttpURLConnection connection2 = (HttpURLConnection) url2.openConnection();
+            connection2.setRequestMethod("GET");
+            connection2.connect();
+            connection2.getResponseCode();
+            connection2.disconnect();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+    }
 
 
-}

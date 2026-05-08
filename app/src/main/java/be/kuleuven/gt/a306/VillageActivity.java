@@ -20,6 +20,7 @@ import androidx.constraintlayout.widget.ConstraintLayout;
 
 import java.util.ArrayList;
 import java.util.List;
+
 public class VillageActivity extends AppCompatActivity {
 
     private static final float PIXELS_PER_SECOND = 300f;   // character walking speed
@@ -27,7 +28,6 @@ public class VillageActivity extends AppCompatActivity {
     private static final int PORTAL_TRIGGER_RADIUS_PX = 60;
 
     private final List<View> marketPortals = new ArrayList<>();
-
     private final List<View> bankPortals = new ArrayList<>();
     private final List<View> housePortals = new ArrayList<>();
     private ConstraintLayout worldLayer;
@@ -45,11 +45,13 @@ public class VillageActivity extends AppCompatActivity {
 
         worldLayer = findViewById(R.id.worldLayer);
         character = findViewById(R.id.character);
+        xpValue = findViewById(R.id.xpValue);
+        goldValue = findViewById(R.id.goldValue);
 
         setupPortals();
         setupTapToMove();
 //        setupSettingsButton();
-//        refreshHud();
+        refreshHud();
     }
 
     private void setupPortals() {
@@ -59,18 +61,13 @@ public class VillageActivity extends AppCompatActivity {
         marketPortals.add(findViewById(R.id.market));
         bankPortals.add(findViewById(R.id.bank));
         housePortals.add(findViewById(R.id.houseLower));
-
     }
 
-    /**
-     * Listen for taps on the world layer and walk the character to where the user tapped.
-     * Using an OnTouchListener (rather than OnClickListener) gives us the exact tap coordinates.
-     */
     @SuppressLint("ClickableViewAccessibility")
     private void setupTapToMove() {
         worldLayer.setOnTouchListener((view, event) -> {
             if (event.getAction() == MotionEvent.ACTION_UP) {
-                view.performClick();  // accessibility
+                view.performClick();
                 walkTo(event.getX(), event.getY());
                 return true;
             }
@@ -83,27 +80,19 @@ public class VillageActivity extends AppCompatActivity {
 //        settings.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
 //    }
 
-    /**
-     * Animate the character to (targetX, targetY), then check for portal collisions.
-     * Cancels any in-progress walk first so the character always goes to the latest tap.
-     */
     private void walkTo(float targetX, float targetY) {
         if (currentAnimation != null && currentAnimation.isRunning()) {
             currentAnimation.cancel();
         }
 
-        // Center the character's feet on the tap, not its top-left corner
         float destX = targetX - character.getWidth() / 2f;
         float destY = targetY - character.getHeight();
 
-        // Convert from parent coordinates to translation offsets
-        // (translationX/Y is relative to the view's layout position)
         float currentAbsX = character.getLeft() + character.getTranslationX();
         float currentAbsY = character.getTop() + character.getTranslationY();
         float translationTargetX = destX - character.getLeft();
         float translationTargetY = destY - character.getTop();
 
-        // Duration proportional to distance — short taps resolve quickly, long walks take longer
         float dx = destX - currentAbsX;
         float dy = destY - currentAbsY;
         float distance = (float) Math.sqrt(dx * dx + dy * dy);
@@ -124,7 +113,6 @@ public class VillageActivity extends AppCompatActivity {
         currentAnimation.start();
     }
 
-    /** If the character ends up within trigger radius of a portal, launch its minigame. */
     private void checkPortalCollision() {
         int[] charLoc = new int[2];
         character.getLocationOnScreen(charLoc);
@@ -186,7 +174,6 @@ public class VillageActivity extends AppCompatActivity {
         }
 
         for (View houseView : housePortals) {
-
             int[] houseLoc = new int[2];
             houseView.getLocationOnScreen(houseLoc);
 
@@ -195,11 +182,9 @@ public class VillageActivity extends AppCompatActivity {
 
             int hdx = houseCenterX - charCenterX;
             int hdy = houseCenterY - charCenterY;
-
             double distance = Math.sqrt(hdx * hdx + hdy * hdy);
 
             if (distance < PORTAL_TRIGGER_RADIUS_PX + houseView.getWidth() / 2.0) {
-
                 Intent intent = new Intent(this, PlayerHouse.class);
                 startActivity(intent);
                 return;
@@ -211,15 +196,15 @@ public class VillageActivity extends AppCompatActivity {
         MinigameLauncher.launch(this, type);
     }
 
-//    private void refreshHud() {
-//        xpValue.setText(String.valueOf(PlayerState.getInstance().getXp()));
-//        goldValue.setText(String.valueOf(PlayerState.getInstance().getGold()));
-//    }
+    private void refreshHud() {
+        xpValue.setText(String.valueOf(PlayerState.getInstance().getXp()));
+        goldValue.setText(String.valueOf(PlayerState.getInstance().getGold()));
+    }
 
     @Override
     protected void onResume() {
         super.onResume();
-//        refreshHud();
+        refreshHud();
     }
 
     private static class Portal {

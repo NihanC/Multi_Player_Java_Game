@@ -24,6 +24,8 @@ public class BankActivity extends AppCompatActivity {
     private ArrayList<String> postBoxItemNames = new ArrayList<>();
     private ArrayList<Integer> postBoxItems = new ArrayList<>();
     private ArrayList<String> postBoxSenders = new ArrayList<>();
+    private ArrayList<Integer> postBoxQuantities = new ArrayList<>();
+    private ArrayList<Integer> postBoxIds = new ArrayList<>();
     private LinearLayout inventoryLayout;
     private LinearLayout postBoxLayout;
     private String currentUser = "testuser";
@@ -33,12 +35,6 @@ public class BankActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
         setContentView(R.layout.activity_bank);
-
-        ImageView bankIcon = findViewById(R.id.bankIcon);
-
-        bankIcon.setOnClickListener(v -> {
-            finish();
-        });
 
         if (getIntent().hasExtra("username")) {
             currentUser = getIntent().getStringExtra("username");
@@ -103,13 +99,19 @@ public class BankActivity extends AppCompatActivity {
                     postBoxItems.clear();
                     postBoxItemNames.clear();
                     postBoxSenders.clear();
+                    postBoxQuantities.clear();
+                    postBoxIds.clear();
                     if (items != null) {
                         for (int i = 0; i < items.length(); i++) {
                             JSONObject obj = items.getJSONObject(i);
                             String name = obj.getString("item");
                             String sender = obj.getString("from_username");
+                            int quantity = obj.getInt("quantity");
+                            int id = obj.getInt("id");
                             postBoxItemNames.add(name);
                             postBoxSenders.add(sender);
+                            postBoxQuantities.add(quantity);
+                            postBoxIds.add(id);
                             postBoxItems.add(getImageForItem(name));
                         }
                     }
@@ -180,22 +182,58 @@ public class BankActivity extends AppCompatActivity {
                 int imageRes = postBoxItems.get(i);
                 String itemName = postBoxItemNames.get(i);
                 String sender = postBoxSenders.get(i);
+                int quantity = postBoxQuantities.get(i);
+
+                // Add image
                 slot.addView(createImageView(imageRes));
+
+                // Add quantity badge
+                TextView badge = new TextView(this);
+                FrameLayout.LayoutParams badgeParams = new FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.WRAP_CONTENT,
+                        FrameLayout.LayoutParams.WRAP_CONTENT
+                );
+                badgeParams.gravity = Gravity.BOTTOM | Gravity.END;
+                badge.setLayoutParams(badgeParams);
+                badge.setText(String.valueOf(quantity));
+                badge.setTextColor(0xFFFFFFFF);
+                badge.setTextSize(10);
+                badge.setBackgroundColor(0xFF5C3A1E);
+                badge.setPadding(4, 2, 4, 2);
+                slot.addView(badge);
+
                 final int index = i;
-                slot.setOnClickListener(v -> onPostBoxSlotClicked(slot, imageRes, itemName, sender, index));
+                slot.setOnClickListener(v -> onPostBoxSlotClicked(slot, imageRes, itemName, sender, quantity, index));
             }
             postBoxLayout.addView(slot);
         }
     }
 
-    private void onPostBoxSlotClicked(FrameLayout slot, int imageRes, String itemName, String sender, int index) {
+    private void onPostBoxSlotClicked(FrameLayout slot, int imageRes, String itemName, String sender, int quantity, int index) {
         new AlertDialog.Builder(this)
                 .setTitle("Collect Item")
-                .setMessage("Add " + itemName + " from " + sender + " to your inventory?")
-                .setPositiveButton("Collect", (dialog, which) -> {
-                    postBoxItems.remove(index);
-                    postBoxItemNames.remove(index);
-                    postBoxSenders.remove(index);
+                .setMessage("Add 1 " + itemName + " from " + sender + " to your inventory?\n(" + quantity + " remaining)")
+                .setPositiveButton("Collect 1", (dialog, which) -> {
+                    // Update database
+                    int itemId = postBoxIds.get(index);
+                    new Thread(() -> {
+                        DataBaseService db = new DataBaseService(this);
+                        db.collectItem(itemId);
+                    }).start();
+
+                    // Update local data
+                    if (quantity - 1 <= 0) {
+                        // Remove slot if no more items
+                        postBoxItems.remove(index);
+                        postBoxItemNames.remove(index);
+                        postBoxSenders.remove(index);
+                        postBoxQuantities.remove(index);
+                        postBoxIds.remove(index);
+                    } else {
+                        // Decrease quantity
+                        postBoxQuantities.set(index, quantity - 1);
+                    }
+
                     inventoryItems.add(imageRes);
                     inventoryItemNames.add(itemName);
                     refreshInventory();
