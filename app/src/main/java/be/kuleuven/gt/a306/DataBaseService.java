@@ -238,6 +238,29 @@ public class DataBaseService {
             e.printStackTrace();
         }
     }
+    public void collectItem(int itemId) {
+        try {
+            // First decrease quantity
+            URL url = new URL(BASE_URL + "collectItem/" + itemId);
+            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+            connection.setRequestMethod("GET");
+            connection.connect();
+            connection.getResponseCode();
+            connection.disconnect();
+
+            // Then clean up empty rows
+            URL url2 = new URL(BASE_URL + "cleanPostBox");
+            HttpURLConnection connection2 = (HttpURLConnection) url2.openConnection();
+            connection2.setRequestMethod("GET");
+            connection2.connect();
+            connection2.getResponseCode();
+            connection2.disconnect();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+    }
 
 
 }
