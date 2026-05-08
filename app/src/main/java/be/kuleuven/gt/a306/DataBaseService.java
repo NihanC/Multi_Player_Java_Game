@@ -102,8 +102,8 @@ public class DataBaseService {
         requestQueue.add(request);
     }
 
-    public void postNewUser(String username, String password, int points, int gold, int village, VolleyCallback callback) {
-        String url = BASE_URL + "registerNewUser/" + username + "/" + password + "/" + points + "/" + gold + "/" + village;
+    public void postNewUser(String username, String password, int points, int village, int wood, int berry, int fish, VolleyCallback callback) {
+        String url = BASE_URL + "registerNewUser/" + username + "/" + password + "/" + points  + "/" + village+"/"+ wood+"/"+berry+"/"+fish;
 
         StringRequest stringRequest = new StringRequest(
                 Request.Method.GET,
