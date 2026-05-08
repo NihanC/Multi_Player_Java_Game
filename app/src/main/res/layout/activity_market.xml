@@ -8,22 +8,6 @@
     android:background="@drawable/the_market_background">
 
 
-    <TextView
-        android:id="@+id/goldText"
-        android:layout_width="106dp"
-        android:layout_height="47dp"
-        android:layout_margin="16dp"
-        android:background="#F8EAC8"
-        android:padding="10dp"
-        android:text="Gold: 0"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.958"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.051" />
 
     <Button
         android:id="@+id/backButton"
@@ -97,6 +81,21 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="0.3" />
 
+    <TextView
+        android:id="@+id/inventoryPanel"
+        android:layout_width="150dp"
+        android:layout_height="110dp"
+        android:background="#F8EAC8"
+        android:padding="8dp"
+        android:text="Resources"
+        android:textSize="14sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.94"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.05" />
+
     <View
         android:id="@+id/abandonedStall"
         android:layout_width="177dp"
@@ -123,47 +122,117 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="0.932" />
 
+
     <LinearLayout
-        android:id="@+id/inventoryBox"
-        android:layout_width="324dp"
-        android:layout_height="264dp"
-        android:layout_gravity="bottom|right"
-        android:layout_margin="20dp"
-        android:background="#EAD7A4"
-        android:visibility="gone"
+        android:id="@+id/shopBox"
+        android:layout_width="560dp"
+        android:layout_height="260dp"
         android:orientation="vertical"
+        android:background="#D8AA78"
         android:padding="10dp"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.498"
+        app:layout_constraintHorizontal_bias="0.50"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.496">
+        app:layout_constraintVertical_bias="0.50">
 
         <TextView
-            android:id="@+id/inventoryPanel"
+            android:id="@+id/shopTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Inventory"
-            android:textSize="16sp"
-            tools:layout_editor_absoluteX="96dp"
-            tools:layout_editor_absoluteY="127dp" />
+            android:text="Shop"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="#3B2412" />
+
+        <LinearLayout
+            android:id="@+id/shopGrid"
+            android:layout_width="match_parent"
+            android:layout_height="120dp"
+            android:orientation="horizontal" />
 
         <Button
-            android:id="@+id/sellBerriesButton"
-            android:layout_width="159dp"
-            android:layout_height="38dp"
-            android:text="Sell berry +2 gold"
-            tools:layout_editor_absoluteX="531dp"
-            tools:layout_editor_absoluteY="340dp" />
-
-        <Button
-            android:id="@+id/sellWoodButton"
+            android:id="@+id/closeShopButton"
             android:layout_width="wrap_content"
-            android:layout_height="38dp"
-            android:text="Sell wood +3 gold"
-            tools:layout_editor_absoluteX="528dp"
-            tools:layout_editor_absoluteY="299dp" />
+            android:layout_height="wrap_content"
+            android:text="Close" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/myStallBox"
+        android:layout_width="620dp"
+        android:layout_height="300dp"
+        android:orientation="vertical"
+        android:background="#D8AA78"
+        android:padding="10dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.50"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.50">
+
+        <TextView
+            android:id="@+id/myStallTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Your stall"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="#3B2412" />
+
+        <TextView
+            android:id="@+id/myStallResources"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Berries: 0 | Wood: 0 | Fish: 0"
+            android:textSize="14sp"
+            android:textColor="#3B2412" />
+
+        <LinearLayout
+            android:id="@+id/myInventoryGrid"
+            android:layout_width="match_parent"
+            android:layout_height="90dp"
+            android:orientation="horizontal" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="100dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <FrameLayout
+                android:id="@+id/sellSlot"
+                android:layout_width="70dp"
+                android:layout_height="70dp"
+                android:background="#BF8F65" />
+
+            <TextView
+                android:id="@+id/sellValueText"
+                android:layout_width="260dp"
+                android:layout_height="wrap_content"
+                android:text="Select an item to sell"
+                android:textSize="15sp"
+                android:textColor="#3B2412"
+                android:layout_marginLeft="20dp" />
+
+            <Button
+                android:id="@+id/confirmSellButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="SELL" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/closeMyStallButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Close" />
+
     </LinearLayout>
 
 
