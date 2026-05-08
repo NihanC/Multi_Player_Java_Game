@@ -15,6 +15,7 @@ import be.kuleuven.gt.a306.FishingMinigame;
 import be.kuleuven.gt.a306.R;
 import be.kuleuven.gt.a306.VillageActivity;
 import be.kuleuven.gt.a306.helperclass.HashUtil;
+import be.kuleuven.gt.a306.PlayerState;
 
 public class LoginPage extends AppCompatActivity {
 
@@ -40,7 +41,10 @@ public class LoginPage extends AppCompatActivity {
 
         loginButton.setOnClickListener(v -> handleLogin());
         notSignedInButton.setOnClickListener(v -> goToNewUserPage());
-        cheatButton.setOnClickListener(v -> goToVillageActivity());
+        cheatButton.setOnClickListener(v -> {
+            PlayerState.getInstance().login("dev", 0, 0);
+            goToVillageActivity();
+        });
     }
 
     private void handleLogin() {
@@ -82,9 +86,21 @@ public class LoginPage extends AppCompatActivity {
                             Toast.makeText(LoginPage.this, "Incorrect password.", Toast.LENGTH_SHORT).show();
                             return;
                         }
-                        // --- Step 3: Both checks passed, go to village ---
-                        Toast.makeText(LoginPage.this, "Login successful!", Toast.LENGTH_SHORT).show();
-                        goToVillageActivity();
+
+                        // --- Step 3: Both checks passed, fetch this user's stats ---
+                        db.fetchPlayerStats(username, new DataBaseService.PlayerStatsCallback() {
+                            @Override
+                            public void onSuccess(int xp, int gold) {
+                                PlayerState.getInstance().login(username, xp, gold);
+                                Toast.makeText(LoginPage.this, "Login successful!", Toast.LENGTH_SHORT).show();
+                                goToVillageActivity();
+                            }
+
+                            @Override
+                            public void onFailure(String error) {
+                                Toast.makeText(LoginPage.this, "Error loading profile: " + error, Toast.LENGTH_SHORT).show();
+                            }
+                        });
                     }
 
                     @Override

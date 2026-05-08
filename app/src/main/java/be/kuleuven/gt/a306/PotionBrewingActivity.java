@@ -216,6 +216,29 @@ public class PotionBrewingActivity extends AppCompatActivity {
             PlayerState.getInstance().addGold(GOLD_PER_PERFECT_BREW);
         }
         refreshHud();
+        persistPlayerStats();
+    }
+
+    private void persistPlayerStats() {
+        String username = PlayerState.getInstance().getUsername();
+        if (username == null) return;  // cheat-button case: no logged-in user
+
+        int xp = PlayerState.getInstance().getXp();
+        int gold = PlayerState.getInstance().getGold();
+
+        DataBaseService db = new DataBaseService(this);
+        db.updatePlayerStats(username, xp, gold, new DataBaseService.VolleyCallback() {
+            @Override
+            public void onSuccess(boolean ok) {
+                // silent success — no need to bother the user
+            }
+
+            @Override
+            public void onFailure(String error) {
+                android.util.Log.w("PotionBrewing", "Failed to persist stats: " + error);
+                // optionally: Toast.makeText(...).show();
+            }
+        });
     }
 
     private void showResult(BrewingResult result) {
