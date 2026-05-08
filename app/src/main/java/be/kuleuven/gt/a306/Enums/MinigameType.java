@@ -1,5 +1,8 @@
-package be.kuleuven.gt.a306;
+package be.kuleuven.gt.a306.Enums;
 
+import be.kuleuven.gt.a306.FishingMinigame;
+import be.kuleuven.gt.a306.ForestMinigame;
+import be.kuleuven.gt.a306.PotionBrewingActivity;
 import be.kuleuven.gt.a306.login.LoginPage;
 
 public enum MinigameType {

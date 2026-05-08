@@ -12,18 +12,15 @@ import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import java.util.HashMap;
 import java.util.Map;
 
 import be.kuleuven.gt.a306.Enums.Ingredient;
-import be.kuleuven.gt.a306.BrewingScorer;
-import be.kuleuven.gt.a306.BrewingScorer.BrewingResult;
-import be.kuleuven.gt.a306.Recipe;
-import be.kuleuven.gt.a306.RecipeGenerator;
+import be.kuleuven.gt.a306.helperclass.BrewingScorer;
+import be.kuleuven.gt.a306.helperclass.BrewingScorer.BrewingResult;
+import be.kuleuven.gt.a306.helperclass.Recipe;
+import be.kuleuven.gt.a306.helperclass.RecipeGenerator;
 
 public class PotionBrewingActivity extends AppCompatActivity {
 
@@ -230,7 +227,6 @@ public class PotionBrewingActivity extends AppCompatActivity {
         db.updatePlayerStats(username, xp, gold, new DataBaseService.VolleyCallback() {
             @Override
             public void onSuccess(boolean ok) {
-                // silent success — no need to bother the user
             }
 
             @Override

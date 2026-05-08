@@ -91,7 +91,7 @@ public class DataBaseService {
     }
 
     public void updatePlayerStats(String username, int xp, int gold, VolleyCallback callback) {
-        String url = BASE_URL + "updatePlayerStats/" + username + "/" + xp + "/" + gold;
+        String url = BASE_URL + "updatePlayerStats/" + xp + "/" + gold + "/" + username;
 
         StringRequest request = new StringRequest(
                 Request.Method.GET,

@@ -1,4 +1,4 @@
-package be.kuleuven.gt.a306;
+package be.kuleuven.gt.a306.helperclass;
 
 import java.util.HashMap;
 import java.util.Map;

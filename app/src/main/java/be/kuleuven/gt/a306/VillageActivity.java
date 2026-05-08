@@ -6,12 +6,9 @@ import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.annotation.SuppressLint;
 import android.content.Intent;
-import android.graphics.Rect;
 import android.os.Bundle;
 import android.view.MotionEvent;
 import android.view.View;
-import android.widget.FrameLayout;
-import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -20,6 +17,8 @@ import androidx.constraintlayout.widget.ConstraintLayout;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import be.kuleuven.gt.a306.Enums.MinigameType;
 
 public class VillageActivity extends AppCompatActivity {
 
@@ -67,7 +66,6 @@ public class VillageActivity extends AppCompatActivity {
     private void setupTapToMove() {
         worldLayer.setOnTouchListener((view, event) -> {
             if (event.getAction() == MotionEvent.ACTION_UP) {
-                view.performClick();
                 walkTo(event.getX(), event.getY());
                 return true;
             }

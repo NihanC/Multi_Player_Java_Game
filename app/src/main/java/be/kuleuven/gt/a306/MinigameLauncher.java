@@ -3,6 +3,8 @@ package be.kuleuven.gt.a306;
 import android.content.Context;
 import android.content.Intent;
 
+import be.kuleuven.gt.a306.Enums.MinigameType;
+
 /**
  * Central entry point for launching any minigame from any screen.
  *
