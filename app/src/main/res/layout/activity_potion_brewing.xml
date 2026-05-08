@@ -8,6 +8,186 @@
     android:background="@drawable/potion_background"
     tools:context=".PotionBrewingActivity">
 
+    <!-- ============ TOP HUD: title + XP/gold/settings ============ -->
+
+    <TextView
+        android:id="@+id/PotionTitle"
+        android:layout_width="193dp"
+        android:layout_height="34dp"
+        android:background="@drawable/bg_pill"
+        android:text="Potion Brewing"
+        android:textAlignment="center"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.499"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.042" />
+
+    <LinearLayout
+        android:id="@+id/hudBar"
+        android:layout_width="182dp"
+        android:layout_height="32dp"
+        android:background="@drawable/bg_pill"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="8dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.97"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.044">
+
+        <TextView
+            android:id="@+id/xpValue"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textAlignment="center"
+            android:textStyle="bold"
+            tools:text="XP 0" />
+
+        <TextView
+            android:id="@+id/goldValue"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textAlignment="center"
+            android:textStyle="bold"
+            tools:text="gold 0" />
+
+        <ImageButton
+            android:id="@+id/settingsButton"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:background="@null"
+            android:contentDescription="Settings"
+            android:src="@android:drawable/ic_menu_preferences" />
+    </LinearLayout>
+
+    <!-- ============ PHASE 1: SHOW RECIPE ============ -->
+
+    <LinearLayout
+        android:id="@+id/recipeScrollPhase"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@drawable/scroll"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:visibility="visible"
+        app:layout_constraintBottom_toTopOf="@id/potionToVillage"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/PotionTitle"
+        app:layout_constraintWidth_percent="0.6">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:text="Memorize the recipe!"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <!-- Ingredient rows get added here at runtime -->
+        <LinearLayout
+            android:id="@+id/recipeIngredientList"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <TextView
+            android:id="@+id/recipeCountdown"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:textSize="32sp"
+            android:textStyle="bold"
+            tools:text="5" />
+    </LinearLayout>
+
+    <!-- ============ PHASE 2: BREWING ============ -->
+
+    <LinearLayout
+        android:id="@+id/brewingPhase"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/potionToVillage"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/PotionTitle">
+
+        <ImageView
+            android:id="@+id/cauldron"
+            android:layout_width="120dp"
+            android:layout_height="120dp"
+            android:src="@drawable/cauldron" />
+
+        <GridLayout
+            android:id="@+id/ingredientShelf"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:columnCount="4"
+            android:rowCount="2" />
+
+        <Button
+            android:id="@+id/brewButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Brew!" />
+    </LinearLayout>
+
+    <!-- ============ PHASE 3: RESULT ============ -->
+
+    <LinearLayout
+        android:id="@+id/resultPhase"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@drawable/bg_pill"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/potionToVillage"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/PotionTitle"
+        app:layout_constraintWidth_percent="0.5">
+
+        <TextView
+            android:id="@+id/resultTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Brew complete!"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/resultScore"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textSize="18sp"
+            tools:text="Score: 0" />
+
+        <Button
+            android:id="@+id/continueButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Continue" />
+    </LinearLayout>
+
+    <!-- ============ BOTTOM: village button ============ -->
+
     <Button
         android:id="@+id/potionToVillage"
         android:layout_width="wrap_content"
@@ -19,78 +199,5 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="0.955" />
-
-    <TextView
-        android:id="@+id/PotionTitle"
-        android:layout_width="193dp"
-        android:layout_height="34dp"
-        android:background="@drawable/bg_pill"
-        android:text="Potion Brewing"
-        android:textAlignment="center"
-        android:textSize="22sp"
-        android:textStyle="bold"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.499"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.042" />
-
-    <LinearLayout
-        android:layout_width="182dp"
-        android:layout_height="32dp"
-        android:background="@drawable/bg_pill"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="20dp"
-        android:paddingVertical="8dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.97"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.044">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="6dp"
-            android:text="@string/xp_label"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/xpValue"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="16dp"
-            android:text="0"
-            android:textColor="#E07A1F"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/wood"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="6dp"
-            android:text="@string/wood_label"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/goldValue"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="12dp"
-            android:text="0"
-            android:textColor="#E07A1F"
-            android:textStyle="bold" />
-
-        <ImageButton
-            android:id="@+id/settingsButton"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:background="@android:color/transparent"
-            android:contentDescription="@string/settings_desc"
-            android:src="@drawable/ic_settings" />
-    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
