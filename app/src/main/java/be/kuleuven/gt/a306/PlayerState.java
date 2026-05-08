@@ -12,18 +12,16 @@ public final class PlayerState {
 
     private String username;
     private int xp;
-    private int gold;
 
-    public void login(String username, int xp, int gold) {
+
+    public void login(String username, int xp) {
         this.username = username;
         this.xp = xp;
-        this.gold = gold;
     }
 
     public void logout() {
         this.username = null;
         this.xp = 0;
-        this.gold = 0;
     }
 
     public boolean isLoggedIn() {
@@ -32,8 +30,7 @@ public final class PlayerState {
 
     public String getUsername() { return username; }
     public int getXp() { return xp; }
-    public int getGold() { return gold; }
 
     public void addXp(int amount) { xp += amount; }
-    public void addGold(int amount) { gold += amount; }
+
 }

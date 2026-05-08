@@ -216,23 +216,6 @@ tools:context=".VillageActivity">
                 android:textStyle="bold"
                 android:layout_marginEnd="16dp" />
 
-            <TextView
-                android:id="@+id/wood"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
-                android:text="@string/wood_label"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/goldValue"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="0"
-                android:textColor="#E07A1F"
-                android:textStyle="bold"
-                android:layout_marginEnd="12dp" />
-
             <ImageButton
                 android:id="@+id/settingsButton"
                 android:layout_width="36dp"

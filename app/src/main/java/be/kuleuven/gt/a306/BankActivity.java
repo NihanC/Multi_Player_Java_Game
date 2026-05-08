@@ -47,7 +47,6 @@ public class BankActivity extends AppCompatActivity {
         TextView xpText = findViewById(R.id.xpText);
         TextView goldText = findViewById(R.id.goldText);
         if (xpText != null) xpText.setText("XP " + state.getXp());
-        if (goldText != null) goldText.setText("gold " + state.getGold());
 
         loadInventoryFromDatabase();
         loadPostBoxFromDatabase();

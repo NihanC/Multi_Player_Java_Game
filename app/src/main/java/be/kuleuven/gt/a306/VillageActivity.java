@@ -32,7 +32,6 @@ public class VillageActivity extends AppCompatActivity {
     private ConstraintLayout worldLayer;
     private ImageView character;
     private TextView xpValue;
-    private TextView goldValue;
 
     private final List<Portal> portals = new ArrayList<>();
     private AnimatorSet currentAnimation;
@@ -45,7 +44,6 @@ public class VillageActivity extends AppCompatActivity {
         worldLayer = findViewById(R.id.worldLayer);
         character = findViewById(R.id.character);
         xpValue = findViewById(R.id.xpValue);
-        goldValue = findViewById(R.id.goldValue);
 
         setupPortals();
         setupTapToMove();
@@ -196,7 +194,6 @@ public class VillageActivity extends AppCompatActivity {
 
     private void refreshHud() {
         xpValue.setText(String.valueOf(PlayerState.getInstance().getXp()));
-        goldValue.setText(String.valueOf(PlayerState.getInstance().getGold()));
     }
 
     @Override

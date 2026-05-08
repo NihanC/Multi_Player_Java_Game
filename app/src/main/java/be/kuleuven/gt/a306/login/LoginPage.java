@@ -42,7 +42,7 @@ public class LoginPage extends AppCompatActivity {
         loginButton.setOnClickListener(v -> handleLogin());
         notSignedInButton.setOnClickListener(v -> goToNewUserPage());
         cheatButton.setOnClickListener(v -> {
-            PlayerState.getInstance().login("dev", 0, 0);
+            PlayerState.getInstance().login("dev", 0);
             goToVillageActivity();
         });
     }
@@ -90,8 +90,8 @@ public class LoginPage extends AppCompatActivity {
                         // --- Step 3: Both checks passed, fetch this user's stats ---
                         db.fetchPlayerStats(username, new DataBaseService.PlayerStatsCallback() {
                             @Override
-                            public void onSuccess(int xp, int gold) {
-                                PlayerState.getInstance().login(username, xp, gold);
+                            public void onSuccess(int xp) {
+                                PlayerState.getInstance().login(username, xp);
                                 Toast.makeText(LoginPage.this, "Login successful!", Toast.LENGTH_SHORT).show();
                                 goToVillageActivity();
                             }

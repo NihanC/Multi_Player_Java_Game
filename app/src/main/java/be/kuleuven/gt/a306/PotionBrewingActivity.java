@@ -90,7 +90,6 @@ public class PotionBrewingActivity extends AppCompatActivity {
         continueButton = findViewById(R.id.continueButton);
 
         xpValue = findViewById(R.id.xpValue);
-        goldValue = findViewById(R.id.goldValue);
     }
 
     private void setupListeners() {
@@ -210,7 +209,7 @@ public class PotionBrewingActivity extends AppCompatActivity {
         int xpEarned = result.correctCount * XP_PER_CORRECT_INGREDIENT;
         PlayerState.getInstance().addXp(xpEarned);
         if (result.perfect) {
-            PlayerState.getInstance().addGold(GOLD_PER_PERFECT_BREW);
+            // could get an extra thing for a perfect score
         }
         refreshHud();
         persistPlayerStats();
@@ -221,10 +220,9 @@ public class PotionBrewingActivity extends AppCompatActivity {
         if (username == null) return;  // cheat-button case: no logged-in user
 
         int xp = PlayerState.getInstance().getXp();
-        int gold = PlayerState.getInstance().getGold();
 
         DataBaseService db = new DataBaseService(this);
-        db.updatePlayerStats(username, xp, gold, new DataBaseService.VolleyCallback() {
+        db.updatePlayerStats(username, xp, new DataBaseService.VolleyCallback() {
             @Override
             public void onSuccess(boolean ok) {
             }
@@ -252,7 +250,6 @@ public class PotionBrewingActivity extends AppCompatActivity {
 
     private void refreshHud() {
         xpValue.setText(String.valueOf(PlayerState.getInstance().getXp()));
-        goldValue.setText(String.valueOf(PlayerState.getInstance().getGold()));
     }
 
     private int dpToPx(int dp) {

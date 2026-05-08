@@ -78,8 +78,7 @@ public class DataBaseService {
                         }
                         JSONObject row = jsonArray.getJSONObject(0);
                         int xp = row.getInt("points");
-                        int gold = row.getInt("gold");
-                        callback.onSuccess(xp, gold);
+                        callback.onSuccess(xp);
                     } catch (Exception e) {
                         callback.onFailure(e.toString());
                     }
@@ -90,8 +89,8 @@ public class DataBaseService {
         requestQueue.add(request);
     }
 
-    public void updatePlayerStats(String username, int xp, int gold, VolleyCallback callback) {
-        String url = BASE_URL + "updatePlayerStats/" + xp + "/" + gold + "/" + username;
+    public void updatePlayerStats(String username, int xp, VolleyCallback callback) {
+        String url = BASE_URL + "updatePlayerStats/" + xp + "/"  + "/" + username;
 
         StringRequest request = new StringRequest(
                 Request.Method.GET,
@@ -150,7 +149,7 @@ public class DataBaseService {
 
     // Callback interface for fetching player stats (XP + gold)
     public interface PlayerStatsCallback {
-        void onSuccess(int xp, int gold);
+        void onSuccess(int xp);
         void onFailure(String error);
     }
 
