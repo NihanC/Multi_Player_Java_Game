@@ -58,6 +58,7 @@ public class VillageActivity extends AppCompatActivity {
         portals.add(new Portal(findViewById(R.id.portalGreen), MinigameType.POTION_BREWING));
         portals.add(new Portal(findViewById(R.id.forest), MinigameType.FOREST));
         portals.add(new Portal(findViewById(R.id.pond), MinigameType.FISHING));
+        portals.add(new Portal(findViewById(R.id.bulletinBoard), MinigameType.FRIENDS));
         marketPortals.add(findViewById(R.id.market));
         bankPortals.add(findViewById(R.id.bank));
         housePortals.add(findViewById(R.id.houseLower));

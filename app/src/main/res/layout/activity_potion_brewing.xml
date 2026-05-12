@@ -13,22 +13,22 @@
     <TextView
         android:id="@+id/PotionTitle"
         android:layout_width="193dp"
-        android:layout_height="34dp"
+        android:layout_height="41dp"
         android:background="@drawable/bg_pill"
         android:text="Potion Brewing"
         android:textAlignment="center"
+        android:gravity="center"
         android:textSize="22sp"
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.499"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.042" />
+        app:layout_constraintTop_toTopOf="parent" />
 
     <LinearLayout
         android:id="@+id/hudBar"
-        android:layout_width="182dp"
-        android:layout_height="32dp"
+        android:layout_width="229dp"
+        android:layout_height="41dp"
         android:background="@drawable/bg_pill"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -37,25 +37,41 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.97"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.044">
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:text="@string/xp_label"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/xpValue"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="16dp"
+            android:text="0"
+            android:textColor="#E07A1F"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/levelValue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="16dp"
             android:layout_weight="1"
-            android:textAlignment="center"
-            android:textStyle="bold"
-            tools:text="XP 0" />
+            android:text="0"
+            android:textColor="#E07A1F"
+            android:textStyle="bold" />
 
         <ImageButton
             android:id="@+id/settingsButton"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:background="@null"
-            android:contentDescription="Settings"
-            android:src="@android:drawable/ic_menu_preferences" />
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/settings_desc"
+            android:src="@drawable/ic_settings" />
     </LinearLayout>
 
     <!-- ============ PHASE 1: SHOW RECIPE ============ -->

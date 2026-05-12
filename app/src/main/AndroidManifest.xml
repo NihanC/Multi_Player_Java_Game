@@ -8,30 +8,35 @@
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/amethyst"
+        android:largeHeap="true"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme._306"
-        android:largeHeap="true">
+        android:theme="@style/Theme._306">
+        <activity
+            android:name=".FriendsActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            tools:ignore="LockedOrientationActivity,DiscouragedApi"/>
         <activity
             android:name=".AvatarCustomActivity"
             android:exported="false"
             android:screenOrientation="landscape"
-            tools:ignore="LockedOrientationActivity,DiscouragedApi"/>
+            tools:ignore="LockedOrientationActivity,DiscouragedApi" />
         <activity
             android:name=".PotionBrewingActivity"
             android:exported="false"
             android:screenOrientation="landscape"
-            tools:ignore="LockedOrientationActivity,DiscouragedApi"/>
+            tools:ignore="LockedOrientationActivity,DiscouragedApi" />
         <activity
             android:name=".PlayerHouse"
             android:exported="false"
             android:screenOrientation="landscape"
-            tools:ignore="LockedOrientationActivity,DiscouragedApi"/>
+            tools:ignore="LockedOrientationActivity,DiscouragedApi" />
         <activity
             android:name=".login.NewUserActivity"
             android:exported="false"
             android:screenOrientation="landscape"
-            tools:ignore="LockedOrientationActivity,DiscouragedApi"/>
+            tools:ignore="LockedOrientationActivity,DiscouragedApi" />
 
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
@@ -57,7 +62,7 @@
             android:name=".FishingMinigame"
             android:exported="false"
             android:screenOrientation="landscape"
-            tools:ignore="LockedOrientationActivity,DiscouragedApi"/>
+            tools:ignore="LockedOrientationActivity,DiscouragedApi" />
         <activity
             android:name=".login.LoginPage"
             android:exported="true"

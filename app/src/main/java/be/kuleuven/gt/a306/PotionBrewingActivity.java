@@ -17,6 +17,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import be.kuleuven.gt.a306.Enums.Ingredient;
+import be.kuleuven.gt.a306.Enums.Level;
 import be.kuleuven.gt.a306.helperclass.BrewingScorer;
 import be.kuleuven.gt.a306.helperclass.BrewingScorer.BrewingResult;
 import be.kuleuven.gt.a306.helperclass.Recipe;
@@ -30,7 +31,7 @@ public class PotionBrewingActivity extends AppCompatActivity {
     private static final long SHOW_RECIPE_MS = 5000;     // how long the recipe is visible
     private static final long COUNTDOWN_TICK_MS = 1000;
     private static final int XP_PER_CORRECT_INGREDIENT = 5;
-    private static final int GOLD_PER_PERFECT_BREW = 25;
+
 
     private LinearLayout recipeScrollPhase;
     private LinearLayout brewingPhase;
@@ -47,7 +48,9 @@ public class PotionBrewingActivity extends AppCompatActivity {
     private Button continueButton;
 
     private TextView xpValue;
-    private TextView goldValue;
+
+    private TextView levelValue;
+
 
     private Recipe targetRecipe;
     private final Map<Ingredient, Integer> playerInput = new HashMap<>();
@@ -90,6 +93,7 @@ public class PotionBrewingActivity extends AppCompatActivity {
         continueButton = findViewById(R.id.continueButton);
 
         xpValue = findViewById(R.id.xpValue);
+        levelValue = findViewById(R.id.levelValue);
     }
 
     private void setupListeners() {
@@ -250,6 +254,8 @@ public class PotionBrewingActivity extends AppCompatActivity {
 
     private void refreshHud() {
         xpValue.setText(String.valueOf(PlayerState.getInstance().getXp()));
+        Level level = Level.fromXp(PlayerState.getInstance().getXp());
+        levelValue.setText(String.valueOf(level));
     }
 
     private int dpToPx(int dp) {
