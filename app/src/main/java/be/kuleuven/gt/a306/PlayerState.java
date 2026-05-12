@@ -12,6 +12,7 @@ public final class PlayerState {
 
     private String username;
     private int xp;
+    private int level;
 
 
     public void login(String username, int xp) {

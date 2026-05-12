@@ -18,6 +18,7 @@ import androidx.constraintlayout.widget.ConstraintLayout;
 import java.util.ArrayList;
 import java.util.List;
 
+import be.kuleuven.gt.a306.Enums.Level;
 import be.kuleuven.gt.a306.Enums.MinigameType;
 
 public class VillageActivity extends AppCompatActivity {
@@ -32,6 +33,7 @@ public class VillageActivity extends AppCompatActivity {
     private ConstraintLayout worldLayer;
     private ImageView character;
     private TextView xpValue;
+    private TextView levelValue;
 
     private final List<Portal> portals = new ArrayList<>();
     private AnimatorSet currentAnimation;
@@ -44,6 +46,7 @@ public class VillageActivity extends AppCompatActivity {
         worldLayer = findViewById(R.id.worldLayer);
         character = findViewById(R.id.character);
         xpValue = findViewById(R.id.xpValue);
+        levelValue = findViewById(R.id.levelValue);
 
         setupPortals();
         setupTapToMove();
@@ -194,6 +197,8 @@ public class VillageActivity extends AppCompatActivity {
 
     private void refreshHud() {
         xpValue.setText(String.valueOf(PlayerState.getInstance().getXp()));
+        Level level = Level.fromXp(PlayerState.getInstance().getXp());
+        levelValue.setText(String.valueOf(level));
     }
 
     @Override
