@@ -226,12 +226,18 @@ public class FishingMinigame extends AppCompatActivity {
 
     private void saveFishToDatabase() {
         int fishToSave = fishEarned;
-        new Thread(() -> {
-            DataBaseService db = new DataBaseService(this);
-            db.addFishToInventory(currentUser, fishToSave);
-        }).start();
+        DataBaseService db = new DataBaseService(this);
+        db.addFishToInventory(currentUser, fishToSave, new DataBaseService.VolleyCallback() {
+            @Override
+            public void onSuccess(boolean result) {
+                // fish saved successfully
+            }
+            @Override
+            public void onFailure(String error) {
+                Toast.makeText(FishingMinigame.this, "Failed to save fish", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
-
 
     private void updateUI() {
         scoreText.setText("Score: " + score);

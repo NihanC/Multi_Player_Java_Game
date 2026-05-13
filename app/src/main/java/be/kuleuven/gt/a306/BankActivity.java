@@ -45,7 +45,6 @@ public class BankActivity extends AppCompatActivity {
 
         PlayerState state = PlayerState.getInstance();
         TextView xpText = findViewById(R.id.xpText);
-        TextView goldText = findViewById(R.id.goldText);
         if (xpText != null) xpText.setText("XP " + state.getXp());
 
         loadInventoryFromDatabase();
@@ -65,68 +64,76 @@ public class BankActivity extends AppCompatActivity {
         });
     }
 
+    // =====================
+    // DATABASE LOADING
+    // =====================
+
     private void loadInventoryFromDatabase() {
-        new Thread(() -> {
-            DataBaseService db = new DataBaseService(this);
-            JSONArray items = db.getInventory(currentUser);
-            runOnUiThread(() -> {
+        DataBaseService db = new DataBaseService(this);
+        db.getInventory(currentUser, new DataBaseService.JSONCallback() {
+            @Override
+            public void onSuccess(JSONArray items) {
                 try {
                     inventoryItems.clear();
                     inventoryItemNames.clear();
-                    if (items != null) {
-                        for (int i = 0; i < items.length(); i++) {
-                            JSONObject obj = items.getJSONObject(i);
-                            String name = obj.getString("name");
-                            inventoryItemNames.add(name);
-                            inventoryItems.add(getImageForItem(name));
-                        }
+                    for (int i = 0; i < items.length(); i++) {
+                        JSONObject obj = items.getJSONObject(i);
+                        String name = obj.getString("name");
+                        inventoryItemNames.add(name);
+                        inventoryItems.add(getImageForItem(name));
                     }
                     refreshInventory();
                 } catch (Exception e) {
                     e.printStackTrace();
                 }
-            });
-        }).start();
+            }
+            @Override
+            public void onFailure(String error) {
+                Toast.makeText(BankActivity.this, "Failed to load inventory", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void loadPostBoxFromDatabase() {
-        new Thread(() -> {
-            DataBaseService db = new DataBaseService(this);
-            JSONArray items = db.getPostBox(currentUser);
-            runOnUiThread(() -> {
+        DataBaseService db = new DataBaseService(this);
+        db.getPostBox(currentUser, new DataBaseService.JSONCallback() {
+            @Override
+            public void onSuccess(JSONArray items) {
                 try {
                     postBoxItems.clear();
                     postBoxItemNames.clear();
                     postBoxSenders.clear();
                     postBoxQuantities.clear();
                     postBoxIds.clear();
-                    if (items != null) {
-                        for (int i = 0; i < items.length(); i++) {
-                            JSONObject obj = items.getJSONObject(i);
-                            String name = obj.getString("item");
-                            String sender = obj.getString("from_username");
-                            int quantity = obj.getInt("quantity");
-                            int id = obj.getInt("id");
-                            postBoxItemNames.add(name);
-                            postBoxSenders.add(sender);
-                            postBoxQuantities.add(quantity);
-                            postBoxIds.add(id);
-                            postBoxItems.add(getImageForItem(name));
-                        }
+                    for (int i = 0; i < items.length(); i++) {
+                        JSONObject obj = items.getJSONObject(i);
+                        String name = obj.getString("item");
+                        String sender = obj.getString("from_username");
+                        int quantity = obj.getInt("quantity");
+                        int id = obj.getInt("id");
+                        postBoxItemNames.add(name);
+                        postBoxSenders.add(sender);
+                        postBoxQuantities.add(quantity);
+                        postBoxIds.add(id);
+                        postBoxItems.add(getImageForItem(name));
                     }
                     refreshPostBox();
                 } catch (Exception e) {
                     e.printStackTrace();
                 }
-            });
-        }).start();
+            }
+            @Override
+            public void onFailure(String error) {
+                Toast.makeText(BankActivity.this, "Failed to load post box", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void loadFriendsFromDatabase() {
-        new Thread(() -> {
-            DataBaseService db = new DataBaseService(this);
-            JSONArray result = db.getFriends(currentUser);
-            runOnUiThread(() -> {
+        DataBaseService db = new DataBaseService(this);
+        db.getFriends(currentUser, new DataBaseService.JSONCallback() {
+            @Override
+            public void onSuccess(JSONArray result) {
                 try {
                     if (result != null && result.length() > 0) {
                         friends = new String[result.length()];
@@ -137,9 +144,17 @@ public class BankActivity extends AppCompatActivity {
                 } catch (Exception e) {
                     e.printStackTrace();
                 }
-            });
-        }).start();
+            }
+            @Override
+            public void onFailure(String error) {
+                Toast.makeText(BankActivity.this, "Failed to load friends", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
+
+    // =====================
+    // INVENTORY METHODS
+    // =====================
 
     private void refreshInventory() {
         inventoryLayout.removeAllViews();
@@ -173,6 +188,10 @@ public class BankActivity extends AppCompatActivity {
         }
     }
 
+    // =====================
+    // POST BOX METHODS
+    // =====================
+
     private void refreshPostBox() {
         postBoxLayout.removeAllViews();
         for (int i = 0; i < 7; i++) {
@@ -183,10 +202,8 @@ public class BankActivity extends AppCompatActivity {
                 String sender = postBoxSenders.get(i);
                 int quantity = postBoxQuantities.get(i);
 
-                // Add image
                 slot.addView(createImageView(imageRes));
 
-                // Add quantity badge
                 TextView badge = new TextView(this);
                 FrameLayout.LayoutParams badgeParams = new FrameLayout.LayoutParams(
                         FrameLayout.LayoutParams.WRAP_CONTENT,
@@ -213,23 +230,26 @@ public class BankActivity extends AppCompatActivity {
                 .setTitle("Collect Item")
                 .setMessage("Add 1 " + itemName + " from " + sender + " to your inventory?\n(" + quantity + " remaining)")
                 .setPositiveButton("Collect 1", (dialog, which) -> {
-                    // Update database
                     int itemId = postBoxIds.get(index);
-                    new Thread(() -> {
-                        DataBaseService db = new DataBaseService(this);
-                        db.collectItem(itemId);
-                    }).start();
+                    DataBaseService db = new DataBaseService(this);
+                    db.collectItem(itemId, new DataBaseService.VolleyCallback() {
+                        @Override
+                        public void onSuccess(boolean result) {
+                            // successfully collected
+                        }
+                        @Override
+                        public void onFailure(String error) {
+                            Toast.makeText(BankActivity.this, "Failed to collect item", Toast.LENGTH_SHORT).show();
+                        }
+                    });
 
-                    // Update local data
                     if (quantity - 1 <= 0) {
-                        // Remove slot if no more items
                         postBoxItems.remove(index);
                         postBoxItemNames.remove(index);
                         postBoxSenders.remove(index);
                         postBoxQuantities.remove(index);
                         postBoxIds.remove(index);
                     } else {
-                        // Decrease quantity
                         postBoxQuantities.set(index, quantity - 1);
                     }
 
@@ -243,6 +263,10 @@ public class BankActivity extends AppCompatActivity {
                 .show();
     }
 
+    // =====================
+    // FRIEND SELECTOR
+    // =====================
+
     private void showFriendSelector() {
         if (friends.length == 0) {
             Toast.makeText(this, "No friends found!", Toast.LENGTH_SHORT).show();
@@ -252,18 +276,26 @@ public class BankActivity extends AppCompatActivity {
                 .setTitle("Send " + selectedItem + " to:")
                 .setItems(friends, (dialog, which) -> {
                     String friendName = friends[which];
-                    new Thread(() -> {
-                        DataBaseService db = new DataBaseService(this);
-                        db.sendItem(currentUser, friendName, selectedItem, 1);
-                        runOnUiThread(() -> {
-                            Toast.makeText(this, selectedItem + " sent to " + friendName + "! 🎉", Toast.LENGTH_SHORT).show();
+                    DataBaseService db = new DataBaseService(this);
+                    db.sendItem(currentUser, friendName, selectedItem, 1, new DataBaseService.VolleyCallback() {
+                        @Override
+                        public void onSuccess(boolean result) {
+                            Toast.makeText(BankActivity.this, selectedItem + " sent to " + friendName + "! 🎉", Toast.LENGTH_SHORT).show();
                             clearSendSlot();
-                        });
-                    }).start();
+                        }
+                        @Override
+                        public void onFailure(String error) {
+                            Toast.makeText(BankActivity.this, "Failed to send item", Toast.LENGTH_SHORT).show();
+                        }
+                    });
                 })
                 .setNegativeButton("Cancel", null)
                 .show();
     }
+
+    // =====================
+    // HELPER METHODS
+    // =====================
 
     private int getImageForItem(String name) {
         switch (name.toLowerCase()) {

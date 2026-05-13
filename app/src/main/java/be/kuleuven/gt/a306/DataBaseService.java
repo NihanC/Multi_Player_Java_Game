@@ -151,114 +151,99 @@ public class DataBaseService {
     public interface PlayerStatsCallback {
         void onSuccess(int xp);
         void onFailure(String error);
+
+    }
+    public interface JSONCallback {
+        void onSuccess(JSONArray result);
+        void onFailure(String error);
     }
 
-    public JSONArray getInventory(String username) {
-        try {
-            URL url = new URL(BASE_URL + "getInventory/" + username);
-            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-            connection.setRequestMethod("GET");
-            connection.setRequestProperty("Accept", "application/json");
-            connection.connect();
-            BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()));
-            StringBuilder sb = new StringBuilder();
-            String line;
-            while ((line = reader.readLine()) != null) sb.append(line);
-            reader.close();
-            return new JSONArray(sb.toString());
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
-        }
+    public void getInventory(String username, JSONCallback callback) {
+        String url = BASE_URL + "getInventory/" + username;
+        StringRequest request = new StringRequest(
+                Request.Method.GET, url,
+                response -> {
+                    try {
+                        callback.onSuccess(new JSONArray(response));
+                    } catch (Exception e) {
+                        callback.onFailure(e.toString());
+                    }
+                },
+                error -> callback.onFailure(error.toString())
+        );
+        requestQueue.add(request);
+    }
+    public void getPostBox(String username, JSONCallback callback) {
+        String url = BASE_URL + "getPostBox/" + username;
+        StringRequest request = new StringRequest(
+                Request.Method.GET, url,
+                response -> {
+                    try {
+                        callback.onSuccess(new JSONArray(response));
+                    } catch (Exception e) {
+                        callback.onFailure(e.toString());
+                    }
+                },
+                error -> callback.onFailure(error.toString())
+        );
+        requestQueue.add(request);
+    }
+    public void getFriends(String username, JSONCallback callback) {
+        String url = BASE_URL + "getFriends/" + username;
+        StringRequest request = new StringRequest(
+                Request.Method.GET, url,
+                response -> {
+                    try {
+                        callback.onSuccess(new JSONArray(response));
+                    } catch (Exception e) {
+                        callback.onFailure(e.toString());
+                    }
+                },
+                error -> callback.onFailure(error.toString())
+        );
+        requestQueue.add(request);
+    }
+    public void sendItem(String sender, String receiver, String item, int qty, VolleyCallback callback) {
+        String url = BASE_URL + "sendItem/" + sender + "/" + receiver + "/" + item + "/" + qty;
+        StringRequest request = new StringRequest(
+                Request.Method.GET, url,
+                response -> callback.onSuccess(true),
+                error -> callback.onFailure(error.toString())
+        );
+        requestQueue.add(request);
+    }
+    public void addFishToInventory(String username, int quantity, VolleyCallback callback) {
+        String url = BASE_URL + "addFishToInventory/" + username + "/" + quantity;
+        StringRequest request = new StringRequest(
+                Request.Method.GET, url,
+                response -> callback.onSuccess(true),
+                error -> callback.onFailure(error.toString())
+        );
+        requestQueue.add(request);
+    }
+    public void collectItem(int itemId, VolleyCallback callback) {
+        String url = BASE_URL + "collectItem/" + itemId;
+        StringRequest request = new StringRequest(
+                Request.Method.GET, url,
+                response -> {
+                    String url2 = BASE_URL + "cleanPostBox";
+                    StringRequest request2 = new StringRequest(
+                            Request.Method.GET, url2,
+                            response2 -> callback.onSuccess(true),
+                            error -> callback.onFailure(error.toString())
+                    );
+                    requestQueue.add(request2);
+                },
+                error -> callback.onFailure(error.toString())
+        );
+        requestQueue.add(request);
     }
 
-    public JSONArray getPostBox(String username) {
-        try {
-            URL url = new URL(BASE_URL + "getPostBox/" + username);
-            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-            connection.setRequestMethod("GET");
-            connection.setRequestProperty("Accept", "application/json");
-            connection.connect();
-            BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()));
-            StringBuilder sb = new StringBuilder();
-            String line;
-            while ((line = reader.readLine()) != null) sb.append(line);
-            reader.close();
-            return new JSONArray(sb.toString());
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
-        }
-    }
 
-    public JSONArray getFriends(String username) {
-        try {
-            URL url = new URL(BASE_URL + "getFriends/" + username);
-            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-            connection.setRequestMethod("GET");
-            connection.setRequestProperty("Accept", "application/json");
-            connection.connect();
-            BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()));
-            StringBuilder sb = new StringBuilder();
-            String line;
-            while ((line = reader.readLine()) != null) sb.append(line);
-            reader.close();
-            return new JSONArray(sb.toString());
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
-        }
-    }
 
-    public void sendItem(String sender, String receiver, String item, int qty) {
-        try {
-            URL url = new URL(BASE_URL + "sendItem/" + sender + "/" + receiver + "/" + item + "/" + qty);
-            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-            connection.setRequestMethod("GET");
-            connection.setRequestProperty("Accept", "application/json");
-            connection.connect();
-            connection.getResponseCode();
-            connection.disconnect();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
 
-    public void addFishToInventory(String username, int quantity) {
-        try {
-            URL url = new URL(BASE_URL + "addFishToInventory/" + username + "/" + quantity);
-            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-            connection.setRequestMethod("GET");
-            connection.setRequestProperty("Accept", "application/json");
-            connection.connect();
-            connection.getResponseCode();
-            connection.disconnect();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-    public void collectItem(int itemId) {
-        try {
-            // First decrease quantity
-            URL url = new URL(BASE_URL + "collectItem/" + itemId);
-            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-            connection.setRequestMethod("GET");
-            connection.connect();
-            connection.getResponseCode();
-            connection.disconnect();
 
-            // Then clean up empty rows
-            URL url2 = new URL(BASE_URL + "cleanPostBox");
-            HttpURLConnection connection2 = (HttpURLConnection) url2.openConnection();
-            connection2.setRequestMethod("GET");
-            connection2.connect();
-            connection2.getResponseCode();
-            connection2.disconnect();
 
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-    }
+}
 
 
