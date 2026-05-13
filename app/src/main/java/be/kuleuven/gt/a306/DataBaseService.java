@@ -213,7 +213,7 @@ public class DataBaseService {
         requestQueue.add(request);
     }
     public void addFishToInventory(String username, int quantity, VolleyCallback callback) {
-        String url = BASE_URL + "addFishToInventory/" + username + "/" + quantity;
+        String url = BASE_URL + "addFishToInventory/" + username + "/fish/" + quantity;
         StringRequest request = new StringRequest(
                 Request.Method.GET, url,
                 response -> callback.onSuccess(true),

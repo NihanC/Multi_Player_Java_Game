@@ -76,7 +76,7 @@ public class BankActivity extends AppCompatActivity {
                     inventoryItemNames.clear();
                     for (int i = 0; i < items.length(); i++) {
                         JSONObject obj = items.getJSONObject(i);
-                        String name = obj.getString("name");
+                        String name = obj.getString("item_name");
                         inventoryItemNames.add(name);
                         inventoryItems.add(getImageForItem(name));
                     }
