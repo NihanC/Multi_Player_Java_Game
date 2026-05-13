@@ -9,6 +9,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import java.util.Random;
+import be.kuleuven.gt.a306.Enums.Action;
+import be.kuleuven.gt.a306.PointLogic.XPManager;
 
 public class FishingMinigame extends AppCompatActivity {
 
@@ -53,7 +55,7 @@ public class FishingMinigame extends AppCompatActivity {
         renderGrid();
     }
 
-    //grid
+
 
     private void setupGrid() {
         GridLayout gridLayout = findViewById(R.id.fishingGrid);
@@ -103,35 +105,30 @@ public class FishingMinigame extends AppCompatActivity {
         }
     }
 
-    //game logic
+
 
     private void onTileClicked(int row, int col) {
         if (moves <= 0) return;
 
         if (selectedRow == -1) {
-            // First tile selected
             selectedRow = row;
             selectedCol = col;
-            tiles[row][col].setBackgroundColor(0xFFFFD700); // highlight yellow
+            tiles[row][col].setBackgroundColor(0xFFFFD700);
         } else {
-            // Second tile selected — check if adjacent
             if (isAdjacent(selectedRow, selectedCol, row, col)) {
                 swapTiles(selectedRow, selectedCol, row, col);
                 moves--;
                 updateUI();
 
-                // Check for matches
                 if (checkAndClearMatches()) {
                     // matches found!
                 } else {
-                    // no match — swap back
                     swapTiles(selectedRow, selectedCol, row, col);
                     Toast.makeText(this, "No match! Try again", Toast.LENGTH_SHORT).show();
-                    moves++; // don't count invalid moves
+                    moves++;
                     updateUI();
                 }
             }
-            // Deselect
             tiles[selectedRow][selectedCol].setBackgroundColor(0xFF0d2b4a);
             selectedRow = -1;
             selectedCol = -1;
@@ -159,11 +156,11 @@ public class FishingMinigame extends AppCompatActivity {
         // Check horizontal matches
         for (int row = 0; row < GRID_SIZE; row++) {
             for (int col = 0; col < GRID_SIZE - 2; col++) {
-                if (grid[row][col] == grid[row][col+1] &&
-                        grid[row][col] == grid[row][col+2]) {
+                if (grid[row][col] == grid[row][col + 1] &&
+                        grid[row][col] == grid[row][col + 2]) {
                     toRemove[row][col] = true;
-                    toRemove[row][col+1] = true;
-                    toRemove[row][col+2] = true;
+                    toRemove[row][col + 1] = true;
+                    toRemove[row][col + 2] = true;
                     found = true;
                 }
             }
@@ -172,18 +169,17 @@ public class FishingMinigame extends AppCompatActivity {
         // Check vertical matches
         for (int row = 0; row < GRID_SIZE - 2; row++) {
             for (int col = 0; col < GRID_SIZE; col++) {
-                if (grid[row][col] == grid[row+1][col] &&
-                        grid[row][col] == grid[row+2][col]) {
+                if (grid[row][col] == grid[row + 1][col] &&
+                        grid[row][col] == grid[row + 2][col]) {
                     toRemove[row][col] = true;
-                    toRemove[row+1][col] = true;
-                    toRemove[row+2][col] = true;
+                    toRemove[row + 1][col] = true;
+                    toRemove[row + 2][col] = true;
                     found = true;
                 }
             }
         }
 
         if (found) {
-            // Count matches and update score
             int matchCount = 0;
             for (int row = 0; row < GRID_SIZE; row++) {
                 for (int col = 0; col < GRID_SIZE; col++) {
@@ -191,15 +187,15 @@ public class FishingMinigame extends AppCompatActivity {
                 }
             }
             score += matchCount * 10;
-            fishEarned += matchCount / 3;
+            int newFish = matchCount / 3;
+            fishEarned += newFish;
 
-            // Drop tiles down
             dropTiles(toRemove);
             renderGrid();
             updateUI();
 
-            // Save fish to database
-            if (fishEarned > 0) saveFishToDatabase();
+            // Save only NEW fish from this match
+            if (newFish > 0) saveFishToDatabase(newFish);
         }
 
         return found;
@@ -215,29 +211,55 @@ public class FishingMinigame extends AppCompatActivity {
                     emptyRow--;
                 }
             }
-            // Fill top with new random tiles
             for (int row = emptyRow; row >= 0; row--) {
                 grid[row][col] = random.nextInt(FISH_IMAGES.length);
             }
         }
     }
 
-    //database
 
-    private void saveFishToDatabase() {
-        int fishToSave = fishEarned;
+
+    private void saveFishToDatabase(int fishToSave) {
+        // Get current XP from PlayerState
+        PlayerState state = PlayerState.getInstance();
+        int currentXp = state.getXp();
+
+        // Calculate new XP using XPManager
+        XPManager.ActionResult result = XPManager.applyAction(
+                Action.CATCH_FISH,
+                currentXp
+        );
+
+        // Update PlayerState locally
+        state.addXp(Action.CATCH_FISH.getXpReward() * fishToSave);
+
+        // Save fish to database
         DataBaseService db = new DataBaseService(this);
         db.addFishToInventory(currentUser, fishToSave, new DataBaseService.VolleyCallback() {
             @Override
-            public void onSuccess(boolean result) {
-                // fish saved successfully
+            public void onSuccess(boolean result2) {
+                if (result.leveledUp) {
+                    runOnUiThread(() -> Toast.makeText(FishingMinigame.this,
+                            "Level up! You are now level " + result.newLevel.getLevelNumber(),
+                            Toast.LENGTH_SHORT).show());
+                }
             }
             @Override
             public void onFailure(String error) {
                 Toast.makeText(FishingMinigame.this, "Failed to save fish", Toast.LENGTH_SHORT).show();
             }
         });
+
+        // Update XP in database
+        db.updatePlayerStats(currentUser, result.newXp, new DataBaseService.VolleyCallback() {
+            @Override
+            public void onSuccess(boolean r) {}
+            @Override
+            public void onFailure(String error) {}
+        });
     }
+
+
 
     private void updateUI() {
         scoreText.setText("Score: " + score);

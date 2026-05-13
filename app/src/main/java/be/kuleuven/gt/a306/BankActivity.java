@@ -64,9 +64,7 @@ public class BankActivity extends AppCompatActivity {
         });
     }
 
-    // =====================
-    // DATABASE LOADING
-    // =====================
+    //database
 
     private void loadInventoryFromDatabase() {
         DataBaseService db = new DataBaseService(this);
@@ -152,9 +150,7 @@ public class BankActivity extends AppCompatActivity {
         });
     }
 
-    // =====================
-    // INVENTORY METHODS
-    // =====================
+   //inventory methods
 
     private void refreshInventory() {
         inventoryLayout.removeAllViews();
@@ -188,9 +184,7 @@ public class BankActivity extends AppCompatActivity {
         }
     }
 
-    // =====================
-    // POST BOX METHODS
-    // =====================
+    //PostBox Methods
 
     private void refreshPostBox() {
         postBoxLayout.removeAllViews();
@@ -263,10 +257,7 @@ public class BankActivity extends AppCompatActivity {
                 .show();
     }
 
-    // =====================
-    // FRIEND SELECTOR
-    // =====================
-
+   //friend selector
     private void showFriendSelector() {
         if (friends.length == 0) {
             Toast.makeText(this, "No friends found!", Toast.LENGTH_SHORT).show();
@@ -293,10 +284,7 @@ public class BankActivity extends AppCompatActivity {
                 .show();
     }
 
-    // =====================
-    // HELPER METHODS
-    // =====================
-
+    //helper methods
     private int getImageForItem(String name) {
         switch (name.toLowerCase()) {
             case "berries": return R.drawable.ic_berries;
