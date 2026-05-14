@@ -24,7 +24,7 @@ import be.kuleuven.gt.a306.helperclass.PlayerInventory;
 
 public class PlayerHouse extends AppCompatActivity {
 
-        private HotbarManager hotbarManager;
+    private HotbarManager hotbarManager;
     private final HotbarManager.OnItemUsedListener hotbarListener =
             new HotbarManager.OnItemUsedListener() {
                 @Override
@@ -88,15 +88,15 @@ public class PlayerHouse extends AppCompatActivity {
             InventoryManager.getInstance().loadFromDB(new DataBaseService.PlayerItemsCallback() {
 
                 @Override
-        public void onSuccess(PlayerInventory inventory) {
-            hotbarManager.refresh(findViewById(android.R.id.content));
+                public void onSuccess(PlayerInventory inventory) {
+                    hotbarManager.refresh(findViewById(android.R.id.content));
+                }
+                @Override
+                public void onFailure(String error) {
+                    // Hotbar stays empty, not a crash
+                }
+            });
         }
-        @Override
-        public void onFailure(String error) {
-            // Hotbar stays empty, not a crash
-        }
-    });
-}
     }
     @Override
     protected void onResume() {

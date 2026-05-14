@@ -13,11 +13,14 @@ import android.widget.ImageView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 import be.kuleuven.gt.a306.Enums.Currency;
 import be.kuleuven.gt.a306.Enums.Items;
+import be.kuleuven.gt.a306.helperclass.InventoryManager;
 
 import java.util.ArrayList;
 
@@ -207,9 +210,46 @@ public class MarketActivity extends AppCompatActivity{
                 db.addPlayerResource(currentUser, item.getName(), 1, new DataBaseService.VolleyCallback() {
                     @Override
                     public void onSuccess(boolean result) {
-                        addOrIncreaseLocalItem(item);
-                        messageText.setText("Bought: " + item.getName());
-                        refreshUI();
+
+                        InventoryManager.getInstance().addItem(
+                                item,
+                                1,
+                                MarketActivity.this,
+                                new InventoryManager.AddItemCallback() {
+                                    @Override
+                                    public void onSuccess(boolean wentToHotbar) {
+                                        addOrIncreaseLocalItem(item);
+                                        messageText.setText("Bought: " + item.getName());
+                                        refreshUI();
+                                    }
+
+                                    @Override
+                                    public void onFull() {
+                                        addCurrency(item.getBuyCurrency(), item.getBuyPrice());
+                                        refreshUI();
+
+                                        db.updatePlayerCurrencies(currentUser, wood, berries, fish,
+                                                new DataBaseService.VolleyCallback() {
+                                                    @Override
+                                                    public void onSuccess(boolean result) {}
+
+                                                    @Override
+                                                    public void onFailure(String error) {}
+                                                });
+
+                                        db.removePlayerResource(currentUser, item.getName(),
+                                                new DataBaseService.VolleyCallback() {
+                                                    @Override
+                                                    public void onSuccess(boolean result) {}
+
+                                                    @Override
+                                                    public void onFailure(String error) {}
+                                                });
+
+                                        messageText.setText("No space! Purchase cancelled.");
+                                    }
+                                }
+                        );
                     }
 
                     @Override
