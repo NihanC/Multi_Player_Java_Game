@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  activity_backpack.xml
+  ─────────────────────
+  Opened only from HouseActivity. Shows:
+    • 4-slot hotbar   (top panel)
+    • 10-slot backpack (bottom panel)
+  Player taps a backpack slot → taps a hotbar slot → swap.
+-->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#8B5E3C">
+
+    <!-- ── TITLE BAR ── -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="@drawable/panel_background"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp">
+
+        <ImageButton
+            android:id="@+id/backButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
+            android:background="@drawable/slot_background"
+            android:src="@android:drawable/ic_media_previous"
+            android:contentDescription="Back"
+            android:padding="8dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerInParent="true"
+            android:text="backpack"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="#3B1F0A"
+            android:fontFamily="sans-serif-condensed" />
+
+    </RelativeLayout>
+
+    <!-- ── SCROLL AREA ── -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <!-- ── HOTBAR PANEL ── -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/panel_background"
+                android:padding="12dp"
+                android:layout_marginBottom="10dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="hotbar  (4 slots)"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:textColor="#3B1F0A"
+                    android:layout_marginBottom="6dp" />
+
+                <LinearLayout
+                    android:id="@+id/hotbarSlotsContainer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <include android:id="@+id/hSlot0" layout="@layout/item_slot" />
+                    <include android:id="@+id/hSlot1" layout="@layout/item_slot" />
+                    <include android:id="@+id/hSlot2" layout="@layout/item_slot" />
+                    <include android:id="@+id/hSlot3" layout="@layout/item_slot" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <!-- ── SWAP HINT (shown only while a slot is pending) ── -->
+            <TextView
+                android:id="@+id/swapHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text=""
+                android:textSize="11sp"
+                android:textColor="#F5DEB3"
+                android:gravity="center"
+                android:layout_marginBottom="8dp"
+                android:visibility="gone" />
+
+            <!-- ── BACKPACK PANEL ── -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/panel_background"
+                android:padding="12dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="backpack  (10 slots)"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:textColor="#3B1F0A"
+                    android:layout_marginBottom="6dp" />
+
+                <!-- Row 1: slots 0–4 -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="2dp">
+
+                    <include android:id="@+id/bSlot0" layout="@layout/item_slot" />
+                    <include android:id="@+id/bSlot1" layout="@layout/item_slot" />
+                    <include android:id="@+id/bSlot2" layout="@layout/item_slot" />
+                    <include android:id="@+id/bSlot3" layout="@layout/item_slot" />
+                    <include android:id="@+id/bSlot4" layout="@layout/item_slot" />
+
+                </LinearLayout>
+
+                <!-- Row 2: slots 5–9 -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <include android:id="@+id/bSlot5" layout="@layout/item_slot" />
+                    <include android:id="@+id/bSlot6" layout="@layout/item_slot" />
+                    <include android:id="@+id/bSlot7" layout="@layout/item_slot" />
+                    <include android:id="@+id/bSlot8" layout="@layout/item_slot" />
+                    <include android:id="@+id/bSlot9" layout="@layout/item_slot" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- ── CANCEL BAR (shown only during a pending swap) ── -->
+    <LinearLayout
+        android:id="@+id/cancelBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/panel_background"
+        android:padding="8dp"
+        android:gravity="center"
+        android:visibility="gone">
+
+        <Button
+            android:id="@+id/cancelSwapButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Cancel"
+            android:textColor="#3B1F0A"
+            android:textStyle="bold"
+            android:background="@drawable/slot_background"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp" />
+
+    </LinearLayout>
+
+</LinearLayout>

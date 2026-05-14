@@ -24,6 +24,7 @@ import org.json.JSONObject;
 
 import be.kuleuven.gt.a306.Enums.Currency;
 import be.kuleuven.gt.a306.Enums.Items;
+import be.kuleuven.gt.a306.helperclass.InventoryManager;
 
 import java.util.ArrayList;
 
@@ -206,12 +207,28 @@ public class MarketActivity extends AppCompatActivity{
                 db.addPlayerResource(currentUser, item.getName(), 1, new DataBaseService.VolleyCallback() {
                     @Override
                     public void onSuccess(boolean result) {
-                        inventoryNames.add(item.getName());
-                        inventoryImages.add(item.getDrawableRes());
-                        messageText.setText("Bought: " + item.getName());
-                        refreshUI();
+                        // Hand off to InventoryManager — it handles slot + toast + DB
+                        InventoryManager.getInstance().addItem(
+                                item, 1, MarketActivity.this,
+                                new InventoryManager.AddItemCallback() {
+                                    @Override
+                                    public void onSuccess(boolean wentToHotbar) {
+                                        inventoryNames.add(item.getName());
+                                        inventoryImages.add(item.getDrawableRes());
+                                        messageText.setText("Bought: " + item.getName());
+                                        refreshUI();
+                                    }
+                                    @Override
+                                    public void onFull() {
+                                        // Roll back the purchase — refund currency and DB resource
+                                        addCurrency(item.getBuyCurrency(), item.getBuyPrice());
+                                        db.updatePlayerCurrencies(currentUser, wood, berries, fish, null);
+                                        db.removePlayerResource(currentUser, item.getName(), null);
+                                        messageText.setText("No space! Purchase cancelled.");
+                                    }
+                                }
+                        );
                     }
-
                     @Override
                     public void onFailure(String error) {
                         messageText.setText("Error saving item.");

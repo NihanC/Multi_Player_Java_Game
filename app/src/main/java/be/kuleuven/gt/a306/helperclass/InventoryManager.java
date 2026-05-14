@@ -1,6 +1,10 @@
 package be.kuleuven.gt.a306.helperclass;
 
+import android.content.Context;
+import android.widget.Toast;
+
 import be.kuleuven.gt.a306.DataBaseService;
+import be.kuleuven.gt.a306.Enums.Items;
 import be.kuleuven.gt.a306.helperclass.InventorySlot;
 import be.kuleuven.gt.a306.helperclass.PlayerInventory;
 
@@ -60,6 +64,60 @@ public class InventoryManager {
             );
         }
     }
+    /**
+     * Universal item-acquisition entry point.
+     * Call this from ANY activity whenever the player gains an item.
+     *
+     * Logic:
+     *   1. Find the first empty hotbar slot (index 0→3)  → place there
+     *   2. If hotbar full, find first empty backpack slot (index 0→9) → place there
+     *   3. If both full → toast "Backpack and hotbar full", call onFull()
+     *
+     * After placing, syncs the slot to DB via syncSlotToDB().
+     */
+    public void addItem(Items item, int quantity, Context context,
+                        AddItemCallback callback) {
 
+        InventorySlot[] hotbar   = inventory.getHotbar();
+        InventorySlot[] backpack = inventory.getBackpack();
+
+        // ── 1. Try hotbar ──────────────────────────────────────────────────
+        for (int i = 0; i < hotbar.length; i++) {
+            if (hotbar[i] == null || hotbar[i].isEmpty()) {
+                hotbar[i] = new InventorySlot(item, quantity);
+                syncSlotToDB(i, true);
+                Toast.makeText(context,
+                        item.getName() + " → hotbar slot " + i,
+                        Toast.LENGTH_SHORT).show();
+                callback.onSuccess(true); // true = went to hotbar
+                return;
+            }
+        }
+
+        // ── 2. Try backpack ────────────────────────────────────────────────
+        for (int i = 0; i < backpack.length; i++) {
+            if (backpack[i] == null || backpack[i].isEmpty()) {
+                backpack[i] = new InventorySlot(item, quantity);
+                syncSlotToDB(i, false);
+                Toast.makeText(context,
+                        item.getName() + " → backpack slot " + i,
+                        Toast.LENGTH_SHORT).show();
+                callback.onSuccess(false); // false = went to backpack
+                return;
+            }
+        }
+
+        // ── 3. Both full ───────────────────────────────────────────────────
+        Toast.makeText(context,
+                "Backpack and hotbar full!", Toast.LENGTH_LONG).show();
+        callback.onFull();
+    }
+
+    /** Callback for addItem(). */
+    public interface AddItemCallback {
+        /** @param wentToHotbar true if placed in hotbar, false if backpack */
+        void onSuccess(boolean wentToHotbar);
+        void onFull();
+    }
     public PlayerInventory getInventory() { return inventory; }
 }

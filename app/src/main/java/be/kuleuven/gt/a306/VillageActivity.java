@@ -20,6 +20,7 @@ import java.util.List;
 
 import be.kuleuven.gt.a306.Enums.Level;
 import be.kuleuven.gt.a306.Enums.MinigameType;
+import be.kuleuven.gt.a306.House.PlayerHouse;
 
 public class VillageActivity extends AppCompatActivity {
 

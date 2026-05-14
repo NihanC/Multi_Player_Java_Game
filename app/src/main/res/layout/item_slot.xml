@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- item_slot.xml — reusable slot card, 48dp × 48dp -->
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/slotRoot"
+    android:layout_width="48dp"
+    android:layout_height="48dp"
+    android:layout_margin="2dp">
+
+    <!-- tan/brown bank-style background -->
+    <View
+        android:id="@+id/slotBackground"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/slot_background" />
+
+    <!-- item icon, centred -->
+    <ImageView
+        android:id="@+id/itemIcon"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:layout_gravity="center"
+        android:scaleType="fitCenter"
+        android:visibility="invisible"
+        android:contentDescription="Item" />
+
+    <!-- quantity badge — bottom-right corner -->
+    <TextView
+        android:id="@+id/itemQuantity"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="2dp"
+        android:textSize="9sp"
+        android:textStyle="bold"
+        android:textColor="#FFFFFF"
+        android:background="@drawable/quantity_badge"
+        android:paddingStart="2dp"
+        android:paddingEnd="2dp"
+        android:visibility="gone" />
+
+    <!-- gold selection highlight -->
+    <View
+        android:id="@+id/slotSelectedOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/slot_selected_overlay"
+        android:visibility="gone" />
+
+</FrameLayout>

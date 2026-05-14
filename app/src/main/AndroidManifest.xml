@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+    xmlns:tools="http://schemas.android.com/tools" >
 
     <application
         android:allowBackup="true"
@@ -11,12 +11,17 @@
         android:largeHeap="true"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme._306">
+        android:theme="@style/Theme._306" >
+        <activity
+            android:name=".House.BackpackActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            tools:ignore="LockedOrientationActivity,DiscouragedApi"/>
         <activity
             android:name=".SettingsActivity"
             android:exported="false"
             android:screenOrientation="landscape"
-            tools:ignore="LockedOrientationActivity,DiscouragedApi"/>
+            tools:ignore="LockedOrientationActivity,DiscouragedApi" />
 
         <service
             android:name=".Music.MusicService"
@@ -24,7 +29,7 @@
             android:exported="true" />
 
         <activity
-            android:name=".ClosetActivity"
+            android:name=".House.ClosetActivity"
             android:exported="false"
             android:screenOrientation="landscape"
             tools:ignore="LockedOrientationActivity,DiscouragedApi" />
@@ -39,7 +44,7 @@
             android:screenOrientation="landscape"
             tools:ignore="LockedOrientationActivity,DiscouragedApi" />
         <activity
-            android:name=".PlayerHouse"
+            android:name=".House.PlayerHouse"
             android:exported="false"
             android:screenOrientation="landscape"
             tools:ignore="LockedOrientationActivity,DiscouragedApi" />
@@ -78,7 +83,7 @@
             android:name=".login.LoginPage"
             android:exported="true"
             android:screenOrientation="landscape"
-            tools:ignore="LockedOrientationActivity,DiscouragedApi">
+            tools:ignore="LockedOrientationActivity,DiscouragedApi" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
