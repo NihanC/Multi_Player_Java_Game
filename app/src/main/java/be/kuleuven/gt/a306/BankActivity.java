@@ -81,24 +81,24 @@ public class BankActivity extends AppCompatActivity {
         inventoryItems.clear();
         inventoryItemNames.clear();
 
-        // Load currencies first (wood, berry, fish)
         db.getPlayerCurrencies(currentUser, new DataBaseService.CurrencyCallback() {
             @Override
             public void onSuccess(int wood, int berry, int fish) {
+                // Add currencies with quantities
                 if (wood > 0) {
-                    inventoryItemNames.add("Wood");
+                    inventoryItemNames.add("Wood x" + wood);
                     inventoryItems.add(R.drawable.ic_wood);
                 }
                 if (berry > 0) {
-                    inventoryItemNames.add("Berry");
+                    inventoryItemNames.add("Berry x" + berry);
                     inventoryItems.add(R.drawable.ic_berries);
                 }
                 if (fish > 0) {
-                    inventoryItemNames.add("Fish");
+                    inventoryItemNames.add("Fish x" + fish);
                     inventoryItems.add(R.drawable.ic_fish1);
                 }
 
-                // Then load items from PlayerResource
+                // Load items from PlayerResource
                 db.getPlayerResources(currentUser, new DataBaseService.JSONCallback() {
                     @Override
                     public void onSuccess(JSONArray items) {
@@ -106,7 +106,8 @@ public class BankActivity extends AppCompatActivity {
                             for (int i = 0; i < items.length(); i++) {
                                 JSONObject obj = items.getJSONObject(i);
                                 String name = obj.getString("item_name");
-                                inventoryItemNames.add(name);
+                                int qty = obj.getInt("quantity");
+                                inventoryItemNames.add(name + " x" + qty);
                                 inventoryItems.add(getImageForItem(name));
                             }
                             refreshInventory();
@@ -195,6 +196,24 @@ public class BankActivity extends AppCompatActivity {
                 int imageRes = inventoryItems.get(i);
                 String itemName = inventoryItemNames.get(i);
                 slot.addView(createImageView(imageRes));
+
+                // Add quantity badge
+                if (itemName.contains(" x")) {
+                    TextView badge = new TextView(this);
+                    FrameLayout.LayoutParams badgeParams = new FrameLayout.LayoutParams(
+                            FrameLayout.LayoutParams.WRAP_CONTENT,
+                            FrameLayout.LayoutParams.WRAP_CONTENT
+                    );
+                    badgeParams.gravity = Gravity.BOTTOM | Gravity.END;
+                    badge.setLayoutParams(badgeParams);
+                    badge.setText(itemName.split(" x")[1]);
+                    badge.setTextColor(0xFFFFFFFF);
+                    badge.setTextSize(10);
+                    badge.setBackgroundColor(0xFF5C3A1E);
+                    badge.setPadding(4, 2, 4, 2);
+                    slot.addView(badge);
+                }
+
                 final int index = i;
                 slot.setOnClickListener(v -> onInventorySlotClicked(slot, imageRes, itemName, index));
             }
