@@ -13,10 +13,9 @@ import org.json.JSONObject;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.net.URL;
+import be.kuleuven.gt.a306.Enums.Items;
+import be.kuleuven.gt.a306.helperclass.InventorySlot;
+import be.kuleuven.gt.a306.helperclass.PlayerInventory;
 
 public class DataBaseService {
     private static final String BASE_URL = "https://studev.groept.be/api/a25pt306/";
@@ -123,25 +122,115 @@ public class DataBaseService {
                         Log.e("Volley_ERROR", "Response body: " + new String(error.networkResponse.data));
                     }
                     callback.onFailure(error.toString()); }
-        ) {
-//            @Override
-//            public byte[] getBody() {
-//                String body = "{\"username\": \"" + username + "\", " +
-//                        "\"password\": \"" + password + "\", " +
-//                        "\"points\": " + points + ", " +
-//                        "\"gold\": " + gold + ", " +
-//                        "\"village\": " + village + "}";
-//                Log.d("Volley_BODY", "Sending body: " + body);  // Log what we're sending
-//                return body.getBytes();
-//            }
-
-//            @Override
-//            public String getBodyContentType() {
-//                return "application/json";
-//            }
-        };
-
+        );
         requestQueue.add(stringRequest);
+    }
+
+    // Fetch all items for a player and rebuild inventory
+    public void getPlayerItems(int playerId, PlayerItemsCallback callback) {
+        String url = BASE_URL + "getPlayerItems/" + playerId;
+
+        StringRequest request = new StringRequest(
+                Request.Method.GET, url,
+                response -> {
+                    try {
+                        JSONArray array = new JSONArray(response);
+                        PlayerInventory inventory = new PlayerInventory();
+
+                        for (int i = 0; i < array.length(); i++) {
+                            JSONObject obj      = array.getJSONObject(i);
+                            String itemName     = obj.getString("item_name");
+                            int quantity        = obj.getInt("quantity");
+                            int onPlayer        = obj.getInt("on_player");
+                            int slotIndex       = obj.getInt("slot_index");
+
+                            // Match item_name string to Items enum
+                            Items item = null;
+                            for (Items it : Items.values()) {
+                                if (it.getName().equalsIgnoreCase(itemName)) {
+                                    item = it;
+                                    break;
+                                }
+                            }
+                            if (item == null) continue;
+
+                            InventorySlot slot = new InventorySlot(item, quantity);
+                            if (onPlayer == 1) inventory.getHotbar()[slotIndex]   = slot;
+                            else               inventory.getBackpack()[slotIndex] = slot;
+                        }
+                        callback.onSuccess(inventory);
+                    } catch (Exception e) {
+                        callback.onFailure(e.toString());
+                    }
+                },
+                error -> callback.onFailure(error.toString())
+        );
+        requestQueue.add(request);
+    }
+
+    // Update or insert a specific slot
+    public void updatePlayerSlot(int playerId, String itemName, int quantity, int onPlayer, int slotIndex) {
+        String url = BASE_URL + "updatePlayerSlot/" + onPlayer + "/" + quantity
+                + "/" + playerId + "/" + itemName + "/" + slotIndex;
+
+        StringRequest request = new StringRequest(
+                Request.Method.GET, url,
+                response -> Log.d("Volley", "Slot updated: " + response),
+                error  -> Log.e("Volley", "Error updating slot: " + error.toString())
+        );
+        requestQueue.add(request);
+    }
+
+    // Delete a specific slot row
+    public void deletePlayerSlot(int playerId, int onPlayer, int slotIndex) {
+        String url = BASE_URL + "deletePlayerSlot/" + playerId + "/"+ onPlayer + "/" + slotIndex;
+
+        StringRequest request = new StringRequest(
+                Request.Method.GET, url,
+                response -> Log.d("Volley", "Slot deleted: " + response),
+                error  -> Log.e("Volley", "Error deleting slot: " + error.toString())
+        );
+        requestQueue.add(request);
+    }
+    public void getPlayerData(String username, PlayerDataCallback callback) {
+        String url = BASE_URL + "getPlayerData/" + username;
+        StringRequest request = new StringRequest(
+                Request.Method.GET, url,
+                response -> {
+                    try {
+                        JSONArray array = new JSONArray(response);
+                        if (array.length() > 0) {
+                            JSONObject obj = array.getJSONObject(0);
+                            callback.onSuccess(
+                                    obj.getInt("player_id"),
+                                    obj.getString("username"),
+                                    obj.getInt("points"),
+                                    obj.getInt("village"),
+                                    obj.getInt("wood"),
+                                    obj.getInt("berry"),
+                                    obj.getInt("fish")
+                            );
+                        } else {
+                            callback.onFailure("Player not found");
+                        }
+                    } catch (Exception e) {
+                        callback.onFailure(e.toString());
+                    }
+                },
+                error -> callback.onFailure(error.toString())
+        );
+        requestQueue.add(request);
+    }
+    public interface PlayerDataCallback {
+        void onSuccess(int playerId, String username, int points,
+                       int village, int wood, int berry, int fish);
+        void onFailure(String error);
+    }
+
+    // Add this callback interface alongside your existing VolleyCallback
+    public interface PlayerItemsCallback {
+        void onSuccess(PlayerInventory inventory);
+        void onFailure(String error);
     }
 
     // Callback interface for GET requests
@@ -347,11 +436,6 @@ public class DataBaseService {
     private String enc(String value) {
         return URLEncoder.encode(value, StandardCharsets.UTF_8);
     }
-
-
-
-
-
 }
 
 
