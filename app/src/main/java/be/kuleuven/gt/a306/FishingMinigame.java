@@ -11,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import java.util.Random;
 import be.kuleuven.gt.a306.Enums.Action;
 import be.kuleuven.gt.a306.PointLogic.XPManager;
+import be.kuleuven.gt.a306.helperclass.SessionManager;
 
 public class FishingMinigame extends AppCompatActivity {
 
@@ -245,47 +246,52 @@ public class FishingMinigame extends AppCompatActivity {
             }
         }
     }
-
-
-
     private void saveFishToDatabase(int fishToSave) {
+        // Get current XP from PlayerState
         PlayerState state = PlayerState.getInstance();
         int currentXp = state.getXp();
 
+        // Calculate new XP using XPManager
         XPManager.ActionResult result = XPManager.applyAction(
                 Action.CATCH_FISH,
                 currentXp
         );
 
+        // Update PlayerState locally
         state.addXp(Action.CATCH_FISH.getXpReward() * fishToSave);
 
-        fish += fishToSave;
+        // Update SessionManager locally
+        SessionManager session = SessionManager.getInstance();
+        session.setFish(session.getFish() + fishToSave);
 
         DataBaseService db = new DataBaseService(this);
 
-        db.updatePlayerCurrencies(currentUser, wood, berries, fish, new DataBaseService.VolleyCallback() {
-            @Override
-            public void onSuccess(boolean result2) {
-                if (result.leveledUp) {
-                    runOnUiThread(() -> Toast.makeText(FishingMinigame.this,
-                            "Level up! You are now level " + result.newLevel.getLevelNumber(),
-                            Toast.LENGTH_SHORT).show());
+        // Save fish to database using updatePlayerCurrencies
+        db.updatePlayerCurrencies(
+                session.getUsername(),
+                session.getWood(),
+                session.getBerry(),
+                session.getFish(),
+                new DataBaseService.VolleyCallback() {
+                    @Override
+                    public void onSuccess(boolean r) {
+                        if (result.leveledUp) {
+                            Toast.makeText(FishingMinigame.this,
+                                    "Level up! You are now level " + result.newLevel.getLevelNumber(),
+                                    Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                    @Override
+                    public void onFailure(String error) {
+                        Toast.makeText(FishingMinigame.this, "Failed to save fish", Toast.LENGTH_SHORT).show();
+                    }
                 }
-            }
+        );
 
-            @Override
-            public void onFailure(String error) {
-                fish -= fishToSave;
-                Toast.makeText(FishingMinigame.this, "Failed to save fish", Toast.LENGTH_SHORT).show();
-            }
-        });
-
+        // Update XP in database
         db.updatePlayerStats(currentUser, result.newXp, new DataBaseService.VolleyCallback() {
-            @Override
-            public void onSuccess(boolean r) {}
-
-            @Override
-            public void onFailure(String error) {}
+            @Override public void onSuccess(boolean r) {}
+            @Override public void onFailure(String error) {}
         });
     }
 
