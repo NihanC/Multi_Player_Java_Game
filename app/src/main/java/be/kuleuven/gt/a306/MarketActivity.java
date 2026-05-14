@@ -127,16 +127,6 @@ public class MarketActivity extends AppCompatActivity{
 
     }
 
-    private void setupStarterInventory(){
-        inventoryNames.add("Potion");
-        inventoryImages.add(R.drawable.ic_potion);
-
-        inventoryNames.add("Tool");
-        inventoryImages.add(R.drawable.ic_settings);
-
-        inventoryNames.add("Seed");
-        inventoryImages.add(R.drawable.ic_settings);
-    }
 
     private void openPotionShop(){
         shopTitle.setText("Potion Shop");
@@ -144,9 +134,9 @@ public class MarketActivity extends AppCompatActivity{
         shopBox.setVisibility(View.VISIBLE);
         myStallBox.setVisibility(View.GONE);
 
-        addShopItem(Items.TIME_POTION, R.drawable.ic_potion);
-        addShopItem(Items.RESOURCE_POTION, R.drawable.potion_resources);
-        addShopItem(Items.XP_POTION, R.drawable.potion_xp);
+        addShopItem(Items.TIME_POTION);
+        addShopItem(Items.RESOURCE_POTION);
+        addShopItem(Items.XP_POTION);
         //addShopItem("Magic Potion", R.drawable.ic_potion, "berries", 5);
         //addShopItem("Strong Potion", R.drawable.ic_potion, "wood", 4);
 
@@ -158,10 +148,10 @@ public class MarketActivity extends AppCompatActivity{
         shopBox.setVisibility(View.VISIBLE);
         myStallBox.setVisibility(View.GONE);
 
-        addShopItem(Items.AXE, R.drawable.axefinal);
-        addShopItem(Items.REINFORCED_AXE, R.drawable.betteraxe);
-        addShopItem(Items.SWORD, R.drawable.sword);
-        addShopItem(Items.WAND, R.drawable.wand);
+        addShopItem(Items.AXE);
+        addShopItem(Items.REINFORCED_AXE);
+        addShopItem(Items.SWORD);
+        addShopItem(Items.WAND);
         //addShopItem("Hammer", R.drawable.ic_settings, "wood", 4);
     }
 
@@ -171,17 +161,17 @@ public class MarketActivity extends AppCompatActivity{
         shopBox.setVisibility(View.VISIBLE);
         myStallBox.setVisibility(View.GONE);
 
-        addShopItem(Items.FLOWER_SEED, R.drawable.ic_settings);
-        addShopItem(Items.MAGIC_SEED, R.drawable.ic_settings);
-        addShopItem(Items.TREE_SEED, R.drawable.ic_settings);
+        addShopItem(Items.FLOWER_SEED);
+        addShopItem(Items.MAGIC_SEED);
+        addShopItem(Items.TREE_SEED);
         //addShopItem("Berry Seed", R.drawable.ic_settings, "berries", 4);
         //addShopItem("Rare Seed", R.drawable.ic_settings, "berries", 6);
     }
 
-    private void addShopItem(Items item, int imageRes) {
+    private void addShopItem(Items item) {
         LinearLayout itemBox = createItemBox();
 
-        ImageView image = createImageView(imageRes);
+        ImageView image = createImageView(item.getDrawableRes());
 
         TextView nameText = new TextView(this);
         nameText.setText(item.getName());
@@ -197,12 +187,12 @@ public class MarketActivity extends AppCompatActivity{
         itemBox.addView(nameText);
         itemBox.addView(priceText);
 
-        itemBox.setOnClickListener(v -> buyShopItem(item, imageRes));
+        itemBox.setOnClickListener(v -> buyShopItem(item));
 
         shopGrid.addView(itemBox);
     }
 
-    private void buyShopItem(Items item, int imageRes) {
+    private void buyShopItem(Items item) {
         if (!canAfford(item.getBuyCurrency(), item.getBuyPrice())) {
             messageText.setText("Not enough " + item.getBuyCurrency().getName() + "!");
             return;
@@ -217,8 +207,7 @@ public class MarketActivity extends AppCompatActivity{
                     @Override
                     public void onSuccess(boolean result) {
                         inventoryNames.add(item.getName());
-                        inventoryImages.add(imageRes);
-
+                        inventoryImages.add(item.getDrawableRes());
                         messageText.setText("Bought: " + item.getName());
                         refreshUI();
                     }
@@ -232,7 +221,7 @@ public class MarketActivity extends AppCompatActivity{
 
             @Override
             public void onFailure(String error) {
-                messageText.setText("Error updating currencies.");
+                messageText.setText("Error updating resources.");
             }
         });
     }
@@ -477,15 +466,9 @@ public class MarketActivity extends AppCompatActivity{
     private int getImageForItem(String itemName) {
         Items item = Items.fromName(itemName);
 
-        if (item == Items.AXE) return R.drawable.axefinal;
-        if (item == Items.REINFORCED_AXE) return R.drawable.betteraxe;
-        if (item == Items.SWORD) return R.drawable.sword;
-        if (item == Items.WAND) return R.drawable.wand;
-        if (item == Items.TIME_POTION) return R.drawable.ic_potion;
-        if (item == Items.RESOURCE_POTION) return R.drawable.potion_resources;
-        if (item == Items.XP_POTION) return R.drawable.potion_xp;
+        if (item == null) return R.drawable.ic_settings;
 
-        return R.drawable.ic_settings;
+        return item.getDrawableRes();
     }
 
     private void refreshUI() {
