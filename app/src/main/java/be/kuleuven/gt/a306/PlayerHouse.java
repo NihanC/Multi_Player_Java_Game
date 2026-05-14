@@ -12,6 +12,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import be.kuleuven.gt.a306.Music.MusicController;
+
 public class PlayerHouse extends AppCompatActivity {
 
     private ImageView houseBed;
@@ -35,8 +37,22 @@ public class PlayerHouse extends AppCompatActivity {
         View drawerClickArea = findViewById(R.id.drawerClickArea);
 
         drawerClickArea.setOnClickListener(v -> {
-            Intent intent = new Intent(this, AvatarCustomActivity.class);
+            Intent intent = new Intent(this, ClosetActivity.class);
             startActivity(intent);
         });
+
+        //for now, I'll try the settings with the backpack
+        View backpack = findViewById(R.id.backpack);
+
+        backpack.setOnClickListener(v -> {
+            Intent intent = new Intent(this, SettingsActivity.class);
+            startActivity(intent);
+        });
+
+    }
+    @Override
+    protected void onResume() {
+        super.onResume();
+        MusicController.resumeIfEnabled(this);
     }
 }

@@ -13,12 +13,23 @@
         android:supportsRtl="true"
         android:theme="@style/Theme._306">
         <activity
-            android:name=".FriendsActivity"
+            android:name=".SettingsActivity"
             android:exported="false"
             android:screenOrientation="landscape"
             tools:ignore="LockedOrientationActivity,DiscouragedApi"/>
+
+        <service
+            android:name=".Music.MusicService"
+            android:enabled="true"
+            android:exported="true" />
+
         <activity
-            android:name=".AvatarCustomActivity"
+            android:name=".ClosetActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            tools:ignore="LockedOrientationActivity,DiscouragedApi" />
+        <activity
+            android:name=".FriendsActivity"
             android:exported="false"
             android:screenOrientation="landscape"
             tools:ignore="LockedOrientationActivity,DiscouragedApi" />

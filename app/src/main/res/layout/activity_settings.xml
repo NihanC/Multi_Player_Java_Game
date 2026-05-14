@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#1a1a2e">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:padding="32dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Settings"
+            android:textColor="#FFFFFF"
+            android:textSize="28sp"
+            android:layout_marginBottom="40dp"/>
+
+        <!-- ===== MUSIC SECTION ===== -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="MUSIC"
+            android:textColor="#AAAAAA"
+            android:textSize="12sp"
+            android:letterSpacing="0.2"
+            android:layout_marginBottom="8dp"/>
+
+        <!-- Music ON/OFF toggle -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="16dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Music"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"/>
+
+            <Switch
+                android:id="@+id/switchMusic"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"/>
+
+        </LinearLayout>
+
+        <!-- Track selection -->
+        <LinearLayout
+            android:id="@+id/trackSelectionLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="16dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Track"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"/>
+
+            <RadioGroup
+                android:id="@+id/radioGroupTrack"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/radioTrack1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Track 1"
+                    android:textColor="#FFFFFF"/>
+
+                <RadioButton
+                    android:id="@+id/radioTrack2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Track 2"
+                    android:textColor="#FFFFFF"
+                    android:layout_marginStart="16dp"/>
+
+            </RadioGroup>
+
+        </LinearLayout>
+
+        <!-- Divider -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#444444"
+            android:layout_marginVertical="24dp"/>
+
+        <!-- ===== GAME INFO SECTION ===== -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="ABOUT"
+            android:textColor="#AAAAAA"
+            android:textSize="12sp"
+            android:letterSpacing="0.2"
+            android:layout_marginBottom="8dp"/>
+
+        <TextView
+            android:id="@+id/txtGameDescription"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Your game description goes here. You can write as much as you want and the scroll view will handle the overflow."
+            android:textColor="#CCCCCC"
+            android:textSize="14sp"
+            android:lineSpacingMultiplier="1.5"
+            android:layout_marginBottom="32dp"/>
+
+        <!-- Back button -->
+        <Button
+            android:id="@+id/btnBackFromSettings"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Back"
+            android:layout_marginTop="8dp"/>
+
+    </LinearLayout>
+
+</ScrollView>
