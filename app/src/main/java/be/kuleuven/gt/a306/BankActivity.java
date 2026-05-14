@@ -63,6 +63,7 @@ public class BankActivity extends AppCompatActivity {
         findViewById(R.id.settingsBtn).setOnClickListener(v ->
                 Toast.makeText(this, "Settings coming soon!", Toast.LENGTH_SHORT).show()
         );
+        findViewById(R.id.exitBtn).setOnClickListener(v -> finish());
 
         findViewById(R.id.sendBtn).setOnClickListener(v -> {
             if (selectedItem == null) {
