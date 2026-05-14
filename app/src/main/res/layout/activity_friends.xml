@@ -41,57 +41,16 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="0.044" />
 
-    <LinearLayout
+    <be.kuleuven.gt.a306.helperclass.HudView
+        android:id="@+id/hud"
         android:layout_width="184dp"
         android:layout_height="48dp"
-        android:background="@drawable/bg_pill"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="20dp"
-        android:paddingVertical="8dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.978"
-        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.044">
-
-        <TextView
-            android:id="@+id/XPLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="6dp"
-            android:text="@string/xp_label"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/xpValue"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="16dp"
-            android:text="0"
-            android:textColor="#E07A1F"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/levelValue"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="16dp"
-            android:layout_weight="1"
-            android:text="0"
-            android:textColor="#E07A1F"
-            android:textStyle="bold" />
-
-        <ImageButton
-            android:id="@+id/settingsButton"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:background="@android:color/transparent"
-            android:contentDescription="@string/settings_desc"
-            android:src="@drawable/ic_settings" />
-
-    </LinearLayout>
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintHorizontal_bias="0.978"
+        app:layout_constraintVertical_bias="0.044" />
 
     <ScrollView
         android:id="@+id/friendsScroll"
