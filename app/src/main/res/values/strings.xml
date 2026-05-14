@@ -13,14 +13,13 @@
     <string name="character_desc">Player character</string>
     <string name="settings_desc">Settings</string>
 
-    <!-- D-pad (only needed if you kept the D-pad layout) -->
-    <string name="up_desc">Move up</string>
-    <string name="down_desc">Move down</string>
-    <string name="left_desc">Move left</string>
-    <string name="right_desc">Move right</string>
-
     <!-- Village HUD -->
-    <string name="village_title">village</string>
+    <string name="village_title">Village</string>
     <string name="xp_label">XP</string>
-    <string name="wood_label">wood</string>
+
+    <string name="friends_title">Friends</string>
+    <string name="find_friends_label">Find friends</string>
+    <string name="pending_friends_label">Pending requests</string>
+    <string name="friends_list_title">Your friends</string>
+    <string name="another_label">something</string>
 </resources>
