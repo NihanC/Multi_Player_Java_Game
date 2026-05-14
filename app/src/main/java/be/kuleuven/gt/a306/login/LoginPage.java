@@ -16,6 +16,9 @@ import be.kuleuven.gt.a306.R;
 import be.kuleuven.gt.a306.VillageActivity;
 import be.kuleuven.gt.a306.helperclass.HashUtil;
 import be.kuleuven.gt.a306.PlayerState;
+import be.kuleuven.gt.a306.helperclass.InventoryManager;
+import be.kuleuven.gt.a306.helperclass.PlayerInventory;
+import be.kuleuven.gt.a306.helperclass.SessionManager;
 
 public class LoginPage extends AppCompatActivity {
 
@@ -62,13 +65,6 @@ public class LoginPage extends AppCompatActivity {
             return;
         }
 
-//        try {
-//            Integer.parseInt(passwordInput);
-//        } catch (NumberFormatException e) {
-//            Toast.makeText(this, "Password must be numeric.", Toast.LENGTH_SHORT).show();
-//            return;
-//        }
-
         // Volley handles background threading automatically.
         db.verifyUsername(username, new DataBaseService.VolleyCallback() {
             @Override
@@ -77,8 +73,7 @@ public class LoginPage extends AppCompatActivity {
                     Toast.makeText(LoginPage.this, "Username not found.", Toast.LENGTH_SHORT).show();
                     return;
                 }
-
-                // --- Step 2: Verify password (nested inside username success) ---
+                // Step 2: Verify password
                 db.verifyPassword(username, hashedPassword, new DataBaseService.VolleyCallback() {
                     @Override
                     public void onSuccess(boolean passwordCorrect) {
@@ -87,13 +82,35 @@ public class LoginPage extends AppCompatActivity {
                             return;
                         }
 
-                        // --- Step 3: Both checks passed, fetch this user's stats ---
-                        db.fetchPlayerStats(username, new DataBaseService.PlayerStatsCallback() {
+                        // Step 3: Fetch full player data (id, points, village, resources...)
+                        db.getPlayerData(username, new DataBaseService.PlayerDataCallback() {
                             @Override
-                            public void onSuccess(int xp) {
-                                PlayerState.getInstance().login(username, xp);
-                                Toast.makeText(LoginPage.this, "Login successful!", Toast.LENGTH_SHORT).show();
-                                goToVillageActivity();
+                            public void onSuccess(int playerId, String currUsername, int points,
+                                                  int village, int wood, int berry, int fish) {
+
+                                // NOW we have all the data — init SessionManager
+                                SessionManager.getInstance().init(
+                                        playerId, currUsername, points, village, wood, berry, fish
+                                );
+
+                                // Init InventoryManager with the fetched playerId
+                                InventoryManager.getInstance().init(playerId, db);
+                                InventoryManager.getInstance().loadFromDB(new DataBaseService.PlayerItemsCallback() {
+                                    @Override
+                                    public void onSuccess(PlayerInventory inventory) {
+                                        PlayerState.getInstance().login(currUsername, points);
+                                        Toast.makeText(LoginPage.this, "Login successful!", Toast.LENGTH_SHORT).show();
+                                        goToVillageActivity();
+                                    }
+
+                                    @Override
+                                    public void onFailure(String error) {
+                                        // Inventory failed, go anyway with empty inventory
+                                        PlayerState.getInstance().login(currUsername, points);
+                                        Toast.makeText(LoginPage.this, "Login successful!", Toast.LENGTH_SHORT).show();
+                                        goToVillageActivity();
+                                    }
+                                });
                             }
 
                             @Override
@@ -109,21 +126,34 @@ public class LoginPage extends AppCompatActivity {
                     }
                 });
             }
-
-            @Override
-            public void onFailure(String error) {
-                Toast.makeText(LoginPage.this, "Error verifying username: " + error, Toast.LENGTH_SHORT).show();
+//                        // --- Step 3: Both checks passed, fetch this user's stats ---
+//                        db.fetchPlayerStats(username, new DataBaseService.PlayerStatsCallback() {
+//                            @Override
+//                            public void onSuccess(int xp) {
+//                                PlayerState.getInstance().login(username, xp);
+//                                Toast.makeText(LoginPage.this, "Login successful!", Toast.LENGTH_SHORT).show();
+//                                goToVillageActivity();
+//                            }
+//
+//                            @Override
+//                            public void onFailure(String error) {
+//                                Toast.makeText(LoginPage.this, "Error loading profile: " + error, Toast.LENGTH_SHORT).show();
+//                            }
+                    @Override
+                    public void onFailure(String error) {
+                        Toast.makeText(LoginPage.this, "Error verifying username: " + error, Toast.LENGTH_SHORT).show();
+                    }
+                });
             }
-        });
-    }
 
-    private void goToNewUserPage() {
-        Intent intent = new Intent(this, NewUserActivity.class);
-        startActivity(intent);
-    }
+            private void goToNewUserPage() {
+                Intent intent = new Intent(this, NewUserActivity.class);
+                startActivity(intent);
+            }
 
-    private void goToVillageActivity() {
-        Intent intent = new Intent(this, VillageActivity.class);
-        startActivity(intent);
-    }
-}
+            private void goToVillageActivity() {
+                Intent intent = new Intent(this, VillageActivity.class);
+                startActivity(intent);
+            }
+
+        }
