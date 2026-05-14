@@ -239,6 +239,107 @@ public class DataBaseService {
         requestQueue.add(request);
     }
 
+    //M
+    public interface CurrencyCallback {
+        void onSuccess(int wood, int berry, int fish);
+        void onFailure(String error);
+    }
+
+    public void getPlayerCurrencies(String username, CurrencyCallback callback) {
+        String url = BASE_URL + "getPlayerCurrencies/" + username;
+
+        StringRequest request = new StringRequest(
+                Request.Method.GET,
+                url,
+                response -> {
+                    try {
+                        JSONArray arr = new JSONArray(response);
+                        JSONObject obj = arr.getJSONObject(0);
+                        callback.onSuccess(
+                                obj.getInt("wood"),
+                                obj.getInt("berry"),
+                                obj.getInt("fish")
+                        );
+                    } catch (Exception e) {
+                        callback.onFailure(e.toString());
+                    }
+                },
+                error -> callback.onFailure(error.toString())
+        );
+
+        requestQueue.add(request);
+    }
+
+    public void updatePlayerCurrencies(String username, int wood, int berry, int fish, VolleyCallback callback) {
+        String url = BASE_URL + "updatePlayerCurrencies/" + wood + "/" + berry + "/" + fish + "/" + username;
+
+        StringRequest request = new StringRequest(
+                Request.Method.GET,
+                url,
+                response -> callback.onSuccess(true),
+                error -> callback.onFailure(error.toString())
+        );
+
+        requestQueue.add(request);
+    }
+
+    public void getPlayerResources(String username, JSONCallback callback) {
+        String url = BASE_URL + "getPlayerResources/" + username;
+
+        StringRequest request = new StringRequest(
+                Request.Method.GET,
+                url,
+                response -> {
+                    try {
+                        callback.onSuccess(new JSONArray(response));
+                    } catch (Exception e) {
+                        callback.onFailure(e.toString());
+                    }
+                },
+                error -> callback.onFailure(error.toString())
+        );
+
+        requestQueue.add(request);
+    }
+
+    public void addPlayerResource(String username, String itemName, int quantity, VolleyCallback callback) {
+        String url = BASE_URL + "addPlayerResource/" + username + "/" + itemName + "/" + quantity;
+
+        StringRequest request = new StringRequest(
+                Request.Method.GET,
+                url,
+                response -> callback.onSuccess(true),
+                error -> callback.onFailure(error.toString())
+        );
+
+        requestQueue.add(request);
+    }
+
+    public void removePlayerResource(String username, String itemName, VolleyCallback callback) {
+        String url = BASE_URL + "removePlayerResource/" + username + "/" + itemName;
+
+        StringRequest request = new StringRequest(
+                Request.Method.GET,
+                url,
+                response -> callback.onSuccess(true),
+                error -> callback.onFailure(error.toString())
+        );
+
+        requestQueue.add(request);
+    }
+
+    public void deleteEmptyResources(VolleyCallback callback) {
+        String url = BASE_URL + "deleteEmptyResources";
+
+        StringRequest request = new StringRequest(
+                Request.Method.GET,
+                url,
+                response -> callback.onSuccess(true),
+                error -> callback.onFailure(error.toString())
+        );
+
+        requestQueue.add(request);
+    }
 
 
 

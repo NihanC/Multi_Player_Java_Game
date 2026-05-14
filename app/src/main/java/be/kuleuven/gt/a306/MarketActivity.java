@@ -17,6 +17,12 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import be.kuleuven.gt.a306.Enums.Currency;
+import be.kuleuven.gt.a306.Enums.Items;
+
 import java.util.ArrayList;
 
 public class MarketActivity extends AppCompatActivity{
@@ -24,7 +30,6 @@ public class MarketActivity extends AppCompatActivity{
     private TextView inventoryPanel;
 
     private View abandonedStall;
-    private ImageView cleanStallImage;
 
     private LinearLayout shopBox;
     private LinearLayout shopGrid;
@@ -53,6 +58,10 @@ public class MarketActivity extends AppCompatActivity{
     private Button potionStallButton;
     private Button toolStallButton;
     private Button seedStallButton;
+    private View mainLayout;
+
+    private DataBaseService db;
+    private String currentUser;
 
 
 
@@ -63,11 +72,14 @@ public class MarketActivity extends AppCompatActivity{
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
         setContentView(R.layout.activity_market);
 
+
+
         messageText = findViewById(R.id.messageText);
         inventoryPanel = findViewById(R.id.inventoryPanel);
 
         abandonedStall = findViewById(R.id.abandonedStall);
-        cleanStallImage = findViewById(R.id.cleanStallImage);
+
+        mainLayout = findViewById(R.id.main);
 
         shopBox=findViewById(R.id.shopBox);
         shopGrid=findViewById(R.id.shopGrid);
@@ -88,7 +100,7 @@ public class MarketActivity extends AppCompatActivity{
         Button confirmSellButton = findViewById(R.id.confirmSellButton);
         Button backButton = findViewById(R.id.backButton);
 
-        potionStallButton.setOnClickListener(v -> openPotionShop());
+        potionStallButton.setOnClickListener(v -> openPotionShop()); //intentar canviar un sense la fletxa (explorar lambda expression)
         toolStallButton.setOnClickListener(v -> openToolShop());
         seedStallButton.setOnClickListener(v -> openSeedShop());
 
@@ -103,9 +115,13 @@ public class MarketActivity extends AppCompatActivity{
         confirmSellButton.setOnClickListener(v -> sellSelectedItem());
         backButton.setOnClickListener(v -> finish());
 
-        setupStarterInventory();
+
+        db = new DataBaseService(this);
+        currentUser = PlayerState.getInstance().getUsername();
+
         setupCleaningStall();
-        refreshUI();
+        loadMarketData();
+
 
     }
 
@@ -126,11 +142,11 @@ public class MarketActivity extends AppCompatActivity{
         shopBox.setVisibility(View.VISIBLE);
         myStallBox.setVisibility(View.GONE);
 
-        addShopItem("Speed Potion", R.drawable.ic_potion, "berries", 3);
-        addShopItem("Health Potion", R.drawable.ic_potion, "fish", 2);
-        addShopItem("Energy Potion", R.drawable.ic_potion, "wood", 2);
-        addShopItem("Magic Potion", R.drawable.ic_potion, "berries", 5);
-        addShopItem("Strong Potion", R.drawable.ic_potion, "wood", 4);
+        addShopItem(Items.TIME_POTION, R.drawable.ic_potion);
+        addShopItem(Items.RESOURCE_POTION, R.drawable.potion_resources);
+        addShopItem(Items.XP_POTION, R.drawable.potion_xp);
+        //addShopItem("Magic Potion", R.drawable.ic_potion, "berries", 5);
+        //addShopItem("Strong Potion", R.drawable.ic_potion, "wood", 4);
 
     }
 
@@ -140,11 +156,11 @@ public class MarketActivity extends AppCompatActivity{
         shopBox.setVisibility(View.VISIBLE);
         myStallBox.setVisibility(View.GONE);
 
-        addShopItem("Axe", R.drawable.ic_settings, "wood", 3);
-        addShopItem("Better Axe", R.drawable.ic_settings, "wood", 5);
-        addShopItem("Fishing Rod", R.drawable.ic_settings, "fish", 3);
-        addShopItem("Basket", R.drawable.ic_settings, "berries", 4);
-        addShopItem("Hammer", R.drawable.ic_settings, "wood", 4);
+        addShopItem(Items.AXE, R.drawable.axefinal);
+        addShopItem(Items.REINFORCED_AXE, R.drawable.betteraxe);
+        addShopItem(Items.SWORD, R.drawable.sword);
+        addShopItem(Items.WAND, R.drawable.wand);
+        //addShopItem("Hammer", R.drawable.ic_settings, "wood", 4);
     }
 
     private void openSeedShop() {
@@ -153,25 +169,25 @@ public class MarketActivity extends AppCompatActivity{
         shopBox.setVisibility(View.VISIBLE);
         myStallBox.setVisibility(View.GONE);
 
-        addShopItem("Flower Seed", R.drawable.ic_settings, "berries", 2);
-        addShopItem("Magic Seed", R.drawable.ic_settings, "fish", 2);
-        addShopItem("Tree Seed", R.drawable.ic_settings, "wood", 3);
-        addShopItem("Berry Seed", R.drawable.ic_settings, "berries", 4);
-        addShopItem("Rare Seed", R.drawable.ic_settings, "berries", 6);
+        addShopItem(Items.FLOWER_SEED, R.drawable.ic_settings);
+        addShopItem(Items.MAGIC_SEED, R.drawable.ic_settings);
+        addShopItem(Items.TREE_SEED, R.drawable.ic_settings);
+        //addShopItem("Berry Seed", R.drawable.ic_settings, "berries", 4);
+        //addShopItem("Rare Seed", R.drawable.ic_settings, "berries", 6);
     }
 
-    private void addShopItem(String name, int imageRes, String currency, int price) {
+    private void addShopItem(Items item, int imageRes) {
         LinearLayout itemBox = createItemBox();
 
         ImageView image = createImageView(imageRes);
 
         TextView nameText = new TextView(this);
-        nameText.setText(name);
+        nameText.setText(item.getName());
         nameText.setTextSize(11);
         nameText.setGravity(Gravity.CENTER);
 
         TextView priceText = new TextView(this);
-        priceText.setText(price + " " + currency);
+        priceText.setText(item.getBuyPrice() + " " + item.getBuyCurrency().getName());
         priceText.setTextSize(11);
         priceText.setGravity(Gravity.CENTER);
 
@@ -179,24 +195,44 @@ public class MarketActivity extends AppCompatActivity{
         itemBox.addView(nameText);
         itemBox.addView(priceText);
 
-        itemBox.setOnClickListener(v -> buyShopItem(name, imageRes, currency, price));
+        itemBox.setOnClickListener(v -> buyShopItem(item, imageRes));
 
         shopGrid.addView(itemBox);
     }
 
-    private void buyShopItem(String itemName, int imageRes, String currency, int price) {
-        if (!canAfford(currency, price)) {
-            messageText.setText("Not enough " + currency + "!");
+    private void buyShopItem(Items item, int imageRes) {
+        if (!canAfford(item.getBuyCurrency(), item.getBuyPrice())) {
+            messageText.setText("Not enough " + item.getBuyCurrency().getName() + "!");
             return;
         }
 
-        payCurrency(currency, price);
+        payCurrency(item.getBuyCurrency(), item.getBuyPrice());
 
-        inventoryNames.add(itemName);
-        inventoryImages.add(imageRes);
+        db.updatePlayerCurrencies(currentUser, wood, berries, fish, new DataBaseService.VolleyCallback() {
+            @Override
+            public void onSuccess(boolean result) {
+                db.addPlayerResource(currentUser, item.getName(), 1, new DataBaseService.VolleyCallback() {
+                    @Override
+                    public void onSuccess(boolean result) {
+                        inventoryNames.add(item.getName());
+                        inventoryImages.add(imageRes);
 
-        messageText.setText("Bought: " + itemName);
-        refreshUI();
+                        messageText.setText("Bought: " + item.getName());
+                        refreshUI();
+                    }
+
+                    @Override
+                    public void onFailure(String error) {
+                        messageText.setText("Error saving item.");
+                    }
+                });
+            }
+
+            @Override
+            public void onFailure(String error) {
+                messageText.setText("Error updating currencies.");
+            }
+        });
     }
 
     private void openMyStall() {
@@ -256,65 +292,90 @@ public class MarketActivity extends AppCompatActivity{
             return;
         }
 
-        giveSellValue(selectedSellItem);
+        String soldItem = selectedSellItem;
+        giveSellValue(soldItem);
 
-        inventoryNames.remove(index);
-        inventoryImages.remove(index);
+        db.updatePlayerCurrencies(currentUser, wood, berries, fish, new DataBaseService.VolleyCallback() {
+            @Override
+            public void onSuccess(boolean result) {
+                db.removePlayerResource(currentUser, soldItem, new DataBaseService.VolleyCallback() {
+                    @Override
+                    public void onSuccess(boolean result) {
+                        db.deleteEmptyResources(new DataBaseService.VolleyCallback() {
+                            @Override
+                            public void onSuccess(boolean result) {}
 
-        selectedSellItem = null;
-        selectedSellImage = 0;
+                            @Override
+                            public void onFailure(String error) {}
+                        });
 
-        sellSlot.removeAllViews();
-        sellValueText.setText("Select an item to sell");
+                        inventoryNames.remove(index);
+                        inventoryImages.remove(index);
 
-        messageText.setText("Item sold!");
-        refreshMyInventoryGrid();
-        refreshUI();
+                        selectedSellItem = null;
+                        selectedSellImage = 0;
+
+                        sellSlot.removeAllViews();
+                        sellValueText.setText("Select an item to sell");
+
+                        messageText.setText("Item sold!");
+                        refreshMyInventoryGrid();
+                        refreshUI();
+                    }
+
+                    @Override
+                    public void onFailure(String error) {
+                        messageText.setText("Error removing item.");
+                    }
+                });
+            }
+
+            @Override
+            public void onFailure(String error) {
+                messageText.setText("Error updating currencies.");
+            }
+        });
     }
 
     private String getSellValueText(String itemName) {
-        if (itemName.toLowerCase().contains("potion")) {
-            return itemName + " value: 2 berries";
-        } else if (itemName.toLowerCase().contains("axe") ||
-                itemName.toLowerCase().contains("tool") ||
-                itemName.toLowerCase().contains("rod") ||
-                itemName.toLowerCase().contains("basket") ||
-                itemName.toLowerCase().contains("hammer")) {
-            return itemName + " value: 2 wood";
-        } else if (itemName.toLowerCase().contains("seed")) {
-            return itemName + " value: 2 fish";
+        Items item = Items.fromName(itemName);
+
+        if (item == null) {
+            return itemName + " value: 1 Berry";
         }
 
-        return itemName + " value: 1 berries";
+        return itemName + " value: " + item.getSellPrice() + " " + item.getSellCurrency().getName();
     }
 
     private void giveSellValue(String itemName) {
-        if (itemName.toLowerCase().contains("potion")) {
-            berries += 2;
-        } else if (itemName.toLowerCase().contains("axe") ||
-                itemName.toLowerCase().contains("tool") ||
-                itemName.toLowerCase().contains("rod") ||
-                itemName.toLowerCase().contains("basket") ||
-                itemName.toLowerCase().contains("hammer")) {
-            wood += 2;
-        } else if (itemName.toLowerCase().contains("seed")) {
-            fish += 2;
-        } else {
+        Items item = Items.fromName(itemName);
+
+        if (item == null) {
             berries += 1;
+            return;
         }
+
+        addCurrency(item.getSellCurrency(), item.getSellPrice());
     }
 
-    private boolean canAfford(String currency, int price) {
-        if (currency.equals("berries")) return berries >= price;
-        if (currency.equals("wood")) return wood >= price;
-        if (currency.equals("fish")) return fish >= price;
+
+    private boolean canAfford(Currency currency, int price) {
+        if (currency == Currency.BERRY) return berries >= price;
+        if (currency == Currency.WOOD) return wood >= price;
+        if (currency == Currency.FISH) return fish >= price;
         return false;
     }
 
-    private void payCurrency(String currency, int price) {
-        if (currency.equals("berries")) berries -= price;
-        else if (currency.equals("wood")) wood -= price;
-        else if (currency.equals("fish")) fish -= price;
+    private void payCurrency(Currency currency, int price) {
+        if (currency == Currency.BERRY) berries -= price;
+        else if (currency == Currency.WOOD) wood -= price;
+        else if (currency == Currency.FISH) fish -= price;
+    }
+
+    private void addCurrency(Currency currency, int amount) {
+        if (currency == Currency.BERRY) berries += amount;
+        else if (currency == Currency.WOOD) wood += amount;
+        else if (currency == Currency.FISH) fish += amount;
     }
 
     private void setupCleaningStall() {
@@ -353,9 +414,76 @@ public class MarketActivity extends AppCompatActivity{
 
     private void cleanStall() {
         stallCleaned = true;
-        cleanStallImage.setVisibility(View.VISIBLE);
-        cleanStallImage.setOnClickListener(v -> openMyStall());
+
+        mainLayout.setBackgroundResource(R.drawable.clean_market);
+
+        abandonedStall.setOnClickListener(v -> openMyStall());
+
         messageText.setText("Stall cleaned! Click your stall to sell items.");
+    }
+
+    //M
+
+    private void loadMarketData() {
+        db.getPlayerCurrencies(currentUser, new DataBaseService.CurrencyCallback() {
+            @Override
+            public void onSuccess(int woodDb, int berryDb, int fishDb) {
+                wood = woodDb;
+                berries = berryDb;
+                fish = fishDb;
+                refreshUI();
+            }
+
+            @Override
+            public void onFailure(String error) {
+                messageText.setText("Error loading currencies.");
+            }
+        });
+
+        db.getPlayerResources(currentUser, new DataBaseService.JSONCallback() {
+            @Override
+            public void onSuccess(JSONArray result) {
+                try {
+                    inventoryNames.clear();
+                    inventoryImages.clear();
+
+                    for (int i = 0; i < result.length(); i++) {
+                        JSONObject obj = result.getJSONObject(i);
+                        String itemName = obj.getString("item_name");
+                        int quantity = obj.getInt("quantity");
+
+                        for (int q = 0; q < quantity; q++) {
+                            inventoryNames.add(itemName);
+                            inventoryImages.add(getImageForItem(itemName));
+                        }
+                    }
+
+                    refreshUI();
+                } catch (Exception e) {
+                    messageText.setText("Error reading inventory.");
+                }
+            }
+
+            @Override
+            public void onFailure(String error) {
+                messageText.setText("Error loading inventory.");
+            }
+        });
+    }
+    //M
+
+    private int getImageForItem(String itemName) {
+        Items item = Items.fromName(itemName);
+
+        if (item == Items.AXE) return R.drawable.axefinal;
+        if (item == Items.REINFORCED_AXE) return R.drawable.betteraxe;
+        if (item == Items.SWORD) return R.drawable.sword;
+        if (item == Items.WAND) return R.drawable.wand;
+        if (item == Items.TIME_POTION) return R.drawable.ic_potion;
+        if (item == Items.RESOURCE_POTION) return R.drawable.potion_resources;
+        if (item == Items.XP_POTION) return R.drawable.potion_xp;
+
+        return R.drawable.ic_settings;
     }
 
     private void refreshUI() {
