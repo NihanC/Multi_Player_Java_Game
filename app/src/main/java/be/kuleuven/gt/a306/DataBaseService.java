@@ -10,6 +10,9 @@ import com.android.volley.toolbox.Volley;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
@@ -246,7 +249,7 @@ public class DataBaseService {
     }
 
     public void getPlayerCurrencies(String username, CurrencyCallback callback) {
-        String url = BASE_URL + "getPlayerCurrencies/" + username;
+        String url = BASE_URL + "getPlayerCurrencies/" + enc(username);
 
         StringRequest request = new StringRequest(
                 Request.Method.GET,
@@ -271,7 +274,7 @@ public class DataBaseService {
     }
 
     public void updatePlayerCurrencies(String username, int wood, int berry, int fish, VolleyCallback callback) {
-        String url = BASE_URL + "updatePlayerCurrencies/" + wood + "/" + berry + "/" + fish + "/" + username;
+        String url = BASE_URL + "updatePlayerCurrencies/" + wood + "/" + berry + "/" + fish + "/" + enc(username);
 
         StringRequest request = new StringRequest(
                 Request.Method.GET,
@@ -284,7 +287,7 @@ public class DataBaseService {
     }
 
     public void getPlayerResources(String username, JSONCallback callback) {
-        String url = BASE_URL + "getPlayerResources/" + username;
+        String url = BASE_URL + "getPlayerResources/" + enc(username);
 
         StringRequest request = new StringRequest(
                 Request.Method.GET,
@@ -303,7 +306,7 @@ public class DataBaseService {
     }
 
     public void addPlayerResource(String username, String itemName, int quantity, VolleyCallback callback) {
-        String url = BASE_URL + "addPlayerResource/" + username + "/" + itemName + "/" + quantity;
+        String url = BASE_URL + "addPlayerResource/" + enc(username) + "/" + enc(itemName) + "/" + quantity;
 
         StringRequest request = new StringRequest(
                 Request.Method.GET,
@@ -316,7 +319,7 @@ public class DataBaseService {
     }
 
     public void removePlayerResource(String username, String itemName, VolleyCallback callback) {
-        String url = BASE_URL + "removePlayerResource/" + username + "/" + itemName;
+        String url = BASE_URL + "removePlayerResource/" + enc(username) + "/" + enc(itemName);
 
         StringRequest request = new StringRequest(
                 Request.Method.GET,
@@ -339,6 +342,10 @@ public class DataBaseService {
         );
 
         requestQueue.add(request);
+    }
+
+    private String enc(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
     }
 
 

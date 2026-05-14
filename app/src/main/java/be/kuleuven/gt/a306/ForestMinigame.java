@@ -24,6 +24,13 @@ public class ForestMinigame extends AppCompatActivity {
     private View berryButton3;
     private View berryButton4;
 
+    private DataBaseService db;
+    private String currentUser;
+
+    private int wood = 0;
+    private int berries = 0;
+    private int fish = 0;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,13 +58,76 @@ public class ForestMinigame extends AppCompatActivity {
         berryButton3=findViewById(R.id.berry3);
         berryButton4=findViewById(R.id.berry4);
 
-        treeButton1.setOnClickListener(v -> showPopupTree("+10 wood", v));
-        treeButton2.setOnClickListener(v -> showPopupTree("+10 wood", v));
-        berryButton1.setOnClickListener(v -> showPopupBerry("+5 berries", v));
-        berryButton2.setOnClickListener(v -> showPopupBerry("+5 berries", v));
-        berryButton3.setOnClickListener(v -> showPopupBerry("+5 berries", v));
-        berryButton4.setOnClickListener(v -> showPopupBerry("+5 berries", v));
+        db = new DataBaseService(this);
+        currentUser = PlayerState.getInstance().getUsername();
 
+        loadCurrencies();
+
+        //treeButton1.setOnClickListener(v -> showPopupTree("+10 wood", v));
+        //treeButton2.setOnClickListener(v -> showPopupTree("+10 wood", v));
+        //berryButton1.setOnClickListener(v -> showPopupBerry("+5 berries", v));
+        //berryButton2.setOnClickListener(v -> showPopupBerry("+5 berries", v));
+        //berryButton3.setOnClickListener(v -> showPopupBerry("+5 berries", v));
+        //berryButton4.setOnClickListener(v -> showPopupBerry("+5 berries", v));
+
+        treeButton1.setOnClickListener(v -> collectWood(v));
+        treeButton2.setOnClickListener(v -> collectWood(v));
+
+        berryButton1.setOnClickListener(v -> collectBerries(v));
+        berryButton2.setOnClickListener(v -> collectBerries(v));
+        berryButton3.setOnClickListener(v -> collectBerries(v));
+        berryButton4.setOnClickListener(v -> collectBerries(v));
+
+    }
+
+    private void loadCurrencies() {
+        db.getPlayerCurrencies(currentUser, new DataBaseService.CurrencyCallback() {
+            @Override
+            public void onSuccess(int woodDb, int berryDb, int fishDb) {
+                wood = woodDb;
+                berries = berryDb;
+                fish = fishDb;
+            }
+
+            @Override
+            public void onFailure(String error) {
+                showPopupTree("Error loading resources", treeButton1);
+            }
+        });
+    }
+
+    private void collectWood(View v) {
+        wood += 10;
+
+        db.updatePlayerCurrencies(currentUser, wood, berries, fish, new DataBaseService.VolleyCallback() {
+            @Override
+            public void onSuccess(boolean result) {
+                showPopupTree("+10 wood", v);
+            }
+
+            @Override
+            public void onFailure(String error) {
+                wood -= 10;
+                showPopupTree("Error saving wood", v);
+            }
+        });
+    }
+
+    private void collectBerries(View v) {
+        berries += 5;
+
+        db.updatePlayerCurrencies(currentUser, wood, berries, fish, new DataBaseService.VolleyCallback() {
+            @Override
+            public void onSuccess(boolean result) {
+                showPopupBerry("+5 berries", v);
+            }
+
+            @Override
+            public void onFailure(String error) {
+                berries -= 5;
+                showPopupBerry("Error saving berries", v);
+            }
+        });
     }
 
     private void showPopupTree(String text, View clickedView){

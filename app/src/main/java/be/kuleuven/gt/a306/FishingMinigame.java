@@ -14,6 +14,8 @@ import be.kuleuven.gt.a306.PointLogic.XPManager;
 
 public class FishingMinigame extends AppCompatActivity {
 
+
+
     private static final int GRID_SIZE = 6;
     private static final int[] FISH_IMAGES = {
             R.drawable.ic_fish1,

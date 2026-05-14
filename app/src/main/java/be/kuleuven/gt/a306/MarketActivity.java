@@ -17,6 +17,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -45,9 +47,9 @@ public class MarketActivity extends AppCompatActivity{
     private int cleaningProgress = 0;
     private boolean stallCleaned = false;
 
-    private int berries = 8;
-    private int wood = 6;
-    private int fish = 5;
+    private int berries = 0;
+    private int wood = 0;
+    private int fish = 0;
 
     private ArrayList<String> inventoryNames=new ArrayList<>();
     private ArrayList<Integer> inventoryImages=new ArrayList<>();
