@@ -11,13 +11,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.ImageView;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-
-
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -55,7 +49,6 @@ public class MarketActivity extends AppCompatActivity{
     private ArrayList<Integer> inventoryImages=new ArrayList<>();
 
     private String selectedSellItem=null;
-    private int selectedSellImage=0;
 
     private Button potionStallButton;
     private Button toolStallButton;
@@ -64,6 +57,10 @@ public class MarketActivity extends AppCompatActivity{
 
     private DataBaseService db;
     private String currentUser;
+
+    private ArrayList<Integer> inventoryQuantities = new ArrayList<>();
+    private int inventoryPage = 0;
+    private static final int ITEMS_PER_PAGE = 7;
 
 
 
@@ -107,12 +104,8 @@ public class MarketActivity extends AppCompatActivity{
         seedStallButton.setOnClickListener(v -> openSeedShop());
 
         closeShopButton.setOnClickListener(v -> shopBox.setVisibility(View.GONE));
-        closeMyStallButton.setOnClickListener(v -> {
-            myStallBox.setVisibility(View.GONE);
-            potionStallButton.setEnabled(true);
-            toolStallButton.setEnabled(true);
-            seedStallButton.setEnabled(true);
-        });
+
+        closeMyStallButton.setOnClickListener(v -> closeMyStall());
 
         confirmSellButton.setOnClickListener(v -> sellSelectedItem());
         backButton.setOnClickListener(v -> finish());
@@ -125,6 +118,14 @@ public class MarketActivity extends AppCompatActivity{
         loadMarketData();
 
 
+    }
+
+    private void closeMyStall() {
+        myStallBox.setVisibility(View.GONE);
+        potionStallButton.setEnabled(true);
+        toolStallButton.setEnabled(true);
+        seedStallButton.setEnabled(true);
+        messageText.setText("Welcome to the market");
     }
 
 
@@ -206,14 +207,15 @@ public class MarketActivity extends AppCompatActivity{
                 db.addPlayerResource(currentUser, item.getName(), 1, new DataBaseService.VolleyCallback() {
                     @Override
                     public void onSuccess(boolean result) {
-                        inventoryNames.add(item.getName());
-                        inventoryImages.add(item.getDrawableRes());
+                        addOrIncreaseLocalItem(item);
                         messageText.setText("Bought: " + item.getName());
                         refreshUI();
                     }
 
                     @Override
                     public void onFailure(String error) {
+                        addCurrency(item.getBuyCurrency(), item.getBuyPrice());
+                        refreshUI();
                         messageText.setText("Error saving item.");
                     }
                 });
@@ -221,23 +223,43 @@ public class MarketActivity extends AppCompatActivity{
 
             @Override
             public void onFailure(String error) {
+                addCurrency(item.getBuyCurrency(), item.getBuyPrice());
+                refreshUI();
                 messageText.setText("Error updating resources.");
             }
         });
     }
 
+    private void addOrIncreaseLocalItem(Items item) {
+        int index = inventoryNames.indexOf(item.getName());
+
+        if (index == -1) {
+            inventoryNames.add(item.getName());
+            inventoryImages.add(item.getDrawableRes());
+            inventoryQuantities.add(1);
+        } else {
+            int currentQuantity = inventoryQuantities.get(index);
+            inventoryQuantities.set(index, currentQuantity + 1);
+        }
+    }
+
     private void openMyStall() {
         shopBox.setVisibility(View.GONE);
         myStallBox.setVisibility(View.VISIBLE);
+        myStallBox.bringToFront();
 
         selectedSellItem = null;
-        selectedSellImage = 0;
+
         sellSlot.removeAllViews();
         sellValueText.setText("Select an item to sell");
 
         potionStallButton.setEnabled(false);
         toolStallButton.setEnabled(false);
         seedStallButton.setEnabled(false);
+
+        Button closeMyStallButton = findViewById(R.id.closeMyStallButton);
+        closeMyStallButton.setVisibility(View.VISIBLE);
+        closeMyStallButton.bringToFront();
 
         refreshMyInventoryGrid();
         refreshUI();
@@ -246,28 +268,87 @@ public class MarketActivity extends AppCompatActivity{
     private void refreshMyInventoryGrid() {
         myInventoryGrid.removeAllViews();
 
-        for (int i = 0; i < 7; i++) {
+        Button leftButton = new Button(this);
+        leftButton.setText("◀");
+        leftButton.setTextSize(14);
+        leftButton.setEnabled(inventoryPage > 0);
+
+        leftButton.setOnClickListener(v -> {
+            if (inventoryPage > 0) {
+                inventoryPage--;
+                refreshMyInventoryGrid();
+            }
+        });
+
+        myInventoryGrid.addView(leftButton, new LinearLayout.LayoutParams(dpToPx(38), dpToPx(55)));
+
+        int start = inventoryPage * ITEMS_PER_PAGE;
+        int end = Math.min(start + ITEMS_PER_PAGE, inventoryNames.size());
+
+        for (int i = start; i < end; i++) {
+            LinearLayout itemBox = new LinearLayout(this);
+            itemBox.setOrientation(LinearLayout.VERTICAL);
+            itemBox.setGravity(Gravity.CENTER);
+
             FrameLayout slot = createSlot();
 
-            if (i < inventoryNames.size()) {
-                String itemName = inventoryNames.get(i);
-                int imageRes = inventoryImages.get(i);
+            String itemName = inventoryNames.get(i);
+            int imageRes = inventoryImages.get(i);
+            int quantity = inventoryQuantities.get(i);
 
-                slot.addView(createImageView(imageRes));
+            slot.addView(createImageView(imageRes));
 
-                slot.setOnClickListener(v -> {
-                    selectedSellItem = itemName;
-                    selectedSellImage = imageRes;
+            TextView quantityText = new TextView(this);
+            quantityText.setText("x" + quantity);
+            quantityText.setTextSize(10);
+            quantityText.setGravity(Gravity.CENTER);
 
-                    sellSlot.removeAllViews();
-                    sellSlot.addView(createImageView(imageRes));
+            itemBox.addView(slot);
+            itemBox.addView(quantityText);
 
-                    sellValueText.setText(getSellValueText(itemName));
-                });
-            }
+            slot.setOnClickListener(v -> {
+                selectedSellItem = itemName;
 
-            myInventoryGrid.addView(slot);
+                sellSlot.removeAllViews();
+                sellSlot.addView(createImageView(imageRes));
+
+                sellValueText.setText(getSellValueText(itemName));
+            });
+
+            myInventoryGrid.addView(itemBox);
         }
+
+        for (int i = end; i < start + ITEMS_PER_PAGE; i++) {
+            LinearLayout emptyBox = new LinearLayout(this);
+            emptyBox.setOrientation(LinearLayout.VERTICAL);
+            emptyBox.setGravity(Gravity.CENTER);
+
+            FrameLayout emptySlot = createSlot();
+            TextView emptyText = new TextView(this);
+            emptyText.setText("");
+            emptyText.setTextSize(10);
+
+            emptyBox.addView(emptySlot);
+            emptyBox.addView(emptyText);
+
+            myInventoryGrid.addView(emptyBox);
+        }
+
+        Button rightButton = new Button(this);
+        rightButton.setText("▶");
+        rightButton.setTextSize(14);
+
+        int maxPage = inventoryNames.size() == 0 ? 0 : (inventoryNames.size() - 1) / ITEMS_PER_PAGE;
+        rightButton.setEnabled(inventoryPage < maxPage);
+
+        rightButton.setOnClickListener(v -> {
+            if (inventoryPage < maxPage) {
+                inventoryPage++;
+                refreshMyInventoryGrid();
+            }
+        });
+
+        myInventoryGrid.addView(rightButton, new LinearLayout.LayoutParams(dpToPx(38), dpToPx(55)));
     }
 
     private void sellSelectedItem() {
@@ -292,6 +373,7 @@ public class MarketActivity extends AppCompatActivity{
                 db.removePlayerResource(currentUser, soldItem, new DataBaseService.VolleyCallback() {
                     @Override
                     public void onSuccess(boolean result) {
+
                         db.deleteEmptyResources(new DataBaseService.VolleyCallback() {
                             @Override
                             public void onSuccess(boolean result) {}
@@ -300,11 +382,23 @@ public class MarketActivity extends AppCompatActivity{
                             public void onFailure(String error) {}
                         });
 
-                        inventoryNames.remove(index);
-                        inventoryImages.remove(index);
+                        int currentQuantity = inventoryQuantities.get(index);
+
+                        if (currentQuantity > 1) {
+                            inventoryQuantities.set(index, currentQuantity - 1);
+                        } else {
+                            inventoryNames.remove(index);
+                            inventoryImages.remove(index);
+                            inventoryQuantities.remove(index);
+                        }
+
+                        int maxPage = inventoryNames.size() == 0 ? 0 : (inventoryNames.size() - 1) / ITEMS_PER_PAGE;
+
+                        if (inventoryPage > maxPage) {
+                            inventoryPage = maxPage;
+                        }
 
                         selectedSellItem = null;
-                        selectedSellImage = 0;
 
                         sellSlot.removeAllViews();
                         sellValueText.setText("Select an item to sell");
@@ -323,7 +417,7 @@ public class MarketActivity extends AppCompatActivity{
 
             @Override
             public void onFailure(String error) {
-                messageText.setText("Error updating currencies.");
+                messageText.setText("Error updating resources.");
             }
         });
     }
@@ -408,8 +502,6 @@ public class MarketActivity extends AppCompatActivity{
 
         mainLayout.setBackgroundResource(R.drawable.clean_market);
 
-        abandonedStall.setOnClickListener(v -> openMyStall());
-
         messageText.setText("Stall cleaned! Click your stall to sell items.");
     }
 
@@ -437,17 +529,20 @@ public class MarketActivity extends AppCompatActivity{
                 try {
                     inventoryNames.clear();
                     inventoryImages.clear();
+                    inventoryQuantities.clear();
 
                     for (int i = 0; i < result.length(); i++) {
                         JSONObject obj = result.getJSONObject(i);
+
                         String itemName = obj.getString("item_name");
                         int quantity = obj.getInt("quantity");
 
-                        for (int q = 0; q < quantity; q++) {
-                            inventoryNames.add(itemName);
-                            inventoryImages.add(getImageForItem(itemName));
-                        }
+                        inventoryNames.add(itemName);
+                        inventoryImages.add(getImageForItem(itemName));
+                        inventoryQuantities.add(quantity);
                     }
+
+                    inventoryPage = 0;
 
                     refreshUI();
                 } catch (Exception e) {
@@ -472,21 +567,30 @@ public class MarketActivity extends AppCompatActivity{
     }
 
     private void refreshUI() {
-        inventoryPanel.setText(
-                "Resources\n" +
+        String panelText =
+                "Resources:\n" +
                         "Berries: " + berries + "\n" +
                         "Wood: " + wood + "\n" +
-                        "Fish: " + fish + "\n\n" +
-                        "Items: " + inventoryNames.size()
-        );
+                        "Fish: " + fish + "\n" +
+                        "Items: " + getTotalItemCount();
 
-        if (myStallResources != null) {
-            myStallResources.setText(
-                    "Berries: " + berries +
-                            " | Wood: " + wood +
-                            " | Fish: " + fish
-            );
+        String stallText =
+                "Resources: " +
+                        "Berries: " + berries + " | Wood: " + wood + " | Fish: " + fish +
+                        " | Items: " + getTotalItemCount();
+
+        inventoryPanel.setText(panelText);
+        myStallResources.setText(stallText);
+    }
+
+    private int getTotalItemCount() {
+        int total = 0;
+
+        for (int quantity : inventoryQuantities) {
+            total += quantity;
         }
+
+        return total;
     }
 
     private LinearLayout createItemBox() {

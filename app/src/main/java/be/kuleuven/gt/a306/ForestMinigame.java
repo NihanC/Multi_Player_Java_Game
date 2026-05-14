@@ -97,34 +97,34 @@ public class ForestMinigame extends AppCompatActivity {
     }
 
     private void collectWood(View v) {
-        wood += 10;
+        wood += 5;
 
         db.updatePlayerCurrencies(currentUser, wood, berries, fish, new DataBaseService.VolleyCallback() {
             @Override
             public void onSuccess(boolean result) {
-                showPopupTree("+10 wood", v);
+                showPopupTree("+5 wood", v);
             }
 
             @Override
             public void onFailure(String error) {
-                wood -= 10;
+                wood -= 5;
                 showPopupTree("Error saving wood", v);
             }
         });
     }
 
     private void collectBerries(View v) {
-        berries += 5;
+        berries += 3;
 
         db.updatePlayerCurrencies(currentUser, wood, berries, fish, new DataBaseService.VolleyCallback() {
             @Override
             public void onSuccess(boolean result) {
-                showPopupBerry("+5 berries", v);
+                showPopupBerry("+3 berries", v);
             }
 
             @Override
             public void onFailure(String error) {
-                berries -= 5;
+                berries -= 3;
                 showPopupBerry("Error saving berries", v);
             }
         });

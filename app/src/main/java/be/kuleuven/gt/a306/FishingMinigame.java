@@ -30,7 +30,11 @@ public class FishingMinigame extends AppCompatActivity {
     private int score = 0;
     private int moves = 20;
     private int fishEarned = 0;
-    private String currentUser = "testuser";
+    private String currentUser;
+
+    private int wood = 0;
+    private int berries = 0;
+    private int fish = 0;
 
     private TextView scoreText;
     private TextView movesText;
@@ -42,9 +46,7 @@ public class FishingMinigame extends AppCompatActivity {
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
         setContentView(R.layout.activity_fishing);
 
-        if (getIntent().hasExtra("username")) {
-            currentUser = getIntent().getStringExtra("username");
-        }
+        currentUser = PlayerState.getInstance().getUsername();
 
         scoreText = findViewById(R.id.scoreText);
         movesText = findViewById(R.id.movesText);
@@ -52,12 +54,37 @@ public class FishingMinigame extends AppCompatActivity {
 
         findViewById(R.id.exitBtn).setOnClickListener(v -> finish());
 
+
+        if ((currentUser == null || currentUser.isEmpty()) && getIntent().hasExtra("username")) {
+            currentUser = getIntent().getStringExtra("username");
+        }
+
+        loadCurrencies();
+
         setupGrid();
         fillGrid();
         renderGrid();
     }
 
 
+
+    private void loadCurrencies() {
+        DataBaseService db = new DataBaseService(this);
+
+        db.getPlayerCurrencies(currentUser, new DataBaseService.CurrencyCallback() {
+            @Override
+            public void onSuccess(int woodDb, int berryDb, int fishDb) {
+                wood = woodDb;
+                berries = berryDb;
+                fish = fishDb;
+            }
+
+            @Override
+            public void onFailure(String error) {
+                Toast.makeText(FishingMinigame.this, "Failed to load currencies", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
 
     private void setupGrid() {
         GridLayout gridLayout = findViewById(R.id.fishingGrid);
@@ -222,22 +249,21 @@ public class FishingMinigame extends AppCompatActivity {
 
 
     private void saveFishToDatabase(int fishToSave) {
-        // Get current XP from PlayerState
         PlayerState state = PlayerState.getInstance();
         int currentXp = state.getXp();
 
-        // Calculate new XP using XPManager
         XPManager.ActionResult result = XPManager.applyAction(
                 Action.CATCH_FISH,
                 currentXp
         );
 
-        // Update PlayerState locally
         state.addXp(Action.CATCH_FISH.getXpReward() * fishToSave);
 
-        // Save fish to database
+        fish += fishToSave;
+
         DataBaseService db = new DataBaseService(this);
-        db.addFishToInventory(currentUser, fishToSave, new DataBaseService.VolleyCallback() {
+
+        db.updatePlayerCurrencies(currentUser, wood, berries, fish, new DataBaseService.VolleyCallback() {
             @Override
             public void onSuccess(boolean result2) {
                 if (result.leveledUp) {
@@ -246,16 +272,18 @@ public class FishingMinigame extends AppCompatActivity {
                             Toast.LENGTH_SHORT).show());
                 }
             }
+
             @Override
             public void onFailure(String error) {
+                fish -= fishToSave;
                 Toast.makeText(FishingMinigame.this, "Failed to save fish", Toast.LENGTH_SHORT).show();
             }
         });
 
-        // Update XP in database
         db.updatePlayerStats(currentUser, result.newXp, new DataBaseService.VolleyCallback() {
             @Override
             public void onSuccess(boolean r) {}
+
             @Override
             public void onFailure(String error) {}
         });
