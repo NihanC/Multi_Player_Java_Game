@@ -22,4 +22,7 @@
     <string name="find_friends_label">Find friends</string>
     <string name="pending_friends_label">Pending requests</string>
     <string name="friends_list_title">Your friends</string>
+    <string name="username_hint">Username</string>
+    <string name="search">Search</string>
+    <string name="send_request">Send request</string>
 </resources>

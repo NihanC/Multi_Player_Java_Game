@@ -1,6 +1,7 @@
 package be.kuleuven.gt.a306;
 
 import android.content.Context;
+import android.os.Build;
 import android.util.Log;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
@@ -281,7 +282,7 @@ public class DataBaseService {
         requestQueue.add(request);
     }
     public void getFriends(String username, JSONCallback callback) {
-        String url = BASE_URL + "getFriends/" + username;
+        String url = BASE_URL + "getFriends/" + username + "/" + username;
         StringRequest request = new StringRequest(
                 Request.Method.GET, url,
                 response -> {
@@ -434,8 +435,77 @@ public class DataBaseService {
     }
 
     private String enc(String value) {
-        return URLEncoder.encode(value, StandardCharsets.UTF_8);
+        try {
+            return URLEncoder.encode(value, "UTF-8");
+        } catch (java.io.UnsupportedEncodingException e) {
+            return value;  // UTF-8 is always supported, this can't actually happen
+        }
+    }
+    public void sendFriendRequest(String sender, String receiver, VolleyCallback callback) {
+        String userA, userB;
+        if (sender.compareTo(receiver) < 0) {
+            userA = sender;
+            userB = receiver;
+        } else {
+            userA = receiver;
+            userB = sender;
+        }
+
+        String url = BASE_URL + "sendFriendRequest/" + userA + "/" + userB + "/" + sender;
+        StringRequest request = new StringRequest(
+                Request.Method.GET, url,
+                response -> callback.onSuccess(true),
+                error -> callback.onFailure(error.toString())
+        );
+        requestQueue.add(request);
+    }
+
+    public void getPendingRequests(String username, JSONCallback callback) {
+        String url = BASE_URL + "getPendingRequests/" + username + "/" + username;
+        StringRequest request = new StringRequest(
+                Request.Method.GET, url,
+                response -> {
+                    try {
+                        callback.onSuccess(new JSONArray(response));
+                    } catch (Exception e) {
+                        callback.onFailure(e.toString());
+                    }
+                },
+                error -> callback.onFailure(error.toString())
+        );
+        requestQueue.add(request);
+    }
+
+    public void acceptFriendRequest(String currentUser, String otherUser, VolleyCallback callback) {
+        String userA, userB;
+        if (currentUser.compareTo(otherUser) < 0) {
+            userA = currentUser; userB = otherUser;
+        } else {
+            userA = otherUser; userB = currentUser;
+        }
+        String url = BASE_URL + "acceptFriendRequest/" + userA + "/" + userB;
+        StringRequest request = new StringRequest(
+                Request.Method.GET, url,
+                response -> callback.onSuccess(true),
+                error -> callback.onFailure(error.toString())
+        );
+        requestQueue.add(request);
+    }
+
+    public void deleteFriendship(String currentUser, String otherUser, VolleyCallback callback) {
+        String userA, userB;
+        if (currentUser.compareTo(otherUser) < 0) {
+            userA = currentUser; userB = otherUser;
+        } else {
+            userA = otherUser; userB = currentUser;
+        }
+        String url = BASE_URL + "deleteFriendship/" + userA + "/" + userB;
+        StringRequest request = new StringRequest(
+                Request.Method.GET, url,
+                response -> callback.onSuccess(true),
+                error -> callback.onFailure(error.toString())
+        );
+        requestQueue.add(request);
     }
 }
-
 
