@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Larger panel — matches bank's inner panel tone -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#6B3E1A"/>
+            <corners android:radius="10dp"/>
+        </shape>
+    </item>
+    <item android:top="1dp" android:left="1dp" android:right="2dp" android:bottom="2dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#C8915A"/>
+            <corners android:radius="9dp"/>
+        </shape>
+    </item>
+</layer-list>

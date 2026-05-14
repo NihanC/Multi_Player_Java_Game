@@ -1,4 +1,4 @@
-package be.kuleuven.gt.a306;
+package be.kuleuven.gt.a306.House;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import be.kuleuven.gt.a306.Enums.Avatar;
 import be.kuleuven.gt.a306.Music.MusicController;
+import be.kuleuven.gt.a306.R;
 
 public class ClosetActivity extends AppCompatActivity {
     private LinearLayout avatarContainer;

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  fragment_hotbar.xml
+  ───────────────────
+  Compact 4-slot hotbar pill. Sits at bottom-right of any Activity.
+  NO backpack button — player must walk to HouseActivity to access backpack.
+
+  Include it in any activity layout like this:
+    <include
+        layout="@layout/fragment_hotbar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginBottom="16dp"
+        android:layout_marginEnd="16dp"/>
+-->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/hotbarContainer"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:background="@drawable/hotbar_background"
+    android:padding="5dp"
+    android:elevation="8dp">
+
+    <include android:id="@+id/hotbarSlot0" layout="@layout/item_slot" />
+    <include android:id="@+id/hotbarSlot1" layout="@layout/item_slot" />
+    <include android:id="@+id/hotbarSlot2" layout="@layout/item_slot" />
+    <include android:id="@+id/hotbarSlot3" layout="@layout/item_slot" />
+
+</LinearLayout>
