@@ -13,6 +13,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.util.ArrayList;
+import be.kuleuven.gt.a306.Enums.Currency;
+import be.kuleuven.gt.a306.helperclass.SessionManager;
 
 public class BankActivity extends AppCompatActivity {
 
@@ -36,13 +38,18 @@ public class BankActivity extends AppCompatActivity {
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
         setContentView(R.layout.activity_bank);
 
-        if (getIntent().hasExtra("username")) {
+        // Get username from SessionManager
+        SessionManager session = SessionManager.getInstance();
+        if (session.getUsername() != null && !session.getUsername().isEmpty()) {
+            currentUser = session.getUsername();
+        } else if (getIntent().hasExtra("username")) {
             currentUser = getIntent().getStringExtra("username");
         }
 
         inventoryLayout = findViewById(R.id.inventorySlots);
         postBoxLayout = findViewById(R.id.postBoxSlots);
 
+        // Show XP from PlayerState
         PlayerState state = PlayerState.getInstance();
         TextView xpText = findViewById(R.id.xpText);
         if (xpText != null) xpText.setText("XP " + state.getXp());
@@ -68,22 +75,47 @@ public class BankActivity extends AppCompatActivity {
 
     private void loadInventoryFromDatabase() {
         DataBaseService db = new DataBaseService(this);
-        db.getInventory(currentUser, new DataBaseService.JSONCallback() {
+        inventoryItems.clear();
+        inventoryItemNames.clear();
+
+        // Load currencies first (wood, berry, fish)
+        db.getPlayerCurrencies(currentUser, new DataBaseService.CurrencyCallback() {
             @Override
-            public void onSuccess(JSONArray items) {
-                try {
-                    inventoryItems.clear();
-                    inventoryItemNames.clear();
-                    for (int i = 0; i < items.length(); i++) {
-                        JSONObject obj = items.getJSONObject(i);
-                        String name = obj.getString("item_name");
-                        inventoryItemNames.add(name);
-                        inventoryItems.add(getImageForItem(name));
-                    }
-                    refreshInventory();
-                } catch (Exception e) {
-                    e.printStackTrace();
+            public void onSuccess(int wood, int berry, int fish) {
+                if (wood > 0) {
+                    inventoryItemNames.add("Wood");
+                    inventoryItems.add(R.drawable.ic_wood);
                 }
+                if (berry > 0) {
+                    inventoryItemNames.add("Berry");
+                    inventoryItems.add(R.drawable.ic_berries);
+                }
+                if (fish > 0) {
+                    inventoryItemNames.add("Fish");
+                    inventoryItems.add(R.drawable.ic_fish1);
+                }
+
+                // Then load items from PlayerResource
+                db.getPlayerResources(currentUser, new DataBaseService.JSONCallback() {
+                    @Override
+                    public void onSuccess(JSONArray items) {
+                        try {
+                            for (int i = 0; i < items.length(); i++) {
+                                JSONObject obj = items.getJSONObject(i);
+                                String name = obj.getString("item_name");
+                                inventoryItemNames.add(name);
+                                inventoryItems.add(getImageForItem(name));
+                            }
+                            refreshInventory();
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                    }
+                    @Override
+                    public void onFailure(String error) {
+                        refreshInventory();
+                    }
+                });
             }
             @Override
             public void onFailure(String error) {
@@ -150,7 +182,7 @@ public class BankActivity extends AppCompatActivity {
         });
     }
 
-   //inventory methods
+    //inventory methods
 
     private void refreshInventory() {
         inventoryLayout.removeAllViews();
@@ -184,8 +216,7 @@ public class BankActivity extends AppCompatActivity {
         }
     }
 
-    //PostBox Methods
-
+    //post box methods
     private void refreshPostBox() {
         postBoxLayout.removeAllViews();
         for (int i = 0; i < 7; i++) {
@@ -229,7 +260,15 @@ public class BankActivity extends AppCompatActivity {
                     db.collectItem(itemId, new DataBaseService.VolleyCallback() {
                         @Override
                         public void onSuccess(boolean result) {
-                            // successfully collected
+                            // Update currencies in database
+                            SessionManager session = SessionManager.getInstance();
+                            if (itemName.equalsIgnoreCase("fish")) session.setFish(session.getFish() + 1);
+                            else if (itemName.equalsIgnoreCase("wood")) session.setWood(session.getWood() + 1);
+                            else if (itemName.equalsIgnoreCase("berry")) session.setBerry(session.getBerry() + 1);
+                            db.updatePlayerCurrencies(currentUser, session.getWood(), session.getBerry(), session.getFish(), new DataBaseService.VolleyCallback() {
+                                @Override public void onSuccess(boolean r) { loadInventoryFromDatabase(); }
+                                @Override public void onFailure(String e) {}
+                            });
                         }
                         @Override
                         public void onFailure(String error) {
@@ -246,10 +285,6 @@ public class BankActivity extends AppCompatActivity {
                     } else {
                         postBoxQuantities.set(index, quantity - 1);
                     }
-
-                    inventoryItems.add(imageRes);
-                    inventoryItemNames.add(itemName);
-                    refreshInventory();
                     refreshPostBox();
                     Toast.makeText(this, itemName + " added to inventory!", Toast.LENGTH_SHORT).show();
                 })
@@ -257,7 +292,8 @@ public class BankActivity extends AppCompatActivity {
                 .show();
     }
 
-   //friend selector
+    //friend selector
+
     private void showFriendSelector() {
         if (friends.length == 0) {
             Toast.makeText(this, "No friends found!", Toast.LENGTH_SHORT).show();
@@ -273,6 +309,7 @@ public class BankActivity extends AppCompatActivity {
                         public void onSuccess(boolean result) {
                             Toast.makeText(BankActivity.this, selectedItem + " sent to " + friendName + "! 🎉", Toast.LENGTH_SHORT).show();
                             clearSendSlot();
+                            loadInventoryFromDatabase();
                         }
                         @Override
                         public void onFailure(String error) {
@@ -285,14 +322,24 @@ public class BankActivity extends AppCompatActivity {
     }
 
     //helper methods
+
     private int getImageForItem(String name) {
-        switch (name.toLowerCase()) {
+        if (name == null) return R.drawable.ic_settings;
+        switch (name.toLowerCase().trim()) {
+            case "berry":
             case "berries": return R.drawable.ic_berries;
             case "wood": return R.drawable.ic_wood;
-            case "potion": return R.drawable.ic_potion;
-            case "crystal": return R.drawable.ic_crystal;
-            case "money_bag": return R.drawable.ic_money_bag;
             case "fish": return R.drawable.ic_fish1;
+            case "axe": return R.drawable.axefinal;
+            case "reinforced axe": return R.drawable.betteraxe;
+            case "sword": return R.drawable.sword;
+            case "wand": return R.drawable.wand;
+            case "time potion": return R.drawable.ic_potion;
+            case "x2 resource potion": return R.drawable.potion_resources;
+            case "x2 xp potion": return R.drawable.potion_xp;
+            case "flower seed":
+            case "magic seed":
+            case "tree seed": return R.drawable.ic_settings;
             default: return R.drawable.ic_settings;
         }
     }
