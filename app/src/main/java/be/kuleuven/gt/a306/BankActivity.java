@@ -15,6 +15,7 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import be.kuleuven.gt.a306.Enums.Currency;
 import be.kuleuven.gt.a306.helperclass.SessionManager;
+import android.widget.ProgressBar;
 
 public class BankActivity extends AppCompatActivity {
 
@@ -57,6 +58,7 @@ public class BankActivity extends AppCompatActivity {
         loadInventoryFromDatabase();
         loadPostBoxFromDatabase();
         loadFriendsFromDatabase();
+        loadPlayerStats();
 
         findViewById(R.id.settingsBtn).setOnClickListener(v ->
                 Toast.makeText(this, "Settings coming soon!", Toast.LENGTH_SHORT).show()
@@ -375,5 +377,27 @@ public class BankActivity extends AppCompatActivity {
 
     private int dpToPx(int dp) {
         return (int) (dp * getResources().getDisplayMetrics().density);
+    }
+    private void loadPlayerStats() {
+        DataBaseService db = new DataBaseService(this);
+        db.getPlayerCurrencies(currentUser, new DataBaseService.CurrencyCallback() {
+            @Override
+            public void onSuccess(int wood, int berry, int fish) {
+                SessionManager session = SessionManager.getInstance();
+                session.setWood(wood);
+                session.setBerry(berry);
+                session.setFish(fish);
+
+                ProgressBar stat1Bar = findViewById(R.id.stat1Bar);
+                ProgressBar stat2Bar = findViewById(R.id.stat2Bar);
+                ProgressBar stat3Bar = findViewById(R.id.stat3Bar);
+
+                if (stat1Bar != null) stat1Bar.setProgress(Math.min(berry, 100));
+                if (stat2Bar != null) stat2Bar.setProgress(Math.min(wood, 100));
+                if (stat3Bar != null) stat3Bar.setProgress(Math.min(fish, 100));
+            }
+            @Override
+            public void onFailure(String error) {}
+        });
     }
 }
