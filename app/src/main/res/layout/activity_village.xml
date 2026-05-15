@@ -136,11 +136,11 @@ tools:context=".VillageActivity">
             app:layout_constraintWidth_percent="0.10" />
 
         <ImageView
-            android:id="@+id/character"
+            android:id="@+id/avatar_default"
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:contentDescription="@string/character_desc"
-            android:src="@drawable/ic_character"
+            android:src="@drawable/avatar_default"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintDimensionRatio="5:7"
             app:layout_constraintEnd_toEndOf="parent"

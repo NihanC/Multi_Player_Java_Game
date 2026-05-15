@@ -93,7 +93,7 @@ public class LoginPage extends AppCompatActivity {
                                         playerId, currUsername, points, village, wood, berry, fish);
 
                                 // Init InventoryManager with the fetched playerId
-                                InventoryManager.getInstance().init(playerId, db);
+                                InventoryManager.getInstance().init(db);
                                 InventoryManager.getInstance().loadFromDB(new DataBaseService.PlayerItemsCallback() {
                                     @Override
                                     public void onSuccess(PlayerInventory inventory) {

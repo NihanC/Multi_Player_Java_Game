@@ -45,7 +45,7 @@ public class VillageActivity extends AppCompatActivity {
         setContentView(R.layout.activity_village);
 
         worldLayer = findViewById(R.id.worldLayer);
-        character = findViewById(R.id.character);
+        character = findViewById(R.id.avatar_default);
         hud = findViewById(R.id.hud);
 
         setupPortals();

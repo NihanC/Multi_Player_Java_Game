@@ -13,7 +13,7 @@ public class MusicController {
         intent.putExtra("action", MusicService.ACTION_STOP);
         context.startService(intent);
     }
-    // Call this in every Activity's onResume using this:
+    // Call this in every Activity's onResume using this:!!note to self: still didn't do!!
 //    @Override
 //    protected void onResume() {
 //        super.onResume();
