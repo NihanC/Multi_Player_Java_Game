@@ -54,7 +54,6 @@ public class HotbarManager {
             View slotRoot = rootView.findViewById(SLOT_VIEW_IDS[i]);
             if (slotRoot != null) slotViews[i] = new SlotView(slotRoot);
         }
-
         refresh(rootView);
         attachClickListeners();
     }
@@ -105,18 +104,9 @@ public class HotbarManager {
             listener.onItemEquipped(slotIndex, slot);
         }
     }
-
-    /**
-     * Simple heuristic — extend to match your Items enum exactly.
-     * Consumables: berries, fish, potions, food.
-     * Everything else (axe, rod, …) is equippable.
-     */
     private boolean isConsumable(InventorySlot slot) {
         if (slot == null || slot.getItem() == null) return false;
         String n = slot.getItem().getName().toLowerCase();
-        return n.contains("berry") || n.contains("berr")
-                || n.contains("fish")
-                || n.contains("potion")
-                || n.contains("food");
+        return n.contains("potion");
     }
 }

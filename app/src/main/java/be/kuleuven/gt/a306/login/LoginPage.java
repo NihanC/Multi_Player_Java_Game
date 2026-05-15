@@ -88,10 +88,9 @@ public class LoginPage extends AppCompatActivity {
                             public void onSuccess(int playerId, String currUsername, int points,
                                                   int village, int wood, int berry, int fish) {
 
-                                // NOW we have all the data — init SessionManager
-                                SessionManager.getInstance().init(
-                                        playerId, currUsername, points, village, wood, berry, fish
-                                );
+                                // NOW we have all the data — init SessionManager via PlayerState
+                                PlayerState.getInstance().login(
+                                        playerId, currUsername, points, village, wood, berry, fish);
 
                                 // Init InventoryManager with the fetched playerId
                                 InventoryManager.getInstance().init(playerId, db);

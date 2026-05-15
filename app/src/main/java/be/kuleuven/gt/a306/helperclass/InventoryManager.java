@@ -44,7 +44,7 @@ public class InventoryManager {
         });
     }
 
-    // Call after any inventory change
+    // Call after any inventory change!!!
     public void syncSlotToDB(int slotIndex, boolean isHotbar) {
         InventorySlot slot = isHotbar
                 ? inventory.getHotbarSlot(slotIndex)
