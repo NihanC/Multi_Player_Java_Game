@@ -3,6 +3,7 @@ package be.kuleuven.gt.a306;
 import java.util.ArrayList;
 import java.util.List;
 
+import be.kuleuven.gt.a306.Enums.Avatar;
 import be.kuleuven.gt.a306.Enums.Level;
 import be.kuleuven.gt.a306.helperclass.SessionManager;
 
@@ -32,6 +33,7 @@ public final class PlayerState {
     private int berry;
     private int fish;
 
+    private Avatar selectedAvatar = Avatar.DEFAULT;
     public void addListener(Listener l) {
         if (!listeners.contains(l)) listeners.add(l);
     }
@@ -90,7 +92,11 @@ public final class PlayerState {
     public int getWood()     { return wood; }
     public int getBerry()    { return berry; }
     public int getFish()     { return fish; }
-
+    public Avatar getAvatar() { return selectedAvatar; }
+    public void setAvatar(Avatar avatar) {
+        this.selectedAvatar = avatar;
+        notifyListeners(); // triggers HUD refresh etc. automatically
+    }
     // ── New local setters (mirror SessionManager's) ────────────────────
     public void setWood(int wood)   { this.wood = wood;     SessionManager.getInstance().setWood(wood); }
     public void setBerry(int berry) { this.berry = berry;   SessionManager.getInstance().setBerry(berry); }

@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import be.kuleuven.gt.a306.Enums.Avatar;
 import be.kuleuven.gt.a306.Music.MusicController;
+import be.kuleuven.gt.a306.PlayerState;
 import be.kuleuven.gt.a306.R;
 
 public class ClosetActivity extends AppCompatActivity {
@@ -29,11 +30,8 @@ public class ClosetActivity extends AppCompatActivity {
         setContentView(R.layout.activity_closet);
         avatarContainer = findViewById(R.id.avatarContainer);
         // Get player level and current avatar passed from VillageActivity
-        playerLevel = getIntent().getIntExtra("playerLevel", 0);
-        String currentAvatarName = getIntent().getStringExtra("currentAvatar");
-        selectedAvatar = currentAvatarName != null
-                ? Avatar.valueOf(currentAvatarName)
-                : Avatar.DEFAULT;
+        playerLevel   = PlayerState.getInstance().getLevel();
+        selectedAvatar = PlayerState.getInstance().getAvatar();
         buildAvatarList();
         findViewById(R.id.btnGoBack).setOnClickListener(v -> goBackToHouse());
 
@@ -100,6 +98,7 @@ public class ClosetActivity extends AppCompatActivity {
         }
     }
     private void goBackToHouse() {
+        PlayerState.getInstance().setAvatar(selectedAvatar); // save globally
         Intent intent = new Intent(this, PlayerHouse.class);
         intent.putExtra("selectedAvatar", selectedAvatar.name());
         intent.putExtra("playerLevel", playerLevel);

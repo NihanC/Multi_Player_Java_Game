@@ -18,6 +18,7 @@ import androidx.constraintlayout.widget.ConstraintLayout;
 import java.util.ArrayList;
 import java.util.List;
 
+import be.kuleuven.gt.a306.Enums.Avatar;
 import be.kuleuven.gt.a306.Enums.Level;
 import be.kuleuven.gt.a306.Enums.MinigameType;
 import be.kuleuven.gt.a306.House.PlayerHouse;
@@ -197,6 +198,8 @@ public class VillageActivity extends AppCompatActivity {
 
     @Override
     protected void onResume() {
+        Avatar current = PlayerState.getInstance().getAvatar();
+        character.setImageResource(current.getDrawableRes());
         super.onResume();
     }
 
