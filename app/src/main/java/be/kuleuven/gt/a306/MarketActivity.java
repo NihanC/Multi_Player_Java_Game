@@ -123,6 +123,7 @@ public class MarketActivity extends AppCompatActivity{
 
     }
 
+
     private void closeMyStall() {
         myStallBox.setVisibility(View.GONE);
         potionStallButton.setEnabled(true);
@@ -132,6 +133,7 @@ public class MarketActivity extends AppCompatActivity{
     }
 
 
+    //buy (1)
     private void openPotionShop(){
         shopTitle.setText("Potion Shop");
         shopGrid.removeAllViews();
@@ -172,6 +174,7 @@ public class MarketActivity extends AppCompatActivity{
         //addShopItem("Rare Seed", R.drawable.ic_settings, "berries", 6);
     }
 
+    //buy (2)
     private void addShopItem(Items item) {
         LinearLayout itemBox = createItemBox();
 
@@ -196,6 +199,7 @@ public class MarketActivity extends AppCompatActivity{
         shopGrid.addView(itemBox);
     }
 
+    //buy (3)
     private void buyShopItem(Items item) {
         if (!canAfford(item.getBuyCurrency(), item.getBuyPrice())) {
             messageText.setText("Not enough " + item.getBuyCurrency().getName() + "!");
@@ -283,6 +287,7 @@ public class MarketActivity extends AppCompatActivity{
         }
     }
 
+    //sell (1)
     private void openMyStall() {
         shopBox.setVisibility(View.GONE);
         myStallBox.setVisibility(View.VISIBLE);
@@ -305,11 +310,12 @@ public class MarketActivity extends AppCompatActivity{
         refreshUI();
     }
 
+    //sell (2)
     private void refreshMyInventoryGrid() {
         myInventoryGrid.removeAllViews();
 
         Button leftButton = new Button(this);
-        leftButton.setText("◀");
+        leftButton.setText("<");
         leftButton.setTextSize(14);
         leftButton.setEnabled(inventoryPage > 0);
 
@@ -375,7 +381,7 @@ public class MarketActivity extends AppCompatActivity{
         }
 
         Button rightButton = new Button(this);
-        rightButton.setText("▶");
+        rightButton.setText(">");
         rightButton.setTextSize(14);
 
         int maxPage = inventoryNames.size() == 0 ? 0 : (inventoryNames.size() - 1) / ITEMS_PER_PAGE;
@@ -391,6 +397,7 @@ public class MarketActivity extends AppCompatActivity{
         myInventoryGrid.addView(rightButton, new LinearLayout.LayoutParams(dpToPx(38), dpToPx(55)));
     }
 
+    //sell (3)
     private void sellSelectedItem() {
         if (selectedSellItem == null) {
             messageText.setText("Select an item first.");
@@ -503,6 +510,7 @@ public class MarketActivity extends AppCompatActivity{
         else if (currency == Currency.FISH) fish += amount;
     }
 
+    //clean stall (1)
     private void setupCleaningStall() {
         abandonedStall.setOnTouchListener((view, event) -> {
             if (stallCleaned) {
@@ -537,6 +545,7 @@ public class MarketActivity extends AppCompatActivity{
         });
     }
 
+    //clean stall (2)
     private void cleanStall() {
         stallCleaned = true;
 
