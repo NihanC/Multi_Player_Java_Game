@@ -5,13 +5,13 @@ import android.widget.Toast;
 
 import be.kuleuven.gt.a306.DataBaseService;
 import be.kuleuven.gt.a306.Enums.Items;
+import be.kuleuven.gt.a306.PlayerState;
 import be.kuleuven.gt.a306.helperclass.InventorySlot;
 import be.kuleuven.gt.a306.helperclass.PlayerInventory;
 
 public class InventoryManager {
     private static InventoryManager instance;
     private PlayerInventory inventory;
-    private int playerId;
     private DataBaseService db;
 
     private InventoryManager() {
@@ -24,13 +24,12 @@ public class InventoryManager {
     }
 
     // Call once after login
-    public void init(int playerId, DataBaseService db) {
-        this.playerId = playerId;
+    public void init(DataBaseService db) {
         this.db       = db;
     }
-
     // Load inventory from DB after login
     public void loadFromDB(DataBaseService.PlayerItemsCallback callback) {
+        int playerId = PlayerState.getInstance().getPlayerId();
         db.getPlayerItems(playerId, new DataBaseService.PlayerItemsCallback() {
             @Override
             public void onSuccess(PlayerInventory loaded) {
@@ -44,8 +43,9 @@ public class InventoryManager {
         });
     }
 
-    // Call after any inventory change
+    // Call after any inventory change!!!
     public void syncSlotToDB(int slotIndex, boolean isHotbar) {
+        int playerId = PlayerState.getInstance().getPlayerId();
         InventorySlot slot = isHotbar
                 ? inventory.getHotbarSlot(slotIndex)
                 : inventory.getBackpackSlot(slotIndex);

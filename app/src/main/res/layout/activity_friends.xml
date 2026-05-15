@@ -30,13 +30,13 @@
         android:layout_height="48dp"
         android:background="#E8C49A"
         android:gravity="center"
-        android:text="Friends"
+        android:text="@string/friends_title"
         android:textAlignment="center"
         android:textSize="22sp"
         android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.358"
+        app:layout_constraintHorizontal_bias="0.368"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="0.044" />
@@ -96,7 +96,7 @@
         android:layout_height="37dp"
         android:background="#E8C49A"
         android:gravity="center"
-        android:text="Your friends"
+        android:text="@string/friends_list_title"
         android:textAlignment="center"
         android:textSize="18sp"
         android:textStyle="bold"
@@ -113,7 +113,7 @@
         android:layout_height="36dp"
         android:background="#E8C49A"
         android:gravity="center"
-        android:text="Pending requests"
+        android:text="@string/pending_friends_label"
         android:textAlignment="center"
         android:textSize="18sp"
         android:textStyle="bold"
@@ -126,19 +126,79 @@
 
     <TextView
         android:id="@+id/findHeader"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="159dp"
+        android:layout_height="37dp"
+        android:background="#E8C49A"
         android:gravity="center"
-        android:text="Find friends"
+        android:text="@string/find_friends_label"
         android:textAlignment="center"
         android:textSize="18sp"
         android:textStyle="bold"
-        app:backgroundTint="#E8C49A"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.771"
+        app:layout_constraintHorizontal_bias="0.801"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.294" />
+        app:layout_constraintVertical_bias="0.243" />
+
+    <LinearLayout
+        android:id="@+id/findFriendsContainer"
+        android:layout_width="240dp"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingTop="12dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.901"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.661">
+
+        <EditText
+            android:id="@+id/usernameSearchInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_pill"
+            android:hint="@string/username_hint"
+            android:imeOptions="actionSearch"
+            android:inputType="text"
+            android:maxLines="1"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="10dp" />
+
+        <Button
+            android:id="@+id/searchButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="#E8C49A"
+            android:text="@string/search"
+            android:textColor="@color/black"
+            app:backgroundTint="#E8C49A"
+            app:cornerRadius="16dp" />
+
+        <TextView
+            android:id="@+id/searchResultText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/sendRequestButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="#E8C49A"
+            android:text="@string/send_request"
+            android:textColor="@color/black"
+            android:visibility="gone"
+            app:backgroundTint="#E8C49A"
+            app:cornerRadius="16dp" />
+
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

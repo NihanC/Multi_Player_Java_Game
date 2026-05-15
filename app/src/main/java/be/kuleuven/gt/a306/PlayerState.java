@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import be.kuleuven.gt.a306.Enums.Level;
+import be.kuleuven.gt.a306.helperclass.SessionManager;
 
 public final class PlayerState {
 
@@ -24,6 +25,13 @@ public final class PlayerState {
     private int level;
     private final List<Listener> listeners = new ArrayList<>();
 
+    //to sync with sessionManager
+    private int playerId;
+    private int village;
+    private int wood;
+    private int berry;
+    private int fish;
+
     public void addListener(Listener l) {
         if (!listeners.contains(l)) listeners.add(l);
     }
@@ -38,9 +46,28 @@ public final class PlayerState {
         }
     }
 
+    //level
     public void login(String username, int xp) {
         this.username = username;
         this.xp = xp;
+        notifyListeners();
+    }
+
+    /** Full login — call this after getPlayerData() succeeds. */
+    public void login(int playerId, String username, int points,
+                      int village, int wood, int berry, int fish) {
+        this.playerId  = playerId;
+        this.username  = username;
+        this.xp        = points;
+        this.village   = village;
+        this.wood      = wood;
+        this.berry     = berry;
+        this.fish      = fish;
+
+        // Keep SessionManager in sync automatically
+        SessionManager.getInstance().init(
+                playerId, username, points, village, wood, berry, fish);
+
         notifyListeners();
     }
 
@@ -57,6 +84,17 @@ public final class PlayerState {
     public String getUsername() { return username; }
     public int getXp() { return xp; }
     public int getLevel() { return Level.fromXp(xp).getLevelNumber(); }
+    // ── New getters ────────────────────────────────────────────────────
+    public int getPlayerId() { return playerId; }
+    public int getVillage()  { return village; }
+    public int getWood()     { return wood; }
+    public int getBerry()    { return berry; }
+    public int getFish()     { return fish; }
+
+    // ── New local setters (mirror SessionManager's) ────────────────────
+    public void setWood(int wood)   { this.wood = wood;     SessionManager.getInstance().setWood(wood); }
+    public void setBerry(int berry) { this.berry = berry;   SessionManager.getInstance().setBerry(berry); }
+    public void setFish(int fish)   { this.fish = fish;     SessionManager.getInstance().setFish(fish); }
 
     public void addXp(int amount) {
         xp += amount;

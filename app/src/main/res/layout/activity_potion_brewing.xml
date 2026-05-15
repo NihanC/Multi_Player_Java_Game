@@ -95,7 +95,9 @@
         <ImageView
             android:id="@+id/cauldron"
             android:layout_width="120dp"
-            android:layout_height="120dp"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:adjustViewBounds="true"
             android:src="@drawable/cauldron" />
 
         <GridLayout
@@ -110,7 +112,10 @@
             android:id="@+id/brewButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:minWidth="120dp"
+            android:minHeight="48dp"
             android:layout_marginTop="16dp"
+            android:paddingHorizontal="24dp"
             android:text="Brew!" />
     </LinearLayout>
 
@@ -163,10 +168,8 @@
         android:layout_height="wrap_content"
         android:text="village"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.025"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.955" />
+        android:layout_marginStart="16dp"
+        android:layout_marginBottom="16dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
