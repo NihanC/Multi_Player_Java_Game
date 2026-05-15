@@ -21,6 +21,7 @@ import java.util.List;
 import be.kuleuven.gt.a306.Enums.Level;
 import be.kuleuven.gt.a306.Enums.MinigameType;
 import be.kuleuven.gt.a306.House.PlayerHouse;
+import be.kuleuven.gt.a306.helperclass.HudView;
 
 public class VillageActivity extends AppCompatActivity {
 
@@ -33,8 +34,7 @@ public class VillageActivity extends AppCompatActivity {
     private final List<View> housePortals = new ArrayList<>();
     private ConstraintLayout worldLayer;
     private ImageView character;
-    private TextView xpValue;
-    private TextView levelValue;
+    private HudView hud;
 
     private final List<Portal> portals = new ArrayList<>();
     private AnimatorSet currentAnimation;
@@ -46,13 +46,11 @@ public class VillageActivity extends AppCompatActivity {
 
         worldLayer = findViewById(R.id.worldLayer);
         character = findViewById(R.id.character);
-        xpValue = findViewById(R.id.xpValue);
-        levelValue = findViewById(R.id.levelValue);
+        hud = findViewById(R.id.hud);
 
         setupPortals();
         setupTapToMove();
 //        setupSettingsButton();
-        refreshHud();
     }
 
     private void setupPortals() {
@@ -197,16 +195,9 @@ public class VillageActivity extends AppCompatActivity {
         MinigameLauncher.launch(this, type);
     }
 
-    private void refreshHud() {
-        xpValue.setText(String.valueOf(PlayerState.getInstance().getXp()));
-        Level level = Level.fromXp(PlayerState.getInstance().getXp());
-        levelValue.setText(String.valueOf(level));
-    }
-
     @Override
     protected void onResume() {
         super.onResume();
-        refreshHud();
     }
 
     private static class Portal {
