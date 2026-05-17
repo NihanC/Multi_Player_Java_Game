@@ -1,15 +1,17 @@
 package be.kuleuven.gt.a306.helperclass;
 
 import android.content.Context;
+import android.util.Log;
 import android.widget.Toast;
 
 import be.kuleuven.gt.a306.DataBaseService;
 import be.kuleuven.gt.a306.Enums.Items;
 import be.kuleuven.gt.a306.PlayerState;
-import be.kuleuven.gt.a306.helperclass.InventorySlot;
-import be.kuleuven.gt.a306.helperclass.PlayerInventory;
 
 public class InventoryManager {
+
+    private static final String TAG = "InventoryManager";
+
     private static InventoryManager instance;
     private PlayerInventory inventory;
     private DataBaseService db;
@@ -23,36 +25,61 @@ public class InventoryManager {
         return instance;
     }
 
-    // Call once after login
+    // ── Init ───────────────────────────────────────────────────────────────
+
+    /**
+     * Call once after login with a fresh DataBaseService.
+     * Also safe to call again from any Activity that notices db might be null
+     * (e.g. after navigating from BackpackActivity).
+     */
     public void init(DataBaseService db) {
-        this.db       = db;
+        this.db = db;
     }
-    // Load inventory from DB after login
+
+    /**
+     * Makes sure db is non-null. Any Activity can call this at the top of
+     * onCreate / onResume to guarantee DB calls will work.
+     *
+     *   InventoryManager.getInstance().ensureDb(this);
+     */
+    public void ensureDb(Context context) {
+        if (db == null) {
+            Log.w(TAG, "db was null — reinitialising from context");
+            db = new DataBaseService(context.getApplicationContext());
+        }
+    }
+
+    // ── Load ───────────────────────────────────────────────────────────────
+
     public void loadFromDB(DataBaseService.PlayerItemsCallback callback) {
+        if (db == null) { callback.onFailure("InventoryManager not initialised"); return; }
         int playerId = PlayerState.getInstance().getPlayerId();
         db.getPlayerItems(playerId, new DataBaseService.PlayerItemsCallback() {
-            @Override
-            public void onSuccess(PlayerInventory loaded) {
-                inventory = loaded;
-                callback.onSuccess(loaded);
-            }
-            @Override
-            public void onFailure(String error) {
-                callback.onFailure(error);
-            }
+            @Override public void onSuccess(PlayerInventory loaded) { inventory = loaded; callback.onSuccess(loaded); }
+            @Override public void onFailure(String error)           { callback.onFailure(error); }
         });
     }
 
-    // Call after any inventory change!!!
+    // ── Sync ───────────────────────────────────────────────────────────────
+
+    /**
+     * Persists a single slot to the DB.
+     * Safe to call even if db is null — logs a warning instead of crashing.
+     */
     public void syncSlotToDB(int slotIndex, boolean isHotbar) {
+        if (db == null) {
+            Log.e(TAG, "syncSlotToDB called but db is null — slot " + slotIndex
+                    + " (" + (isHotbar ? "hotbar" : "backpack") + ") NOT saved!");
+            return;
+        }
+
         int playerId = PlayerState.getInstance().getPlayerId();
         InventorySlot slot = isHotbar
                 ? inventory.getHotbarSlot(slotIndex)
                 : inventory.getBackpackSlot(slotIndex);
-
         int onPlayer = isHotbar ? 1 : 0;
 
-        if (slot.isEmpty()) {
+        if (slot == null || slot.isEmpty()) {
             db.deletePlayerSlot(playerId, onPlayer, slotIndex);
         } else {
             db.updatePlayerSlot(
@@ -64,60 +91,98 @@ public class InventoryManager {
             );
         }
     }
+
+    /**
+     * Persists every hotbar and backpack slot to the DB in one go.
+     *
+     * Call this from MarketActivity after a buy or sell so that the hotbar/
+     * backpack slots that InventoryManager.addItem() touched are always in
+     * sync with the server — even though MarketActivity never directly touches
+     * slot indices.
+     */
+    public void syncAllToDB() {
+        if (db == null) {
+            Log.e(TAG, "syncAllToDB called but db is null — inventory NOT saved!");
+            return;
+        }
+        for (int i = 0; i < 4;  i++) syncSlotToDB(i, true);
+        for (int i = 0; i < 10; i++) syncSlotToDB(i, false);
+    }
+
+    // ── Add item ───────────────────────────────────────────────────────────
+
     /**
      * Universal item-acquisition entry point.
-     * Call this from ANY activity whenever the player gains an item.
      *
-     * Logic:
-     *   1. Find the first empty hotbar slot (index 0→3)  → place there
-     *   2. If hotbar full, find first empty backpack slot (index 0→9) → place there
-     *   3. If both full → toast "Backpack and hotbar full", call onFull()
-     *
-     * After placing, syncs the slot to DB via syncSlotToDB().
+     * Stacking logic:
+     *   1. Existing hotbar slot with same item  → increment quantity.
+     *   2. Existing backpack slot with same item → increment quantity.
+     *   3. First empty hotbar slot              → place there.
+     *   4. First empty backpack slot            → place there.
+     *   5. Both full                            → onFull().
      */
     public void addItem(Items item, int quantity, Context context,
                         AddItemCallback callback) {
 
+        // Guarantee db is available (safe no-op if already set)
+        ensureDb(context);
+
         InventorySlot[] hotbar   = inventory.getHotbar();
         InventorySlot[] backpack = inventory.getBackpack();
 
-        // ── 1. Try hotbar ──────────────────────────────────────────────────
+        // 1. Stack onto existing hotbar slot
+        for (int i = 0; i < hotbar.length; i++) {
+            if (hotbar[i] != null && !hotbar[i].isEmpty() && hotbar[i].getItem() == item) {
+                hotbar[i].setQuantity(hotbar[i].getQuantity() + quantity);
+                syncSlotToDB(i, true);
+                Toast.makeText(context, item.getName() + " stacked in hotbar (x" + hotbar[i].getQuantity() + ")", Toast.LENGTH_SHORT).show();
+                callback.onSuccess(true);
+                return;
+            }
+        }
+
+        // 2. Stack onto existing backpack slot
+        for (int i = 0; i < backpack.length; i++) {
+            if (backpack[i] != null && !backpack[i].isEmpty() && backpack[i].getItem() == item) {
+                backpack[i].setQuantity(backpack[i].getQuantity() + quantity);
+                syncSlotToDB(i, false);
+                Toast.makeText(context, item.getName() + " stacked in backpack (x" + backpack[i].getQuantity() + ")", Toast.LENGTH_SHORT).show();
+                callback.onSuccess(false);
+                return;
+            }
+        }
+
+        // 3. First empty hotbar slot
         for (int i = 0; i < hotbar.length; i++) {
             if (hotbar[i] == null || hotbar[i].isEmpty()) {
                 hotbar[i] = new InventorySlot(item, quantity);
                 syncSlotToDB(i, true);
-                Toast.makeText(context,
-                        item.getName() + " → hotbar slot " + i,
-                        Toast.LENGTH_SHORT).show();
-                callback.onSuccess(true); // true = went to hotbar
+                Toast.makeText(context, item.getName() + " → hotbar slot " + i, Toast.LENGTH_SHORT).show();
+                callback.onSuccess(true);
                 return;
             }
         }
 
-        // ── 2. Try backpack ────────────────────────────────────────────────
+        // 4. First empty backpack slot
         for (int i = 0; i < backpack.length; i++) {
             if (backpack[i] == null || backpack[i].isEmpty()) {
                 backpack[i] = new InventorySlot(item, quantity);
                 syncSlotToDB(i, false);
-                Toast.makeText(context,
-                        item.getName() + " → backpack slot " + i,
-                        Toast.LENGTH_SHORT).show();
-                callback.onSuccess(false); // false = went to backpack
+                Toast.makeText(context, item.getName() + " → backpack slot " + i, Toast.LENGTH_SHORT).show();
+                callback.onSuccess(false);
                 return;
             }
         }
 
-        // ── 3. Both full ───────────────────────────────────────────────────
-        Toast.makeText(context,
-                "Backpack and hotbar full!", Toast.LENGTH_LONG).show();
+        // 5. Both full
+        Toast.makeText(context, "Backpack and hotbar full!", Toast.LENGTH_LONG).show();
         callback.onFull();
     }
 
-    /** Callback for addItem(). */
     public interface AddItemCallback {
-        /** @param wentToHotbar true if placed in hotbar, false if backpack */
         void onSuccess(boolean wentToHotbar);
         void onFull();
     }
+
     public PlayerInventory getInventory() { return inventory; }
 }

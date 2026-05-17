@@ -1,7 +1,6 @@
 package be.kuleuven.gt.a306.helperclass;
 public class SessionManager {
     private static SessionManager instance;
-
     private int playerId;
     private String username;
     private int points;
@@ -16,7 +15,6 @@ public class SessionManager {
         if (instance == null) instance = new SessionManager();
         return instance;
     }
-
     // Call this once after login with data fetched from DB
     public void init(int playerId, String username, int points,
                      int village, int wood, int berry, int fish) {

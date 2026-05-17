@@ -117,10 +117,9 @@ public class MarketActivity extends AppCompatActivity{
         db = new DataBaseService(this);
         currentUser = PlayerState.getInstance().getUsername();
 
+        InventoryManager.getInstance().ensureDb(this);
         setupCleaningStall();
         loadMarketData();
-
-
     }
 
 
@@ -224,6 +223,7 @@ public class MarketActivity extends AppCompatActivity{
                                     public void onSuccess(boolean wentToHotbar) {
                                         addOrIncreaseLocalItem(item);
                                         messageText.setText("Bought: " + item.getName());
+                                        InventoryManager.getInstance().syncAllToDB();
                                         refreshUI();
                                     }
 
@@ -428,7 +428,8 @@ public class MarketActivity extends AppCompatActivity{
                             @Override
                             public void onFailure(String error) {}
                         });
-
+                        removeOneFromInventorySlot(soldItem);
+                        InventoryManager.getInstance().syncAllToDB();
                         int currentQuantity = inventoryQuantities.get(index);
 
                         if (currentQuantity > 1) {
@@ -678,7 +679,40 @@ public class MarketActivity extends AppCompatActivity{
     private int dpToPx(int dp) {
         return (int) (dp * getResources().getDisplayMetrics().density);
     }
+    /**
+     * Decrements the quantity of soldItemName by 1 in the in-memory
+     * InventoryManager hotbar/backpack so that syncAllToDB() writes the
+     * correct value. Clears the slot if the last copy was sold.
+     */
+    private void removeOneFromInventorySlot(String soldItemName) {
+        be.kuleuven.gt.a306.helperclass.PlayerInventory inv =
+                InventoryManager.getInstance().getInventory();
+        if (inv == null) return;
 
+        // Check hotbar
+        be.kuleuven.gt.a306.helperclass.InventorySlot[] hotbar = inv.getHotbar();
+        for (be.kuleuven.gt.a306.helperclass.InventorySlot slot : hotbar) {
+            if (slot != null && !slot.isEmpty()
+                    && slot.getItem().getName().equals(soldItemName)) {
+                int remaining = slot.getQuantity() - 1;
+                if (remaining <= 0) slot.clear();
+                else slot.setQuantity(remaining);
+                return;
+            }
+        }
+
+        // Check backpack
+        be.kuleuven.gt.a306.helperclass.InventorySlot[] backpack = inv.getBackpack();
+        for (be.kuleuven.gt.a306.helperclass.InventorySlot slot : backpack) {
+            if (slot != null && !slot.isEmpty()
+                    && slot.getItem().getName().equals(soldItemName)) {
+                int remaining = slot.getQuantity() - 1;
+                if (remaining <= 0) slot.clear();
+                else slot.setQuantity(remaining);
+                return;
+            }
+        }
+    }
 
 
 }

@@ -181,6 +181,17 @@ public class DataBaseService {
         );
         requestQueue.add(request);
     }
+    //update avatar
+    public void updateAvatar(String avatarName, int playerId){
+        String url = BASE_URL + "updateAvatar/" + avatarName+"/"+playerId;
+
+        StringRequest request = new StringRequest(
+                Request.Method.GET, url,
+                response -> Log.d("Volley", "avatar updated: " + response),
+                error  -> Log.e("Volley", "Error updating avatar: " + error.toString())
+        );
+        requestQueue.add(request);
+    }
 
     // Delete a specific slot row
     public void deletePlayerSlot(int playerId, int onPlayer, int slotIndex) {

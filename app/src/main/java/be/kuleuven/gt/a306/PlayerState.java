@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import be.kuleuven.gt.a306.Enums.Avatar;
+import be.kuleuven.gt.a306.Enums.Items;
 import be.kuleuven.gt.a306.Enums.Level;
 import be.kuleuven.gt.a306.helperclass.SessionManager;
 
@@ -34,6 +35,8 @@ public final class PlayerState {
     private int fish;
 
     private Avatar selectedAvatar = Avatar.DEFAULT;
+
+    public Items equippedItem;
     public void addListener(Listener l) {
         if (!listeners.contains(l)) listeners.add(l);
     }
@@ -93,6 +96,10 @@ public final class PlayerState {
     public int getBerry()    { return berry; }
     public int getFish()     { return fish; }
     public Avatar getAvatar() { return selectedAvatar; }
+
+    public Items getItem(){return equippedItem;}
+
+    public void setEquippedItem(Items equippedItem){this.equippedItem = equippedItem;}
     public void setAvatar(Avatar avatar) {
         this.selectedAvatar = avatar;
         notifyListeners(); // triggers HUD refresh etc. automatically
@@ -105,6 +112,21 @@ public final class PlayerState {
     public void addXp(int amount) {
         xp += amount;
         notifyListeners();
+    }
+    // Add these three methods to PlayerState.java
+    public void activateTimePotion() {
+        // TODO: colleague implements the time bonus effect
+        // e.g. this.timeBonusActive = true; notifyListeners();
+    }
+
+    public void activateResourcePotion() {
+        // TODO: colleague implements x2 resource effect
+        // e.g. this.resourceMultiplier = 2; notifyListeners();
+    }
+
+    public void activateXpPotion() {
+        // TODO: colleague implements x2 XP effect
+        // e.g. this.xpMultiplier = 2; notifyListeners();
     }
 
 }
