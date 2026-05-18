@@ -297,7 +297,7 @@ public class DataBaseService {
         requestQueue.add(request);
     }
     public void sendItem(String sender, String receiver, String item, int qty, VolleyCallback callback) {
-        String url = BASE_URL + "sendItem/" + sender + "/" + receiver + "/" + item + "/" + qty;
+        String url = BASE_URL + "sendItem/" + enc(sender) + "/" + enc(receiver) + "/" + enc(item) + "/" + qty;
         StringRequest request = new StringRequest(
                 Request.Method.GET, url,
                 response -> callback.onSuccess(true),
