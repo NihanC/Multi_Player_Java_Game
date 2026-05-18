@@ -331,7 +331,36 @@ public class BankActivity extends AppCompatActivity {
                         public void onSuccess(boolean result) {
                             Toast.makeText(BankActivity.this, selectedItem + " sent to " + friendName + "! 🎉", Toast.LENGTH_SHORT).show();
                             clearSendSlot();
-                            loadInventoryFromDatabase();
+
+                            // Decrease quantity in database
+                            SessionManager session = SessionManager.getInstance();
+                            String itemLower = selectedItem.toLowerCase();
+
+                            if (itemLower.equals("wood")) {
+                                session.setWood(session.getWood() - 1);
+                                db.updatePlayerCurrencies(currentUser, session.getWood(), session.getBerry(), session.getFish(), new DataBaseService.VolleyCallback() {
+                                    @Override public void onSuccess(boolean r) { loadInventoryFromDatabase(); }
+                                    @Override public void onFailure(String e) {}
+                                });
+                            } else if (itemLower.equals("berry")) {
+                                session.setBerry(session.getBerry() - 1);
+                                db.updatePlayerCurrencies(currentUser, session.getWood(), session.getBerry(), session.getFish(), new DataBaseService.VolleyCallback() {
+                                    @Override public void onSuccess(boolean r) { loadInventoryFromDatabase(); }
+                                    @Override public void onFailure(String e) {}
+                                });
+                            } else if (itemLower.equals("fish")) {
+                                session.setFish(session.getFish() - 1);
+                                db.updatePlayerCurrencies(currentUser, session.getWood(), session.getBerry(), session.getFish(), new DataBaseService.VolleyCallback() {
+                                    @Override public void onSuccess(boolean r) { loadInventoryFromDatabase(); }
+                                    @Override public void onFailure(String e) {}
+                                });
+                            } else {
+                                // For items like Axe, Potions etc.
+                                db.removePlayerResource(currentUser, selectedItem, new DataBaseService.VolleyCallback() {
+                                    @Override public void onSuccess(boolean r) { loadInventoryFromDatabase(); }
+                                    @Override public void onFailure(String e) {}
+                                });
+                            }
                         }
                         @Override
                         public void onFailure(String error) {
