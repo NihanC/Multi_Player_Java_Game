@@ -184,5 +184,37 @@ public class InventoryManager {
         void onFull();
     }
 
+    public boolean removeItem(String itemName) {
+        InventorySlot[] hotbar   = inventory.getHotbar();
+        InventorySlot[] backpack = inventory.getBackpack();
+
+        // Search hotbar first
+        for (int i = 0; i < hotbar.length; i++) {
+            if (hotbar[i] != null && !hotbar[i].isEmpty()
+                    && hotbar[i].getItem().getName().equals(itemName)) {
+                int remaining = hotbar[i].getQuantity() - 1;
+                if (remaining <= 0) hotbar[i].clear();
+                else hotbar[i].setQuantity(remaining);
+                syncSlotToDB(i, true);
+                return true;
+            }
+        }
+
+        // Then backpack
+        for (int i = 0; i < backpack.length; i++) {
+            if (backpack[i] != null && !backpack[i].isEmpty()
+                    && backpack[i].getItem().getName().equals(itemName)) {
+                int remaining = backpack[i].getQuantity() - 1;
+                if (remaining <= 0) backpack[i].clear();
+                else backpack[i].setQuantity(remaining);
+                syncSlotToDB(i, false);
+                return true;
+            }
+        }
+
+        Log.w(TAG, "removeItem: '" + itemName + "' not found in hotbar or backpack");
+        return false;
+    }
+
     public PlayerInventory getInventory() { return inventory; }
 }
