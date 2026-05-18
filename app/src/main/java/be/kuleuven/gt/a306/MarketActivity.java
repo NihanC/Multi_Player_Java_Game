@@ -117,10 +117,9 @@ public class MarketActivity extends AppCompatActivity{
         db = new DataBaseService(this);
         currentUser = PlayerState.getInstance().getUsername();
 
+        InventoryManager.getInstance().ensureDb(this);
         setupCleaningStall();
         loadMarketData();
-
-
     }
 
 
@@ -224,6 +223,7 @@ public class MarketActivity extends AppCompatActivity{
                                     public void onSuccess(boolean wentToHotbar) {
                                         addOrIncreaseLocalItem(item);
                                         messageText.setText("Bought: " + item.getName());
+                                        InventoryManager.getInstance().syncAllToDB();
                                         refreshUI();
                                     }
 
@@ -428,7 +428,7 @@ public class MarketActivity extends AppCompatActivity{
                             @Override
                             public void onFailure(String error) {}
                         });
-
+                        InventoryManager.getInstance().removeItem(soldItem);
                         int currentQuantity = inventoryQuantities.get(index);
 
                         if (currentQuantity > 1) {
@@ -678,7 +678,6 @@ public class MarketActivity extends AppCompatActivity{
     private int dpToPx(int dp) {
         return (int) (dp * getResources().getDisplayMetrics().density);
     }
-
 
 
 }

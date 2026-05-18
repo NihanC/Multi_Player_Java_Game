@@ -12,6 +12,7 @@ import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 
+import be.kuleuven.gt.a306.DataBaseService;
 import be.kuleuven.gt.a306.Enums.Avatar;
 import be.kuleuven.gt.a306.Music.MusicController;
 import be.kuleuven.gt.a306.PlayerState;
@@ -22,6 +23,7 @@ public class ClosetActivity extends AppCompatActivity {
     private Avatar selectedAvatar;
     private View selectedCard;
     private int playerLevel;
+    private DataBaseService db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -29,6 +31,7 @@ public class ClosetActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_closet);
         avatarContainer = findViewById(R.id.avatarContainer);
+        db = new DataBaseService(this);
         // Get player level and current avatar passed from VillageActivity
         playerLevel   = PlayerState.getInstance().getLevel();
         selectedAvatar = PlayerState.getInstance().getAvatar();
@@ -99,6 +102,8 @@ public class ClosetActivity extends AppCompatActivity {
     }
     private void goBackToHouse() {
         PlayerState.getInstance().setAvatar(selectedAvatar); // save globally
+        int playerId = PlayerState.getInstance().getPlayerId();
+        db.updateAvatar(selectedAvatar.name(), playerId);
         Intent intent = new Intent(this, PlayerHouse.class);
         intent.putExtra("selectedAvatar", selectedAvatar.name());
         intent.putExtra("playerLevel", playerLevel);

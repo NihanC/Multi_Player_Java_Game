@@ -25,21 +25,23 @@ import be.kuleuven.gt.a306.helperclass.PlayerInventory;
 public class PlayerHouse extends AppCompatActivity {
 
     private HotbarManager hotbarManager;
-    private final HotbarManager.OnItemUsedListener hotbarListener =
-            new HotbarManager.OnItemUsedListener() {
-                @Override
-                public void onItemConsumed(int slotIndex, InventorySlot slot) {
-                    // TODO: apply consumable effect e.g. speed boost, heal
-                    Toast.makeText(PlayerHouse.this,
-                            "Used: " + slot.getItem().getName(), Toast.LENGTH_SHORT).show();
-                }
-                @Override
-                public void onItemEquipped(int slotIndex, InventorySlot slot) {
-                    // TODO: set active tool e.g. switch to axe mode
-                    Toast.makeText(PlayerHouse.this,
-                            "Equipped: " + slot.getItem().getName(), Toast.LENGTH_SHORT).show();
-                }
-            };
+    // NEW — no listener, no implements
+
+    //    private final HotbarManager.OnItemUsedListener hotbarListener =
+//            new HotbarManager.OnItemUsedListener() {
+//                @Override
+//                public void onItemConsumed(int slotIndex, InventorySlot slot) {
+//                    // TODO: apply consumable effect e.g. speed boost, heal
+//                    Toast.makeText(PlayerHouse.this,
+//                            "Used: " + slot.getItem().getName(), Toast.LENGTH_SHORT).show();
+//                }
+//                @Override
+//                public void onItemEquipped(int slotIndex, InventorySlot slot) {
+//                    // TODO: set active tool e.g. switch to axe mode
+//                    Toast.makeText(PlayerHouse.this,
+//                            "Equipped: " + slot.getItem().getName(), Toast.LENGTH_SHORT).show();
+//                }
+//            };
     private ImageView houseBed;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,6 +53,7 @@ public class PlayerHouse extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+        hotbarManager = new HotbarManager(this, findViewById(android.R.id.content));
 
         Button toVillage = findViewById(R.id.houseToVillage);
 
@@ -78,7 +81,6 @@ public class PlayerHouse extends AppCompatActivity {
         );
 
         View rootView = findViewById(R.id.main); // e.g. R.id.main or R.id.forestRoot
-        hotbarManager = new HotbarManager(this, rootView, hotbarListener);
 
         if (InventoryManager.getInstance().getInventory() != null) {
             // Already loaded — refresh immediately

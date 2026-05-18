@@ -4,39 +4,38 @@ import android.app.Activity;
 import android.view.View;
 import android.widget.Toast;
 
+import be.kuleuven.gt.a306.Enums.Items;
 import be.kuleuven.gt.a306.R;
 
 /**
  * HotbarManager
  * ─────────────
- * Attaches to any Activity that includes fragment_hotbar.xml.
- * Renders 4 hotbar slots from InventoryManager and forwards taps
- * to OnItemUsedListener.
+ * Renders 4 hotbar slots and manages the "selected item" state.
  *
- * There is NO backpack button here. To swap items the player must
- * physically walk to HouseActivity and open the backpack from there.
+ * Flow:
+ *   1. Player taps a hotbar slot → that slot becomes selected (gold border).
+ *      Tapping it again deselects it.
+ *   2. When the player taps something in the game world, the host Activity
+ *      calls hotbarManager.onWorldTap(x, y, entity).
+ *   3. If a slot is selected, HotbarManager calls useFromHotbar(), which
+ *      triggers item.use() and decrements the stack.
+ *   4. The slot badge and icon update immediately.
  *
  * Usage in Activity.onCreate():
- *   hotbarManager = new HotbarManager(this,
- *       findViewById(android.R.id.content), listener);
+ *   hotbarManager = new HotbarManager(this, findViewById(android.R.id.content));
  *
  * Usage in Activity.onResume():
  *   hotbarManager.refresh(findViewById(android.R.id.content));
+ *
+ * Usage when player taps world (colleague hooks this into their tap/touch handler):
+ *   hotbarManager.onWorldTap(tapX, tapY, tappedEntity);   // entity may be null
  */
 public class HotbarManager {
 
-    // ── Callback ───────────────────────────────────────────────────────────
-    public interface OnItemUsedListener {
-        /** Called when a consumable slot is tapped (berry, fish, potion…). */
-        void onItemConsumed(int slotIndex, InventorySlot slot);
-        /** Called when an equippable slot is tapped (axe, rod…). */
-        void onItemEquipped(int slotIndex, InventorySlot slot);
-    }
-
     // ── Fields ─────────────────────────────────────────────────────────────
-    private final Activity           activity;
-    private final OnItemUsedListener listener;
-    private final SlotView[]         slotViews = new SlotView[4];
+    private final Activity   activity;
+    private final SlotView[] slotViews    = new SlotView[4];
+    private int              selectedSlot = -1;   // -1 = nothing selected
 
     private static final int[] SLOT_VIEW_IDS = {
             R.id.hotbarSlot0,
@@ -46,9 +45,8 @@ public class HotbarManager {
     };
 
     // ── Constructor ────────────────────────────────────────────────────────
-    public HotbarManager(Activity activity, View rootView, OnItemUsedListener listener) {
+    public HotbarManager(Activity activity, View rootView) {
         this.activity = activity;
-        this.listener = listener;
 
         for (int i = 0; i < 4; i++) {
             View slotRoot = rootView.findViewById(SLOT_VIEW_IDS[i]);
@@ -62,17 +60,72 @@ public class HotbarManager {
 
     /**
      * Re-reads InventoryManager and repaints all 4 slots.
-     * Call from onResume() so slots stay fresh after BackpackActivity.
+     * Call from Activity.onResume() so slots stay fresh after BackpackActivity.
      */
     public void refresh(View rootView) {
         PlayerInventory inv = InventoryManager.getInstance().getInventory();
         if (inv == null) return;
-
         InventorySlot[] hotbar = inv.getHotbar();
         for (int i = 0; i < 4; i++) {
             if (slotViews[i] == null) continue;
             slotViews[i].bind(i < hotbar.length ? hotbar[i] : null);
         }
+    }
+
+    /**
+     * Call this from wherever the game detects a world tap.
+     *
+     * Colleague: wire this into your touch handler / game-loop tap event.
+     * Example:
+     *   gameView.setOnTouchListener((v, e) -> {
+     *       if (e.getAction() == MotionEvent.ACTION_DOWN) {
+     *           Object tapped = scene.entityAt(e.getX(), e.getY()); // null if empty ground
+     *           hotbarManager.onWorldTap(e.getX(), e.getY(), tapped);
+     *       }
+     *       return true;
+     *   });
+     *
+     * If no slot is currently selected this is a no-op.
+     *
+     * @param worldX   X coordinate of the tap in world / screen space.
+     * @param worldY   Y coordinate of the tap.
+     * @param entity   The game object that was tapped, or null for empty ground.
+     */
+    public void onWorldTap(float worldX, float worldY, Object entity) {
+        if (selectedSlot == -1) return;
+
+        PlayerInventory inv = InventoryManager.getInstance().getInventory();
+        if (inv == null) return;
+
+        InventorySlot[] hotbar = inv.getHotbar();
+        if (selectedSlot >= hotbar.length
+                || hotbar[selectedSlot] == null
+                || hotbar[selectedSlot].isEmpty()) {
+            deselect();
+            return;
+        }
+
+        Items.UseTarget target = new Items.UseTarget(worldX, worldY, entity);
+        boolean slotNowEmpty   = inv.useFromHotbar(selectedSlot, activity, target);
+
+        // Repaint the used slot
+        if (slotViews[selectedSlot] != null) {
+            slotViews[selectedSlot].bind(hotbar[selectedSlot]);
+        }
+
+        // Deselect if the slot is now empty
+        if (slotNowEmpty) {
+            deselect();
+        }
+    }
+
+    /** Returns the Items in the currently selected hotbar slot, or null if none selected. */
+    public Items getSelectedItem() {
+        if (selectedSlot == -1) return null;
+        PlayerInventory inv = InventoryManager.getInstance().getInventory();
+        if (inv == null) return null;
+        InventorySlot slot = inv.getHotbarSlot(selectedSlot);
+        return (slot == null || slot.isEmpty()) ? null : slot.getItem();
     }
 
     // ── Private ────────────────────────────────────────────────────────────
@@ -81,32 +134,44 @@ public class HotbarManager {
         for (int i = 0; i < 4; i++) {
             if (slotViews[i] == null) continue;
             final int idx = i;
-            slotViews[i].getRoot().setOnClickListener(v -> handleTap(idx));
+            slotViews[i].getRoot().setOnClickListener(v -> onHotbarSlotTapped(idx));
         }
     }
 
-    private void handleTap(int slotIndex) {
-        if (listener == null) return;
-
+    private void onHotbarSlotTapped(int slotIndex) {
         PlayerInventory inv = InventoryManager.getInstance().getInventory();
         if (inv == null) return;
 
         InventorySlot[] hotbar = inv.getHotbar();
-        if (slotIndex >= hotbar.length || hotbar[slotIndex] == null) {
+        boolean isEmpty = slotIndex >= hotbar.length
+                || hotbar[slotIndex] == null
+                || hotbar[slotIndex].isEmpty();
+
+        if (isEmpty) {
             Toast.makeText(activity, "Empty slot", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        InventorySlot slot = hotbar[slotIndex];
-        if (isConsumable(slot)) {
-            listener.onItemConsumed(slotIndex, slot);
+        if (selectedSlot == slotIndex) {
+            // Tap the already-selected slot → deselect
+            deselect();
         } else {
-            listener.onItemEquipped(slotIndex, slot);
+            // Select this slot (deselect any previous)
+            if (selectedSlot != -1 && slotViews[selectedSlot] != null) {
+                slotViews[selectedSlot].setSelected(false);
+            }
+            selectedSlot = slotIndex;
+            slotViews[slotIndex].setSelected(true);
+            Toast.makeText(activity,
+                    hotbar[slotIndex].getItem().getName() + " selected",
+                    Toast.LENGTH_SHORT).show();
         }
     }
-    private boolean isConsumable(InventorySlot slot) {
-        if (slot == null || slot.getItem() == null) return false;
-        String n = slot.getItem().getName().toLowerCase();
-        return n.contains("potion");
+
+    private void deselect() {
+        if (selectedSlot != -1 && slotViews[selectedSlot] != null) {
+            slotViews[selectedSlot].setSelected(false);
+        }
+        selectedSlot = -1;
     }
 }

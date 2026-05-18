@@ -1,70 +1,162 @@
 package be.kuleuven.gt.a306.Enums;
 
-//consumable and tools are gonna be in Items, but currency
-//will be a different enum
+import android.content.Context;
+import android.widget.Toast;
 
+import be.kuleuven.gt.a306.PlayerState;
 import be.kuleuven.gt.a306.R;
+
 public enum Items {
-    AXE("Axe", Currency.WOOD, 3, Currency.WOOD, 2, false, R.drawable.axefinal),
-    REINFORCED_AXE("Reinforced Axe", Currency.WOOD, 5, Currency.WOOD, 3, false, R.drawable.betteraxe),
-    SWORD("Sword", Currency.FISH, 3, Currency.WOOD, 2, false, R.drawable.sword),
-    WAND("Wand", Currency.BERRY, 4, Currency.WOOD, 2, false, R.drawable.wand),
 
-    TIME_POTION("Time Potion", Currency.BERRY, 3, Currency.BERRY, 2, true, R.drawable.ic_potion),
-    RESOURCE_POTION("x2 Resource Potion", Currency.FISH, 2, Currency.BERRY, 2, true, R.drawable.potion_resources),
-    XP_POTION("x2 XP Potion", Currency.WOOD, 2, Currency.BERRY, 2, true, R.drawable.potion_xp),
+    AXE("Axe", Currency.WOOD, 3, Currency.WOOD, 2, R.drawable.axefinal) {
+        @Override
+        public void use(Context context, UseTarget target) {
+            // TODO: colleague implements axe-swing / tree-chopping logic
+            // e.g. if (target.entity instanceof Tree) ((Tree) target.entity).chop();
+            Toast.makeText(context, "Axe swung!", Toast.LENGTH_SHORT).show();
+        }
+    },
+    REINFORCED_AXE("Reinforced Axe", Currency.WOOD, 5, Currency.WOOD, 3, R.drawable.betteraxe) {
+        @Override
+        public void use(Context context, UseTarget target) {
+            // TODO: colleague implements reinforced-axe logic
+            Toast.makeText(context, "Reinforced Axe swung!", Toast.LENGTH_SHORT).show();
+        }
+    },
+    SWORD("Sword", Currency.FISH, 3, Currency.WOOD, 2, R.drawable.sword) {
+        @Override
+        public void use(Context context, UseTarget target) {
+            // TODO: colleague implements sword-hit / mob-combat logic
+            // e.g. if (target.entity instanceof Mob) ((Mob) target.entity).takeDamage(swordDamage);
+            Toast.makeText(context, "Sword struck!", Toast.LENGTH_SHORT).show();
+        }
+    },
+    WAND("Wand", Currency.BERRY, 4, Currency.WOOD, 2, R.drawable.wand) {
+        @Override
+        public void use(Context context, UseTarget target) {
+            // TODO: colleague implements wand / spell logic
+            Toast.makeText(context, "Wand cast!", Toast.LENGTH_SHORT).show();
+        }
+    },
 
-    FLOWER_SEED("Flower Seed", Currency.BERRY, 2, Currency.FISH, 1, true, R.drawable.ic_settings),
-    MAGIC_SEED("Magic Seed", Currency.FISH, 2, Currency.FISH, 1, true, R.drawable.ic_settings),
-    TREE_SEED("Tree Seed", Currency.WOOD, 3, Currency.FISH, 2, true, R.drawable.ic_settings);
+    TIME_POTION("Time Potion", Currency.BERRY, 3, Currency.BERRY, 2, R.drawable.ic_potion) {
+        @Override
+        public void use(Context context, UseTarget target) {
+            PlayerState.getInstance().activateTimePotion();
+            Toast.makeText(context, "Time Potion used!", Toast.LENGTH_SHORT).show();
+        }
+    },
+    RESOURCE_POTION("x2 Resource Potion", Currency.FISH, 2, Currency.BERRY, 2, R.drawable.potion_resources) {
+        @Override
+        public void use(Context context, UseTarget target) {
+            PlayerState.getInstance().activateResourcePotion();
+            Toast.makeText(context, "Resource Potion used! x2 resources active.", Toast.LENGTH_SHORT).show();
+        }
+    },
+    XP_POTION("x2 XP Potion", Currency.WOOD, 2, Currency.BERRY, 2, R.drawable.potion_xp) {
+        @Override
+        public void use(Context context, UseTarget target) {
+            PlayerState.getInstance().activateXpPotion();
+            Toast.makeText(context, "XP Potion used! x2 XP active.", Toast.LENGTH_SHORT).show();
+        }
+    },
+
+    FLOWER_SEED("Flower Seed", Currency.BERRY, 2, Currency.FISH, 1, R.drawable.ic_settings) {
+        @Override
+        public void use(Context context, UseTarget target) {
+            // TODO: colleague implements seed-planting at target.worldX / target.worldY
+            Toast.makeText(context, "Flower Seed planted!", Toast.LENGTH_SHORT).show();
+        }
+    },
+    MAGIC_SEED("Magic Seed", Currency.FISH, 2, Currency.FISH, 1, R.drawable.ic_settings) {
+        @Override
+        public void use(Context context, UseTarget target) {
+            Toast.makeText(context, "Magic Seed planted!", Toast.LENGTH_SHORT).show();
+        }
+    },
+    TREE_SEED("Tree Seed", Currency.WOOD, 3, Currency.FISH, 2, R.drawable.ic_settings) {
+        @Override
+        public void use(Context context, UseTarget target) {
+            Toast.makeText(context, "Tree Seed planted!", Toast.LENGTH_SHORT).show();
+        }
+    };
+
+    // ── Constructor ────────────────────────────────────────────────────────
 
     private final String name;
     private final Currency buyCurrency;
     private final int buyPrice;
     private final Currency sellCurrency;
     private final int sellPrice;
-    private final boolean consumable;
     private final int drawableRes;
 
     Items(String name, Currency buyCurrency, int buyPrice,
-          Currency sellCurrency, int sellPrice, boolean consumable, int drawableRes) {
-        this.name = name;
-        this.buyCurrency = buyCurrency;
-        this.buyPrice = buyPrice;
+          Currency sellCurrency, int sellPrice, int drawableRes) {
+        this.name         = name;
+        this.buyCurrency  = buyCurrency;
+        this.buyPrice     = buyPrice;
         this.sellCurrency = sellCurrency;
-        this.sellPrice = sellPrice;
-        this.consumable = consumable;
-        this.drawableRes = drawableRes;
+        this.sellPrice    = sellPrice;
+        this.drawableRes  = drawableRes;
     }
 
-    public int getDrawableRes() {
-        return drawableRes;
+    // ── use() ──────────────────────────────────────────────────────────────
+
+    /**
+     * Called when the player taps a world target while this item is selected
+     * in the hotbar. Every item decrements its stack by 1 AFTER this returns
+     * (handled in PlayerInventory.useFromHotbar — not here).
+     *
+     * @param context The activity/game context.
+     * @param target  What was tapped in the world. See UseTarget below.
+     */
+    public abstract void use(Context context, UseTarget target);
+
+    // ── UseTarget ──────────────────────────────────────────────────────────
+
+    /**
+     * Describes what the player tapped in the world when using an item.
+     * The activity that receives the tap creates this and passes it to
+     * HotbarManager.onWorldTap(x, y, entity).
+     *
+     * Colleague: cast entity to whatever type your game uses
+     * (Mob, Tree, Tile, etc.) inside each use() implementation above.
+     */
+    public static class UseTarget {
+        /** World-space X of the tap (pixels, tile index, or whatever the engine uses). */
+        public final float worldX;
+        /** World-space Y of the tap. */
+        public final float worldY;
+        /**
+         * The game object that was tapped, or null for empty ground.
+         * Colleague types this however their entity/scene system works.
+         */
+        public final Object entity;
+
+        public UseTarget(float worldX, float worldY, Object entity) {
+            this.worldX  = worldX;
+            this.worldY  = worldY;
+            this.entity  = entity;
+        }
+
+        /** Convenience constructor when no specific entity was tapped. */
+        public UseTarget(float worldX, float worldY) {
+            this(worldX, worldY, null);
+        }
     }
 
+    // ── Getters ────────────────────────────────────────────────────────────
 
-    public String getName() {
-        return name;
-    }
+    public int getDrawableRes()       { return drawableRes; }
+    public String getName()           { return name; }
+    public Currency getBuyCurrency()  { return buyCurrency; }
+    public int getBuyPrice()          { return buyPrice; }
+    public Currency getSellCurrency() { return sellCurrency; }
+    public int getSellPrice()         { return sellPrice; }
 
-    public Currency getBuyCurrency() {
-        return buyCurrency;
-    }
-
-    public int getBuyPrice() {
-        return buyPrice;
-    }
-
-    public Currency getSellCurrency() {
-        return sellCurrency;
-    }
-
-    public int getSellPrice() {
-        return sellPrice;
-    }
-
-    public boolean isConsumable() {
-        return consumable;
-    }
+    /** @deprecated No longer meaningful — all items decrement on use. */
+    @Deprecated
+    public boolean isConsumable()     { return true; }
 
     public static Items fromName(String name) {
         for (Items item : values()) {

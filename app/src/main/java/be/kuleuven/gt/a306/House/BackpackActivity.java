@@ -1,9 +1,12 @@
 package be.kuleuven.gt.a306.House;
 
 import android.animation.ObjectAnimator;
+import android.app.AlertDialog;
 import android.os.Bundle;
+import android.text.InputFilter;
+import android.text.InputType;
 import android.view.View;
-import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -16,38 +19,21 @@ import be.kuleuven.gt.a306.helperclass.InventorySlot;
 import be.kuleuven.gt.a306.helperclass.PlayerInventory;
 import be.kuleuven.gt.a306.helperclass.SlotView;
 
-/**
- * BackpackActivity
- * ─────────────────
- * Only reachable from HouseActivity — never from the hotbar.
- *
- * Shows the player's 4-slot hotbar and 10-slot backpack side-by-side
- * and lets them swap items between the two.
- *
- * Swap flow:
- *   1. Tap a slot in *either* panel  → it glows gold (pending source)
- *   2. Tap a slot in the *other* panel → swap executes
- *      OR tap the same slot again    → deselect
- *
- * Persistence:
- *   Uses InventoryManager.syncSlotToDB() for both affected slots,
- *   which internally calls updatePlayerSlot() or deletePlayerSlot()
- *   depending on whether the slot is now empty.
- */
 public class BackpackActivity extends AppCompatActivity {
 
-    // ── View arrays ────────────────────────────────────────────────────────
     private final SlotView[] hotbarViews   = new SlotView[4];
     private final SlotView[] backpackViews = new SlotView[10];
 
-    // ── Pending-selection state ────────────────────────────────────────────
     private static final int NONE = -1;
 
-    /** Which panel the user tapped first: true = hotbar, false = backpack. */
-    private boolean pendingIsHotbar    = false;
-    private int     pendingSlotIndex   = NONE;   // index within its panel
+    /**
+     * Which panel the FIRST tap came from.
+     * true  = hotbar slot was tapped first  → transfer will go hotbar → backpack
+     * false = backpack slot was tapped first → transfer will go backpack → hotbar
+     */
+    private boolean pendingIsHotbar  = false;
+    private int     pendingSlotIndex = NONE;
 
-    // ── Layout IDs ────────────────────────────────────────────────────────
     private static final int[] HOTBAR_IDS = {
             R.id.hSlot0, R.id.hSlot1, R.id.hSlot2, R.id.hSlot3
     };
@@ -56,11 +42,9 @@ public class BackpackActivity extends AppCompatActivity {
             R.id.bSlot5, R.id.bSlot6, R.id.bSlot7, R.id.bSlot8, R.id.bSlot9
     };
 
-    // ── Other views ────────────────────────────────────────────────────────
     private TextView     swapHint;
     private LinearLayout cancelBar;
 
-    // ── Lifecycle ──────────────────────────────────────────────────────────
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -72,16 +56,18 @@ public class BackpackActivity extends AppCompatActivity {
         findViewById(R.id.backButton).setOnClickListener(v -> finish());
         findViewById(R.id.cancelSwapButton).setOnClickListener(v -> clearPending());
 
-        // Build SlotView wrappers
-        for (int i = 0; i < 4;  i++) hotbarViews[i]   = new SlotView(findViewById(HOTBAR_IDS[i]));
-        for (int i = 0; i < 10; i++) backpackViews[i]  = new SlotView(findViewById(BACKPACK_IDS[i]));
+        for (int i = 0; i < 4;  i++) hotbarViews[i]  = new SlotView(findViewById(HOTBAR_IDS[i]));
+        for (int i = 0; i < 10; i++) backpackViews[i] = new SlotView(findViewById(BACKPACK_IDS[i]));
 
-        // Inventory is already loaded by InventoryManager; just render it.
+        // Guarantee the DB connection is alive regardless of how we got here
+        InventoryManager.getInstance().ensureDb(this);
+
         renderAll();
         attachAllClicks();
     }
 
     // ── Render ─────────────────────────────────────────────────────────────
+
     private void renderAll() {
         PlayerInventory inv = InventoryManager.getInstance().getInventory();
         if (inv == null) return;
@@ -94,6 +80,7 @@ public class BackpackActivity extends AppCompatActivity {
     }
 
     // ── Click wiring ───────────────────────────────────────────────────────
+
     private void attachAllClicks() {
         for (int i = 0; i < 4;  i++) { final int idx = i; hotbarViews[i].getRoot().setOnClickListener(v   -> onHotbarTap(idx));   }
         for (int i = 0; i < 10; i++) { final int idx = i; backpackViews[i].getRoot().setOnClickListener(v -> onBackpackTap(idx)); }
@@ -102,87 +89,190 @@ public class BackpackActivity extends AppCompatActivity {
     // ── Tap handlers ───────────────────────────────────────────────────────
 
     private void onHotbarTap(int idx) {
+        PlayerInventory inv = InventoryManager.getInstance().getInventory();
+        if (inv == null) return;
+
+        InventorySlot hotbarSlot = safeGet(inv.getHotbar(), idx);
+
         if (pendingSlotIndex == NONE) {
-            // First tap — select this hotbar slot
+            // ── First tap: select this hotbar slot as the source ───────────
+            if (hotbarSlot == null || hotbarSlot.isEmpty()) {
+                Toast.makeText(this, "Empty slot", Toast.LENGTH_SHORT).show();
+                return;
+            }
             setPending(true, idx);
             hotbarViews[idx].setSelected(true);
             pulse(hotbarViews[idx].getRoot());
-            showHint("Now tap a backpack slot to swap");
+            showHint("Now tap a backpack slot to transfer to");
+
         } else if (pendingIsHotbar && pendingSlotIndex == idx) {
-            // Tap same slot → deselect
+            // ── Tap same hotbar slot again → deselect ──────────────────────
             clearPending();
-        } else if (!pendingIsHotbar) {
-            // Backpack slot was pending → complete swap: backpack[pendingSlotIndex] ↔ hotbar[idx]
-            executeSwap(idx, pendingSlotIndex);
-        } else {
-            // Another hotbar slot tapped → move selection
+
+        } else if (pendingIsHotbar) {
+            // ── Tap a different hotbar slot → move the selection ───────────
             hotbarViews[pendingSlotIndex].setSelected(false);
+            if (hotbarSlot == null || hotbarSlot.isEmpty()) {
+                Toast.makeText(this, "Empty slot", Toast.LENGTH_SHORT).show();
+                pendingSlotIndex = NONE;
+                hideHint();
+                return;
+            }
             setPending(true, idx);
             hotbarViews[idx].setSelected(true);
             pulse(hotbarViews[idx].getRoot());
-            showHint("Now tap a backpack slot to swap");
+
+        } else {
+            // ── Backpack slot was pending → hotbar is the destination ───────
+            // Direction: backpack[pendingSlotIndex] → hotbar[idx]
+            int backpackIdx = pendingSlotIndex;
+            clearPending();
+            showQuantityDialog(false, backpackIdx, idx);
         }
     }
 
     private void onBackpackTap(int idx) {
-        if (pendingSlotIndex == NONE) {
-            // First tap — select this backpack slot
-            setPending(false, idx);
-            backpackViews[idx].setSelected(true);
-            pulse(backpackViews[idx].getRoot());
-            showHint("Now tap a hotbar slot to swap");
-        } else if (!pendingIsHotbar && pendingSlotIndex == idx) {
-            // Tap same slot → deselect
-            clearPending();
-        } else if (pendingIsHotbar) {
-            // Hotbar slot was pending → complete swap: hotbar[pendingSlotIndex] ↔ backpack[idx]
-            executeSwap(pendingSlotIndex, idx);
-        } else {
-            // Another backpack slot tapped → move selection
-            backpackViews[pendingSlotIndex].setSelected(false);
-            setPending(false, idx);
-            backpackViews[idx].setSelected(true);
-            pulse(backpackViews[idx].getRoot());
-            showHint("Now tap a hotbar slot to swap");
-        }
-    }
-
-    // ── Core swap ──────────────────────────────────────────────────────────
-
-    /**
-     * Swaps hotbar[hotbarIdx] ↔ backpack[backpackIdx].
-     * Updates in-memory inventory, re-renders, then syncs both slots to DB.
-     */
-    private void executeSwap(int hotbarIdx, int backpackIdx) {
         PlayerInventory inv = InventoryManager.getInstance().getInventory();
         if (inv == null) return;
 
-        InventorySlot[] hotbar   = inv.getHotbar();
-        InventorySlot[] backpack = inv.getBackpack();
+        InventorySlot backpackSlot = safeGet(inv.getBackpack(), idx);
 
-        InventorySlot hotbarSlot   = safeGet(hotbar,   hotbarIdx);
-        InventorySlot backpackSlot = safeGet(backpack, backpackIdx);
+        if (pendingSlotIndex == NONE) {
+            // ── First tap: select this backpack slot as the source ─────────
+            if (backpackSlot == null || backpackSlot.isEmpty()) {
+                Toast.makeText(this, "Empty slot", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            setPending(false, idx);
+            backpackViews[idx].setSelected(true);
+            pulse(backpackViews[idx].getRoot());
+            showHint("Now tap a hotbar slot to transfer to");
 
-        if (hotbarSlot == null && backpackSlot == null) {
-            Toast.makeText(this, "Both slots are empty", Toast.LENGTH_SHORT).show();
+        } else if (!pendingIsHotbar && pendingSlotIndex == idx) {
+            // ── Tap same backpack slot again → deselect ────────────────────
             clearPending();
+
+        } else if (!pendingIsHotbar) {
+            // ── Tap a different backpack slot → move the selection ─────────
+            backpackViews[pendingSlotIndex].setSelected(false);
+            if (backpackSlot == null || backpackSlot.isEmpty()) {
+                Toast.makeText(this, "Empty slot", Toast.LENGTH_SHORT).show();
+                pendingSlotIndex = NONE;
+                hideHint();
+                return;
+            }
+            setPending(false, idx);
+            backpackViews[idx].setSelected(true);
+            pulse(backpackViews[idx].getRoot());
+
+        } else {
+            // ── Hotbar slot was pending → backpack is the destination ───────
+            // Direction: hotbar[pendingSlotIndex] → backpack[idx]
+            int hotbarIdx = pendingSlotIndex;
+            clearPending();
+            showQuantityDialog(true, hotbarIdx, idx);
+        }
+    }
+
+    // ── Quantity dialog ────────────────────────────────────────────────────
+
+    /**
+     * Asks the player how many items to transfer, then calls executeTransfer.
+     *
+     * @param sourceIsHotbar true  → source slot is hotbar[sourceIdx], dest is backpack[destIdx]
+     *                       false → source slot is backpack[sourceIdx], dest is hotbar[destIdx]
+     * @param sourceIdx      Index within the source panel.
+     * @param destIdx        Index within the destination panel.
+     */
+    private void showQuantityDialog(boolean sourceIsHotbar, int sourceIdx, int destIdx) {
+        PlayerInventory inv = InventoryManager.getInstance().getInventory();
+        if (inv == null) return;
+
+        InventorySlot sourceSlot = sourceIsHotbar
+                ? safeGet(inv.getHotbar(),   sourceIdx)
+                : safeGet(inv.getBackpack(), sourceIdx);
+
+        if (sourceSlot == null || sourceSlot.isEmpty()) {
+            Toast.makeText(this, "Nothing to transfer", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        // In-memory swap
-        if (hotbarIdx   < hotbar.length)   hotbar[hotbarIdx]     = backpackSlot;
-        if (backpackIdx < backpack.length) backpack[backpackIdx] = hotbarSlot;
+        int    available = sourceSlot.getQuantity();
+        String itemName  = sourceSlot.getItem().getName();
+        String direction = sourceIsHotbar ? "hotbar → backpack" : "backpack → hotbar";
 
-        // Refresh UI immediately for snappy feedback
-        clearPending();
+        EditText input = new EditText(this);
+        input.setInputType(InputType.TYPE_CLASS_NUMBER);
+        input.setHint("1 – " + available);
+        input.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(6) });
+
+        new AlertDialog.Builder(this)
+                .setTitle("Transfer " + itemName)
+                .setMessage("How many to move? (" + direction + ")\nYou have: " + available)
+                .setView(input)
+                .setPositiveButton("TRANSFER", (dialog, which) -> {
+                    String raw = input.getText().toString().trim();
+
+                    int requested;
+                    try {
+                        requested = Integer.parseInt(raw);
+                    } catch (NumberFormatException e) {
+                        requested = 0;
+                    }
+
+                    // Clamp: <0 → 0,  >available → available
+                    int quantity = Math.max(0, Math.min(requested, available));
+
+                    if (quantity == 0) {
+                        Toast.makeText(this, "Transfer cancelled (0 items)", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    executeTransfer(sourceIsHotbar, sourceIdx, destIdx, quantity);
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    // ── Core transfer ──────────────────────────────────────────────────────
+
+    private void executeTransfer(boolean sourceIsHotbar, int sourceIdx, int destIdx, int quantity) {
+        PlayerInventory inv = InventoryManager.getInstance().getInventory();
+        if (inv == null) return;
+
+        InventorySlot sourceSlot = sourceIsHotbar
+                ? safeGet(inv.getHotbar(),   sourceIdx)
+                : safeGet(inv.getBackpack(), sourceIdx);
+        InventorySlot destSlot = sourceIsHotbar
+                ? safeGet(inv.getBackpack(), destIdx)
+                : safeGet(inv.getHotbar(),   destIdx);
+
+        if (sourceSlot == null || sourceSlot.isEmpty()) {
+            Toast.makeText(this, "Nothing to transfer", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Snapshot name BEFORE the move mutates the slot object
+        String transferredName = sourceSlot.getItem().getName();
+
+        // Warn if a different item will be swapped back in the other direction
+        if (destSlot != null && !destSlot.isEmpty()
+                && destSlot.getItem() != sourceSlot.getItem()) {
+            Toast.makeText(this,
+                    destSlot.getItem().getName() + " swapped to other panel",
+                    Toast.LENGTH_SHORT).show();
+        }
+
+        if (sourceIsHotbar) {
+            inv.moveFromHotbarToBackpack(sourceIdx, destIdx, quantity);
+        } else {
+            inv.moveFromBackpackToHotbar(sourceIdx, destIdx, quantity);
+        }
+
         renderAll();
-
-        // Persist both affected slots via InventoryManager
-        // syncSlotToDB calls updatePlayerSlot or deletePlayerSlot as needed
-        InventoryManager.getInstance().syncSlotToDB(hotbarIdx,   true);   // hotbar slot
-        InventoryManager.getInstance().syncSlotToDB(backpackIdx, false);  // backpack slot
-
-        Toast.makeText(this, "Swapped!", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this,
+                "Transferred " + quantity + "× " + transferredName,
+                Toast.LENGTH_SHORT).show();
     }
 
     // ── Selection state helpers ────────────────────────────────────────────
@@ -213,6 +303,7 @@ public class BackpackActivity extends AppCompatActivity {
     }
 
     // ── Micro-animation ────────────────────────────────────────────────────
+
     private void pulse(View v) {
         ObjectAnimator sx = ObjectAnimator.ofFloat(v, "scaleX", 1f, 1.15f, 1f);
         ObjectAnimator sy = ObjectAnimator.ofFloat(v, "scaleY", 1f, 1.15f, 1f);
@@ -221,6 +312,7 @@ public class BackpackActivity extends AppCompatActivity {
     }
 
     // ── Null-safe array access ─────────────────────────────────────────────
+
     private static InventorySlot safeGet(InventorySlot[] arr, int idx) {
         return (arr != null && idx < arr.length) ? arr[idx] : null;
     }
