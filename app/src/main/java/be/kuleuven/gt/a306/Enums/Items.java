@@ -80,31 +80,31 @@ public enum Items {
     },
 
 
-    LUMOS("Lumos", Currency.BERRY, 2, Currency.BERRY, 1, R.drawable.wand) {
+    LUMINA("Lumina", Currency.BERRY, 2, Currency.BERRY, 1, R.drawable.holylight) {
         @Override
         public void use(Context context, UseTarget target) {
             Toast.makeText(context, "Lumos cast!", Toast.LENGTH_SHORT).show();
         }
     },
-    PROTECTUM("Protectum", Currency.WOOD, 3, Currency.WOOD, 1, R.drawable.wand) {
+    PETRUS("Petrus", Currency.WOOD, 3, Currency.WOOD, 1, R.drawable.thestone) {
         @Override
         public void use(Context context, UseTarget target) {
             Toast.makeText(context, "Protectum cast!", Toast.LENGTH_SHORT).show();
         }
     },
-    IGNIS("Ignis", Currency.FISH, 3, Currency.FISH, 1, R.drawable.wand) {
+    AQUARA("Aquara", Currency.FISH, 3, Currency.FISH, 1, R.drawable.watersplash) {
         @Override
         public void use(Context context, UseTarget target) {
             Toast.makeText(context, "Ignis cast!", Toast.LENGTH_SHORT).show();
         }
     },
-    AQUARA("Aquara", Currency.BERRY, 4, Currency.BERRY, 2, R.drawable.wand) {
+    VENTUS("Ventus", Currency.BERRY, 4, Currency.BERRY, 2, R.drawable.hurricane) {
         @Override
         public void use(Context context, UseTarget target) {
             Toast.makeText(context, "Aquara cast!", Toast.LENGTH_SHORT).show();
         }
     },
-    VENTIS("Ventis", Currency.WOOD, 4, Currency.WOOD, 2, R.drawable.wand) {
+    IGNIS("Ignis", Currency.WOOD, 4, Currency.WOOD, 2, R.drawable.firefinal) {
         @Override
         public void use(Context context, UseTarget target) {
             Toast.makeText(context, "Ventis cast!", Toast.LENGTH_SHORT).show();

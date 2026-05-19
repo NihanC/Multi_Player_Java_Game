@@ -15,11 +15,11 @@ public class SpellUnlockManager {
         switch (level) {
             case 1:
                 return new Items[]{
-                        Items.LUMOS,
-                        Items.PROTECTUM,
-                        Items.IGNIS,
+                        Items.LUMINA,
+                        Items.PETRUS,
                         Items.AQUARA,
-                        Items.VENTIS
+                        Items.VENTUS,
+                        Items.IGNIS
                 };
             case 2:
                 return new Items[]{
@@ -31,11 +31,11 @@ public class SpellUnlockManager {
                 };
             default:
                 return new Items[]{
-                        Items.LUMOS,
-                        Items.PROTECTUM,
-                        Items.IGNIS,
+                        Items.LUMINA,
+                        Items.PETRUS,
                         Items.AQUARA,
-                        Items.VENTIS
+                        Items.VENTUS,
+                        Items.IGNIS
                 };
         }
     }
