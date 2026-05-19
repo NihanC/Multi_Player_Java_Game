@@ -4,6 +4,9 @@ import android.content.Context;
 import android.util.Log;
 import android.widget.Toast;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import be.kuleuven.gt.a306.DataBaseService;
 import be.kuleuven.gt.a306.Enums.Items;
 import be.kuleuven.gt.a306.PlayerState;
@@ -25,6 +28,24 @@ public class InventoryManager {
         return instance;
     }
 
+//listeneers
+    public interface OnInventoryChangedListener {
+        void onInventoryChanged();
+    }
+
+    private final List<OnInventoryChangedListener> changeListeners = new ArrayList<>();
+
+    public void addOnInventoryChangedListener(OnInventoryChangedListener l) {
+        if (!changeListeners.contains(l)) changeListeners.add(l);
+    }
+
+    public void removeOnInventoryChangedListener(OnInventoryChangedListener l) {
+        changeListeners.remove(l);
+    }
+
+    private void notifyChanged() {
+        for (OnInventoryChangedListener l : changeListeners) l.onInventoryChanged();
+    }
     // ── Init ───────────────────────────────────────────────────────────────
 
     /**
@@ -60,7 +81,49 @@ public class InventoryManager {
         });
     }
 
-    // ── Sync ───────────────────────────────────────────────────────────────
+
+    /**
+     * NEW — Call this from any Activity's onResume() to guarantee the
+     * inventory is populated after a cold start or process kill.
+     *
+     * If playerId == 0 (not logged in / cheat path) it skips the DB fetch
+     * so we never query with an invalid id.
+     *
+     * Usage:
+     *   InventoryManager.getInstance().ensureLoaded(this, () -> hotbarManager.refresh(...));
+     */
+    public void ensureLoaded(Context context, Runnable onReady) {
+        ensureDb(context);
+
+        int playerId = PlayerState.getInstance().getPlayerId();
+        if (playerId == 0) {
+            // Cheat / dev path: no real player in DB, nothing to load.
+            if (onReady != null) onReady.run();
+            return;
+        }
+
+        boolean alreadyLoaded = false;
+        InventorySlot[] hotbar   = inventory.getHotbar();
+        InventorySlot[] backpack = inventory.getBackpack();
+        for (InventorySlot s : hotbar)   { if (s != null && !s.isEmpty()) { alreadyLoaded = true; break; } }
+        if (!alreadyLoaded)
+            for (InventorySlot s : backpack) { if (s != null && !s.isEmpty()) { alreadyLoaded = true; break; } }
+
+        if (alreadyLoaded) {
+            if (onReady != null) onReady.run();
+            return;
+        }
+        // Nothing in memory — reload from DB (handles cold starts / process kills)
+        loadFromDB(new DataBaseService.PlayerItemsCallback() {
+            @Override public void onSuccess(PlayerInventory inv) { if (onReady != null) onReady.run(); }
+            @Override public void onFailure(String error) {
+                Log.e(TAG, "ensureLoaded failed: " + error);
+                if (onReady != null) onReady.run(); // still proceed, just empty
+            }
+        });
+    }
+
+        // ── Sync ───────────────────────────────────────────────────────────────
 
     /**
      * Persists a single slot to the DB.
@@ -94,11 +157,6 @@ public class InventoryManager {
 
     /**
      * Persists every hotbar and backpack slot to the DB in one go.
-     *
-     * Call this from MarketActivity after a buy or sell so that the hotbar/
-     * backpack slots that InventoryManager.addItem() touched are always in
-     * sync with the server — even though MarketActivity never directly touches
-     * slot indices.
      */
     public void syncAllToDB() {
         if (db == null) {

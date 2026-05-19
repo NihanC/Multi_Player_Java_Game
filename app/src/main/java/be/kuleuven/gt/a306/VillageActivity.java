@@ -57,23 +57,8 @@ public class VillageActivity extends AppCompatActivity {
         hud = findViewById(R.id.hud);
         Btnlogout = findViewById(R.id.BtnLogout);
         hotbarManager = new HotbarManager(this, findViewById(android.R.id.content));
-        if (InventoryManager.getInstance().getInventory() != null) {
-            // Already loaded — refresh immediately
-            hotbarManager.refresh(findViewById(android.R.id.content));
-        } else {
-            // Not yet loaded — load then refresh
-            InventoryManager.getInstance().loadFromDB(new DataBaseService.PlayerItemsCallback() {
-
-                @Override
-                public void onSuccess(PlayerInventory inventory) {
-                    hotbarManager.refresh(findViewById(android.R.id.content));
-                }
-                @Override
-                public void onFailure(String error) {
-                    // Hotbar stays empty, not a crash
-                }
-            });
-        }
+        InventoryManager.getInstance().ensureLoaded(this, () ->
+                hotbarManager.refresh(findViewById(android.R.id.content)));
         Btnlogout.setOnClickListener(v -> {
             Intent intent = new Intent(this, LoginPage.class);
             startActivity(intent);
@@ -98,6 +83,7 @@ public class VillageActivity extends AppCompatActivity {
     private void setupTapToMove() {
         worldLayer.setOnTouchListener((view, event) -> {
             if (event.getAction() == MotionEvent.ACTION_UP) {
+                hotbarManager.onWorldTap(event.getX(), event.getY(), null);
                 walkTo(event.getX(), event.getY());
                 return true;
             }
@@ -228,6 +214,7 @@ public class VillageActivity extends AppCompatActivity {
 
     @Override
     protected void onResume() {
+        super.onResume();
         Avatar current = PlayerState.getInstance().getAvatar();
         character.setImageResource(current.getDrawableRes());
         MusicController.resumeIfEnabled(this);
@@ -235,7 +222,12 @@ public class VillageActivity extends AppCompatActivity {
             hotbarManager.refresh(findViewById(android.R.id.content));
         super.onResume();
     }
-
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        // Unregister from InventoryManager to prevent memory leaks.
+        if (hotbarManager != null) hotbarManager.detach();
+    }
     private static class Portal {
         final View view;
         final MinigameType minigameType;

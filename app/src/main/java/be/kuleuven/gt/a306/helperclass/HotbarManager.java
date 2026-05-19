@@ -1,6 +1,8 @@
 package be.kuleuven.gt.a306.helperclass;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Toast;
 
@@ -20,6 +22,12 @@ import be.kuleuven.gt.a306.R;
  *   3. If a slot is selected, HotbarManager calls useFromHotbar(), which
  *      triggers item.use() and decrements the stack.
  *   4. The slot badge and icon update immediately.
+ *  Registers as an InventoryManager.OnInventoryChangedListener so the hotbar
+ *  *    repaints immediately whenever inventory changes (buy, sell, use, load from DB).
+ *  *    Call detach() from Activity.onDestroy() to avoid leaks.
+ *  *  - New enableWorldTap(rootView) method: attaches a touch listener to any View
+ *  *    so a tap outside the hotbar while an item is selected will use that item.
+ *  *    Pass the activity's root content view or any game-world view.
  *
  * Usage in Activity.onCreate():
  *   hotbarManager = new HotbarManager(this, findViewById(android.R.id.content));
@@ -30,7 +38,7 @@ import be.kuleuven.gt.a306.R;
  * Usage when player taps world (colleague hooks this into their tap/touch handler):
  *   hotbarManager.onWorldTap(tapX, tapY, tappedEntity);   // entity may be null
  */
-public class HotbarManager {
+public class HotbarManager implements InventoryManager.OnInventoryChangedListener {
 
     // ── Fields ─────────────────────────────────────────────────────────────
     private final Activity   activity;
@@ -44,7 +52,7 @@ public class HotbarManager {
             R.id.hotbarSlot3
     };
 
-    // ── Constructor ────────────────────────────────────────────────────────
+    // ── Constructor ───────────────────────────────────────────────────────
     public HotbarManager(Activity activity, View rootView) {
         this.activity = activity;
 
@@ -54,6 +62,31 @@ public class HotbarManager {
         }
         refresh(rootView);
         attachClickListeners();
+
+        // Register for automatic repaints whenever inventory changes.
+        InventoryManager.getInstance().addOnInventoryChangedListener(this);
+    }
+
+    // ── InventoryManager.OnInventoryChangedListener ───────────────────────
+
+    @Override
+    public void onInventoryChanged() {
+        // Must run on the UI thread — InventoryManager fires this from Volley
+        // callbacks which already run on the main thread, so this is safe.
+        activity.runOnUiThread(() -> refresh(activity.findViewById(android.R.id.content)));
+    }
+
+    /**
+     * Call from Activity.onDestroy() to unregister and prevent memory leaks.
+     *
+     *   @Override
+     *   protected void onDestroy() {
+     *       super.onDestroy();
+     *       hotbarManager.detach();
+     *   }
+     */
+    public void detach() {
+        InventoryManager.getInstance().removeOnInventoryChangedListener(this);
     }
 
     // ── Public API ─────────────────────────────────────────────────────────
@@ -72,24 +105,22 @@ public class HotbarManager {
         }
     }
 
+    @SuppressLint("ClickableViewAccessibility")
+    public void enableWorldTap(View worldView) {
+        worldView.setOnTouchListener((v, event) -> {
+            if (event.getAction() == MotionEvent.ACTION_UP) {
+                onWorldTap(event.getX(), event.getY(), null);
+            }
+            return false; // don't consume — let other listeners still fire
+        });
+    }
     /**
      * Call this from wherever the game detects a world tap.
-     *
-     * Colleague: wire this into your touch handler / game-loop tap event.
-     * Example:
-     *   gameView.setOnTouchListener((v, e) -> {
-     *       if (e.getAction() == MotionEvent.ACTION_DOWN) {
-     *           Object tapped = scene.entityAt(e.getX(), e.getY()); // null if empty ground
-     *           hotbarManager.onWorldTap(e.getX(), e.getY(), tapped);
-     *       }
-     *       return true;
-     *   });
-     *
      * If no slot is currently selected this is a no-op.
      *
-     * @param worldX   X coordinate of the tap in world / screen space.
+     * @param worldX   X coordinate of the tap.
      * @param worldY   Y coordinate of the tap.
-     * @param entity   The game object that was tapped, or null for empty ground.
+     * @param entity   The game object tapped, or null for empty ground.
      */
     public void onWorldTap(float worldX, float worldY, Object entity) {
         if (selectedSlot == -1) return;
