@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.MotionEvent;
 import android.view.View;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -23,6 +24,7 @@ import be.kuleuven.gt.a306.Enums.Level;
 import be.kuleuven.gt.a306.Enums.MinigameType;
 import be.kuleuven.gt.a306.House.PlayerHouse;
 import be.kuleuven.gt.a306.helperclass.HudView;
+import be.kuleuven.gt.a306.login.LoginPage;
 
 public class VillageActivity extends AppCompatActivity {
 
@@ -40,6 +42,7 @@ public class VillageActivity extends AppCompatActivity {
 
     private final List<Portal> portals = new ArrayList<>();
     private AnimatorSet currentAnimation;
+    private Button Btnlogout;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,10 +52,14 @@ public class VillageActivity extends AppCompatActivity {
         worldLayer = findViewById(R.id.worldLayer);
         character = findViewById(R.id.avatar_default);
         hud = findViewById(R.id.hud);
+        Btnlogout = findViewById(R.id.BtnLogout);
 
         setupPortals();
         setupTapToMove();
-//        setupSettingsButton();
+        Btnlogout.setOnClickListener(v -> {
+            Intent intent = new Intent(this, LoginPage.class);
+            startActivity(intent);
+        });
     }
 
     private void setupPortals() {
