@@ -5,6 +5,9 @@ import android.widget.Toast;
 
 import be.kuleuven.gt.a306.PlayerState;
 import be.kuleuven.gt.a306.R;
+import be.kuleuven.gt.a306.helperclass.MemorizationPhase;
+import be.kuleuven.gt.a306.helperclass.ResourceBoostable;
+import be.kuleuven.gt.a306.helperclass.XpBoostable;
 
 public enum Items {
 
@@ -42,22 +45,37 @@ public enum Items {
     TIME_POTION("Time Potion", Currency.BERRY, 3, Currency.BERRY, 2, R.drawable.ic_potion) {
         @Override
         public void use(Context context, UseTarget target) {
+            if (context instanceof MemorizationPhase) {
+                ((MemorizationPhase) context).extendViewingTime(5_000);
+                Toast.makeText(context, "Time Potion used!", Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(context, "Time Potion doesn't work here", Toast.LENGTH_SHORT).show();
+            }
             PlayerState.getInstance().activateTimePotion();
-            Toast.makeText(context, "Time Potion used!", Toast.LENGTH_SHORT).show();
         }
     },
     RESOURCE_POTION("x2 Resource Potion", Currency.FISH, 2, Currency.BERRY, 2, R.drawable.potion_resources) {
         @Override
         public void use(Context context, UseTarget target) {
+            if (context instanceof ResourceBoostable) {
+                ((ResourceBoostable) context).applyResourceMultiplier(2.0);
+                Toast.makeText(context, "Resource Potion used! x2 resources active.", Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(context, "Resource Potion doesn't work here", Toast.LENGTH_SHORT).show();
+            }
             PlayerState.getInstance().activateResourcePotion();
-            Toast.makeText(context, "Resource Potion used! x2 resources active.", Toast.LENGTH_SHORT).show();
         }
     },
     XP_POTION("x2 XP Potion", Currency.WOOD, 2, Currency.BERRY, 2, R.drawable.potion_xp) {
         @Override
         public void use(Context context, UseTarget target) {
+            if (context instanceof XpBoostable) {
+                ((XpBoostable) context).applyXpMultiplier(2.0);
+                Toast.makeText(context, "XP Potion used! x2 XP active.", Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(context, "XP Potion doesn't work here", Toast.LENGTH_SHORT).show();
+            }
             PlayerState.getInstance().activateXpPotion();
-            Toast.makeText(context, "XP Potion used! x2 XP active.", Toast.LENGTH_SHORT).show();
         }
     },
 

@@ -1,6 +1,7 @@
 package be.kuleuven.gt.a306;
 
 import android.content.Context;
+import android.net.Uri;
 import android.os.Build;
 import android.util.Log;
 import com.android.volley.Request;
@@ -172,7 +173,7 @@ public class DataBaseService {
     // Update or insert a specific slot
     public void updatePlayerSlot(int playerId, String itemName, int quantity, int onPlayer, int slotIndex) {
         String url = BASE_URL + "updatePlayerSlot/" + onPlayer + "/" + quantity
-                + "/" + playerId + "/" + itemName + "/" + slotIndex;
+                + "/" + playerId + "/" + Uri.encode(itemName) + "/" + slotIndex;
 
         StringRequest request = new StringRequest(
                 Request.Method.GET, url,

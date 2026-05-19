@@ -28,17 +28,24 @@ import be.kuleuven.gt.a306.helperclass.BrewingScorer;
 import be.kuleuven.gt.a306.helperclass.BrewingScorer.BrewingResult;
 import be.kuleuven.gt.a306.helperclass.HotbarManager;
 import be.kuleuven.gt.a306.helperclass.InventoryManager;
+import be.kuleuven.gt.a306.helperclass.MemorizationPhase;
 import be.kuleuven.gt.a306.helperclass.PlayerInventory;
 import be.kuleuven.gt.a306.helperclass.Recipe;
 import be.kuleuven.gt.a306.helperclass.RecipeGenerator;
 import be.kuleuven.gt.a306.helperclass.ShakeDetector;
+import be.kuleuven.gt.a306.helperclass.XpBoostable;
 
-public class PotionBrewingActivity extends AppCompatActivity {
+public class PotionBrewingActivity extends AppCompatActivity
+        implements MemorizationPhase, XpBoostable {
 
     private Button toVillage;
+    private HotbarManager hotbarManager;
+    private Button activateButton;
+    private double xpMultiplier = 1.0;
 
     private static final int RECIPE_LENGTH = 5;          // total ingredient items
-    private static final long SHOW_RECIPE_MS = 5000;     // how long the recipe is visible
+    private long recipeTimeRemainingMs;
+    private static final long INITIAL_RECIPE_MS = 5000;     // how long the recipe is visible
     private static final long COUNTDOWN_TICK_MS = 1000;
     private static final int XP_PER_CORRECT_INGREDIENT = 5;
 
@@ -63,7 +70,6 @@ public class PotionBrewingActivity extends AppCompatActivity {
     private TextView xpValue;
 
     private TextView levelValue;
-    private HotbarManager hotbarManager;
 
 
     private Recipe targetRecipe;
@@ -101,7 +107,6 @@ public class PotionBrewingActivity extends AppCompatActivity {
             });
         }
         InventoryManager.getInstance().ensureDb(this);
-        hotbarManager.enableWorldTap(findViewById(R.id.main));
 
         bindViews();
         setupListeners();
@@ -129,6 +134,8 @@ public class PotionBrewingActivity extends AppCompatActivity {
 
         xpValue = findViewById(R.id.xpValue);
         levelValue = findViewById(R.id.levelValue);
+
+        activateButton = findViewById(R.id.activateButton);
     }
 
     private void setupListeners() {
@@ -137,17 +144,27 @@ public class PotionBrewingActivity extends AppCompatActivity {
 
         brewButton.setOnClickListener(v -> enterResultPhase());
         continueButton.setOnClickListener(v -> finish());
+        activateButton.setOnClickListener(v -> {
+            if (hotbarManager.getSelectedItem() != null) {
+                hotbarManager.onWorldTap(0f, 0f, null);
+            } else {
+                android.widget.Toast.makeText(this,
+                        "Select an item first", android.widget.Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void startNewRound() {
         playerInput.clear();
         targetRecipe = new RecipeGenerator().generate(RECIPE_LENGTH);
+        recipeTimeRemainingMs = INITIAL_RECIPE_MS;
         enterShowRecipePhase();
     }
 
     private void enterShowRecipePhase() {
         sensorManager.unregisterListener(shakeDetector);
         recipeScrollPhase.setVisibility(View.VISIBLE);
+        activateButton.setVisibility(View.VISIBLE);
         brewingPhase.setVisibility(View.GONE);
         resultPhase.setVisibility(View.GONE);
 
@@ -178,15 +195,16 @@ public class PotionBrewingActivity extends AppCompatActivity {
 
     private void startRecipeCountdown() {
         if (recipeTimer != null) recipeTimer.cancel();
-        recipeTimer = new CountDownTimer(SHOW_RECIPE_MS, COUNTDOWN_TICK_MS) {
+        recipeTimer = new CountDownTimer(recipeTimeRemainingMs, COUNTDOWN_TICK_MS) {
             @Override
             public void onTick(long millisUntilFinished) {
+                recipeTimeRemainingMs = millisUntilFinished;
                 int seconds = (int) Math.ceil(millisUntilFinished / 1000.0);
                 recipeCountdown.setText(String.valueOf(seconds));
             }
-
             @Override
             public void onFinish() {
+                recipeTimeRemainingMs = 0;
                 enterBrewingPhase();
             }
         }.start();
@@ -194,6 +212,7 @@ public class PotionBrewingActivity extends AppCompatActivity {
 
     private void enterBrewingPhase() {
         recipeScrollPhase.setVisibility(View.GONE);
+        activateButton.setVisibility(View.GONE);
         brewingPhase.setVisibility(View.VISIBLE);
         resultPhase.setVisibility(View.GONE);
 
@@ -246,6 +265,7 @@ public class PotionBrewingActivity extends AppCompatActivity {
     private void enterResultPhase() {
         sensorManager.unregisterListener(shakeDetector);
         recipeScrollPhase.setVisibility(View.GONE);
+        activateButton.setVisibility(View.GONE);
         brewingPhase.setVisibility(View.GONE);
         resultPhase.setVisibility(View.VISIBLE);
 
@@ -255,8 +275,7 @@ public class PotionBrewingActivity extends AppCompatActivity {
     }
 
     private void awardRewards(BrewingResult result) {
-        int xpEarned = result.correctCount * XP_PER_CORRECT_INGREDIENT;
-        PlayerState.getInstance().addXp(xpEarned);
+        int xpEarned = (int) (result.correctCount * XP_PER_CORRECT_INGREDIENT * xpMultiplier);        PlayerState.getInstance().addXp(xpEarned);
         if (result.perfect) {
             // could get an extra thing for a perfect score
         }
@@ -317,5 +336,23 @@ public class PotionBrewingActivity extends AppCompatActivity {
         MusicController.resumeIfEnabled(this);
         if (hotbarManager != null)
             hotbarManager.refresh(findViewById(android.R.id.content));
+    }
+
+    @Override
+    public void extendViewingTime(long extraMillis) {
+        if (recipeScrollPhase.getVisibility() != View.VISIBLE) return;
+        if (recipeTimer != null) recipeTimer.cancel();
+        recipeTimeRemainingMs += extraMillis;
+        startRecipeCountdown();
+        android.widget.Toast.makeText(this,
+                "+" + (extraMillis / 1000) + "s to memorize",
+                android.widget.Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    public void applyXpMultiplier(double multiplier) {
+        this.xpMultiplier = multiplier;
+        android.widget.Toast.makeText(this, "XP ×" + multiplier + " for this brew!",
+                android.widget.Toast.LENGTH_SHORT).show();
     }
 }
