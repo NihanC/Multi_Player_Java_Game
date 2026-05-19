@@ -9,7 +9,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.MotionEvent;
 import android.view.View;
-import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -23,11 +22,14 @@ import be.kuleuven.gt.a306.Enums.Avatar;
 import be.kuleuven.gt.a306.Enums.Level;
 import be.kuleuven.gt.a306.Enums.MinigameType;
 import be.kuleuven.gt.a306.House.PlayerHouse;
+import be.kuleuven.gt.a306.Music.MusicController;
+import be.kuleuven.gt.a306.helperclass.HotbarManager;
 import be.kuleuven.gt.a306.helperclass.HudView;
-import be.kuleuven.gt.a306.login.LoginPage;
+import be.kuleuven.gt.a306.helperclass.InventoryManager;
+import be.kuleuven.gt.a306.helperclass.PlayerInventory;
 
 public class VillageActivity extends AppCompatActivity {
-
+    private HotbarManager hotbarManager;
     private static final float PIXELS_PER_SECOND = 300f;   // character walking speed
     private static final long MIN_DURATION_MS = 120;       // don't animate absurdly fast for tiny taps
     private static final int PORTAL_TRIGGER_RADIUS_PX = 60;
@@ -35,14 +37,12 @@ public class VillageActivity extends AppCompatActivity {
     private final List<View> marketPortals = new ArrayList<>();
     private final List<View> bankPortals = new ArrayList<>();
     private final List<View> housePortals = new ArrayList<>();
-    private final List<View> monsterPortals = new ArrayList<>();
     private ConstraintLayout worldLayer;
     private ImageView character;
     private HudView hud;
 
     private final List<Portal> portals = new ArrayList<>();
     private AnimatorSet currentAnimation;
-    private Button Btnlogout;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -52,14 +52,27 @@ public class VillageActivity extends AppCompatActivity {
         worldLayer = findViewById(R.id.worldLayer);
         character = findViewById(R.id.avatar_default);
         hud = findViewById(R.id.hud);
-        Btnlogout = findViewById(R.id.BtnLogout);
+        hotbarManager = new HotbarManager(this, findViewById(android.R.id.content));
+        if (InventoryManager.getInstance().getInventory() != null) {
+            // Already loaded — refresh immediately
+            hotbarManager.refresh(findViewById(android.R.id.content));
+        } else {
+            // Not yet loaded — load then refresh
+            InventoryManager.getInstance().loadFromDB(new DataBaseService.PlayerItemsCallback() {
 
+                @Override
+                public void onSuccess(PlayerInventory inventory) {
+                    hotbarManager.refresh(findViewById(android.R.id.content));
+                }
+                @Override
+                public void onFailure(String error) {
+                    // Hotbar stays empty, not a crash
+                }
+            });
+        }
         setupPortals();
         setupTapToMove();
-        Btnlogout.setOnClickListener(v -> {
-            Intent intent = new Intent(this, LoginPage.class);
-            startActivity(intent);
-        });
+//        setupSettingsButton();
     }
 
     private void setupPortals() {
@@ -67,11 +80,9 @@ public class VillageActivity extends AppCompatActivity {
         portals.add(new Portal(findViewById(R.id.forest), MinigameType.FOREST));
         portals.add(new Portal(findViewById(R.id.pond), MinigameType.FISHING));
         portals.add(new Portal(findViewById(R.id.bulletinBoard), MinigameType.FRIENDS));
-        portals.add(new Portal(findViewById(R.id.mountain), MinigameType.MONSTER));
         marketPortals.add(findViewById(R.id.market));
         bankPortals.add(findViewById(R.id.bank));
         housePortals.add(findViewById(R.id.houseLower));
-
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -200,22 +211,6 @@ public class VillageActivity extends AppCompatActivity {
                 return;
             }
         }
-        for (View monsterView : monsterPortals) {
-            int[] monsterLoc = new int[2];
-            monsterView.getLocationOnScreen(monsterLoc);
-            int monsterCenterX = monsterLoc[0] + monsterView.getWidth() / 2;
-            int monsterCenterY = monsterLoc[1] + monsterView.getHeight() / 2;
-
-            int mdx = monsterCenterX - charCenterX;
-            int mdy = monsterCenterY - charCenterY;
-            double distance = Math.sqrt(mdx * mdx + mdy * mdy);
-
-            if (distance < PORTAL_TRIGGER_RADIUS_PX + monsterView.getWidth() / 2.0) {
-                Intent intent = new Intent(this, MonsterMinigame.class);
-                startActivity(intent);
-                return;
-            }
-        }
     }
 
     private void launchMinigame(MinigameType type) {
@@ -226,6 +221,9 @@ public class VillageActivity extends AppCompatActivity {
     protected void onResume() {
         Avatar current = PlayerState.getInstance().getAvatar();
         character.setImageResource(current.getDrawableRes());
+        MusicController.resumeIfEnabled(this);
+        if (hotbarManager != null)
+            hotbarManager.refresh(findViewById(android.R.id.content));
         super.onResume();
     }
 

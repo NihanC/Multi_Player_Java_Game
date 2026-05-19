@@ -114,10 +114,10 @@ tools:context=".VillageActivity">
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintDimensionRatio="10:8"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.887"
+            app:layout_constraintHorizontal_bias="0.906"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.878"
+            app:layout_constraintVertical_bias="0.811"
             app:layout_constraintWidth_percent="0.14" />
 
         <ImageView
@@ -166,6 +166,13 @@ tools:context=".VillageActivity">
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintVertical_bias="0.04000002" />
+        <include
+            layout="@layout/fragment_hotbar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"/>
 
         <Button
             android:id="@+id/BtnLogout"

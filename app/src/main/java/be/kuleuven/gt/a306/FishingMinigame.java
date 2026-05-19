@@ -10,7 +10,11 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import java.util.Random;
 import be.kuleuven.gt.a306.Enums.Action;
+import be.kuleuven.gt.a306.Music.MusicController;
 import be.kuleuven.gt.a306.PointLogic.XPManager;
+import be.kuleuven.gt.a306.helperclass.HotbarManager;
+import be.kuleuven.gt.a306.helperclass.InventoryManager;
+import be.kuleuven.gt.a306.helperclass.PlayerInventory;
 import be.kuleuven.gt.a306.helperclass.SessionManager;
 
 public class FishingMinigame extends AppCompatActivity {
@@ -40,6 +44,7 @@ public class FishingMinigame extends AppCompatActivity {
     private TextView scoreText;
     private TextView movesText;
     private TextView fishEarnedText;
+    private HotbarManager hotbarManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -59,7 +64,24 @@ public class FishingMinigame extends AppCompatActivity {
         if ((currentUser == null || currentUser.isEmpty()) && getIntent().hasExtra("username")) {
             currentUser = getIntent().getStringExtra("username");
         }
+        hotbarManager = new HotbarManager(this, findViewById(android.R.id.content));
+        if (InventoryManager.getInstance().getInventory() != null) {
+            // Already loaded — refresh immediately
+            hotbarManager.refresh(findViewById(android.R.id.content));
+        } else {
+            // Not yet loaded — load then refresh
+            InventoryManager.getInstance().loadFromDB(new DataBaseService.PlayerItemsCallback() {
 
+                @Override
+                public void onSuccess(PlayerInventory inventory) {
+                    hotbarManager.refresh(findViewById(android.R.id.content));
+                }
+                @Override
+                public void onFailure(String error) {
+                    // Hotbar stays empty, not a crash
+                }
+            });
+        }
         loadCurrencies();
 
         setupGrid();
@@ -308,6 +330,13 @@ public class FishingMinigame extends AppCompatActivity {
                 "Game Over! Score: " + score + " | Fish: " + fishEarned,
                 Toast.LENGTH_LONG).show();
         findViewById(R.id.exitBtn).setEnabled(true);
+    }
+    @Override
+    protected void onResume() {
+        MusicController.resumeIfEnabled(this);
+        if (hotbarManager != null)
+            hotbarManager.refresh(findViewById(android.R.id.content));
+        super.onResume();
     }
 
     private int dpToPx(int dp) {
