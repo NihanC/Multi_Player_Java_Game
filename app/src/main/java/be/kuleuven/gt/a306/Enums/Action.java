@@ -2,7 +2,8 @@ package be.kuleuven.gt.a306.Enums;
 public enum Action {
     CHOP_TREE(1,  "Chop Tree",  5, Items.AXE,        Currency.WOOD),
     CATCH_FISH(2, "Catch Fish", 15, null,             Currency.FISH),
-    PICK_BERRY(3, "Pick Berry", 10, null,             Currency.BERRY);
+    PICK_BERRY(3, "Pick Berry", 10, null,             Currency.BERRY),
+    KILL_MONSTER(4, "Kill Monster", 10, null, null);
 
     private final int actionId;
     private final String name;

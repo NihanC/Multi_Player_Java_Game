@@ -33,6 +33,7 @@ public class VillageActivity extends AppCompatActivity {
     private final List<View> marketPortals = new ArrayList<>();
     private final List<View> bankPortals = new ArrayList<>();
     private final List<View> housePortals = new ArrayList<>();
+    private final List<View> monsterPortals = new ArrayList<>();
     private ConstraintLayout worldLayer;
     private ImageView character;
     private HudView hud;
@@ -59,9 +60,11 @@ public class VillageActivity extends AppCompatActivity {
         portals.add(new Portal(findViewById(R.id.forest), MinigameType.FOREST));
         portals.add(new Portal(findViewById(R.id.pond), MinigameType.FISHING));
         portals.add(new Portal(findViewById(R.id.bulletinBoard), MinigameType.FRIENDS));
+        portals.add(new Portal(findViewById(R.id.mountain), MinigameType.MONSTER));
         marketPortals.add(findViewById(R.id.market));
         bankPortals.add(findViewById(R.id.bank));
         housePortals.add(findViewById(R.id.houseLower));
+
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -186,6 +189,22 @@ public class VillageActivity extends AppCompatActivity {
 
             if (distance < PORTAL_TRIGGER_RADIUS_PX + houseView.getWidth() / 2.0) {
                 Intent intent = new Intent(this, PlayerHouse.class);
+                startActivity(intent);
+                return;
+            }
+        }
+        for (View monsterView : monsterPortals) {
+            int[] monsterLoc = new int[2];
+            monsterView.getLocationOnScreen(monsterLoc);
+            int monsterCenterX = monsterLoc[0] + monsterView.getWidth() / 2;
+            int monsterCenterY = monsterLoc[1] + monsterView.getHeight() / 2;
+
+            int mdx = monsterCenterX - charCenterX;
+            int mdy = monsterCenterY - charCenterY;
+            double distance = Math.sqrt(mdx * mdx + mdy * mdy);
+
+            if (distance < PORTAL_TRIGGER_RADIUS_PX + monsterView.getWidth() / 2.0) {
+                Intent intent = new Intent(this, MonsterMinigame.class);
                 startActivity(intent);
                 return;
             }
