@@ -24,6 +24,7 @@ import be.kuleuven.gt.a306.Music.MusicController;
 import be.kuleuven.gt.a306.helperclass.HotbarManager;
 import be.kuleuven.gt.a306.helperclass.InventoryManager;
 import be.kuleuven.gt.a306.helperclass.PlayerInventory;
+import be.kuleuven.gt.a306.helperclass.SpellUnlockManager;
 
 import java.util.ArrayList;
 
@@ -58,7 +59,7 @@ public class MarketActivity extends AppCompatActivity{
 
     private Button potionStallButton;
     private Button toolStallButton;
-    private Button seedStallButton;
+    private Button spellStallButton;
     private View mainLayout;
 
     private DataBaseService db;
@@ -98,7 +99,7 @@ public class MarketActivity extends AppCompatActivity{
 
         potionStallButton = findViewById(R.id.buyPotionButton);
         toolStallButton = findViewById(R.id.buyToolButton);
-        seedStallButton = findViewById(R.id.buyMagicSeedButton);
+        spellStallButton = findViewById(R.id.buySpellButton);
 
         Button closeShopButton = findViewById(R.id.closeShopButton);
         Button closeMyStallButton = findViewById(R.id.closeMyStallButton);
@@ -107,7 +108,7 @@ public class MarketActivity extends AppCompatActivity{
 
         potionStallButton.setOnClickListener(v -> openPotionShop()); //intentar canviar un sense la fletxa (explorar lambda expression)
         toolStallButton.setOnClickListener(v -> openToolShop());
-        seedStallButton.setOnClickListener(v -> openSeedShop());
+        spellStallButton.setOnClickListener(v -> openSpellShop());
 
         closeShopButton.setOnClickListener(v -> shopBox.setVisibility(View.GONE));
 
@@ -149,7 +150,7 @@ public class MarketActivity extends AppCompatActivity{
         myStallBox.setVisibility(View.GONE);
         potionStallButton.setEnabled(true);
         toolStallButton.setEnabled(true);
-        seedStallButton.setEnabled(true);
+        spellStallButton.setEnabled(true);
         messageText.setText("Welcome to the market");
     }
 
@@ -182,17 +183,18 @@ public class MarketActivity extends AppCompatActivity{
         //addShopItem("Hammer", R.drawable.ic_settings, "wood", 4);
     }
 
-    private void openSeedShop() {
-        shopTitle.setText("Seed Shop");
+    private void openSpellShop() {
+        shopTitle.setText("Spell Shop");
         shopGrid.removeAllViews();
         shopBox.setVisibility(View.VISIBLE);
         myStallBox.setVisibility(View.GONE);
 
-        addShopItem(Items.FLOWER_SEED);
-        addShopItem(Items.MAGIC_SEED);
-        addShopItem(Items.TREE_SEED);
-        //addShopItem("Berry Seed", R.drawable.ic_settings, "berries", 4);
-        //addShopItem("Rare Seed", R.drawable.ic_settings, "berries", 6);
+        int level = PlayerState.getInstance().getLevel();
+        Items[] levelSpells = SpellUnlockManager.getSpellsForLevel(level);
+
+        for (Items spell : levelSpells) {
+            addSpellShopItem(spell, level);
+        }
     }
 
     //buy (2)
@@ -216,6 +218,47 @@ public class MarketActivity extends AppCompatActivity{
         itemBox.addView(priceText);
 
         itemBox.setOnClickListener(v -> buyShopItem(item));
+
+        shopGrid.addView(itemBox);
+    }
+
+    private void addSpellShopItem(Items spell, int level) {
+        LinearLayout itemBox = createItemBox();
+
+        ImageView image = createImageView(spell.getDrawableRes());
+
+        TextView nameText = new TextView(this);
+        nameText.setText(spell.getName());
+        nameText.setTextSize(11);
+        nameText.setGravity(Gravity.CENTER);
+
+        TextView priceText = new TextView(this);
+        priceText.setText(spell.getBuyPrice() + " " + spell.getBuyCurrency().getName());
+        priceText.setTextSize(11);
+        priceText.setGravity(Gravity.CENTER);
+
+        TextView lockText = new TextView(this);
+        lockText.setTextSize(10);
+        lockText.setGravity(Gravity.CENTER);
+
+        boolean unlocked = SpellUnlockManager.isUnlocked(this, level, spell);
+
+        if (unlocked) {
+            lockText.setText("Unlocked");
+            itemBox.setAlpha(1f);
+            itemBox.setOnClickListener(v -> buyShopItem(spell));
+        } else {
+            lockText.setText("Locked");
+            itemBox.setAlpha(0.4f);
+            itemBox.setOnClickListener(v ->
+                    messageText.setText("Locked! Complete Spell Academy perfectly to unlock this spell.")
+            );
+        }
+
+        itemBox.addView(image);
+        itemBox.addView(nameText);
+        itemBox.addView(priceText);
+        itemBox.addView(lockText);
 
         shopGrid.addView(itemBox);
     }
@@ -322,7 +365,7 @@ public class MarketActivity extends AppCompatActivity{
 
         potionStallButton.setEnabled(false);
         toolStallButton.setEnabled(false);
-        seedStallButton.setEnabled(false);
+        spellStallButton.setEnabled(false);
 
         Button closeMyStallButton = findViewById(R.id.closeMyStallButton);
         closeMyStallButton.setVisibility(View.VISIBLE);

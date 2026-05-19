@@ -61,23 +61,65 @@ public enum Items {
         }
     },
 
-    FLOWER_SEED("Flower Seed", Currency.BERRY, 2, Currency.FISH, 1, R.drawable.ic_settings) {
+
+    LUMOS("Lumos", Currency.BERRY, 2, Currency.BERRY, 1, R.drawable.wand) {
         @Override
         public void use(Context context, UseTarget target) {
-            // TODO: colleague implements seed-planting at target.worldX / target.worldY
-            Toast.makeText(context, "Flower Seed planted!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(context, "Lumos cast!", Toast.LENGTH_SHORT).show();
         }
     },
-    MAGIC_SEED("Magic Seed", Currency.FISH, 2, Currency.FISH, 1, R.drawable.ic_settings) {
+    PROTECTUM("Protectum", Currency.WOOD, 3, Currency.WOOD, 1, R.drawable.wand) {
         @Override
         public void use(Context context, UseTarget target) {
-            Toast.makeText(context, "Magic Seed planted!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(context, "Protectum cast!", Toast.LENGTH_SHORT).show();
         }
     },
-    TREE_SEED("Tree Seed", Currency.WOOD, 3, Currency.FISH, 2, R.drawable.ic_settings) {
+    IGNIS("Ignis", Currency.FISH, 3, Currency.FISH, 1, R.drawable.wand) {
         @Override
         public void use(Context context, UseTarget target) {
-            Toast.makeText(context, "Tree Seed planted!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(context, "Ignis cast!", Toast.LENGTH_SHORT).show();
+        }
+    },
+    AQUARA("Aquara", Currency.BERRY, 4, Currency.BERRY, 2, R.drawable.wand) {
+        @Override
+        public void use(Context context, UseTarget target) {
+            Toast.makeText(context, "Aquara cast!", Toast.LENGTH_SHORT).show();
+        }
+    },
+    VENTIS("Ventis", Currency.WOOD, 4, Currency.WOOD, 2, R.drawable.wand) {
+        @Override
+        public void use(Context context, UseTarget target) {
+            Toast.makeText(context, "Ventis cast!", Toast.LENGTH_SHORT).show();
+        }
+    },
+    LUMOS_PLUS("Lumos+", Currency.BERRY, 5, Currency.BERRY, 2, R.drawable.wand) {
+        @Override
+        public void use(Context context, UseTarget target) {
+            Toast.makeText(context, "Lumos+ cast!", Toast.LENGTH_SHORT).show();
+        }
+    },
+    PROTECTUM_PLUS("Protectum+", Currency.WOOD, 5, Currency.WOOD, 2, R.drawable.wand) {
+        @Override
+        public void use(Context context, UseTarget target) {
+            Toast.makeText(context, "Protectum+ cast!", Toast.LENGTH_SHORT).show();
+        }
+    },
+    IGNIS_PLUS("Ignis+", Currency.FISH, 5, Currency.FISH, 2, R.drawable.wand) {
+        @Override
+        public void use(Context context, UseTarget target) {
+            Toast.makeText(context, "Ignis+ cast!", Toast.LENGTH_SHORT).show();
+        }
+    },
+    AQUARA_PLUS("Aquara+", Currency.BERRY, 6, Currency.BERRY, 3, R.drawable.wand) {
+        @Override
+        public void use(Context context, UseTarget target) {
+            Toast.makeText(context, "Aquara+ cast!", Toast.LENGTH_SHORT).show();
+        }
+    },
+    VENTIS_PLUS("Ventis+", Currency.WOOD, 6, Currency.WOOD, 3, R.drawable.wand) {
+        @Override
+        public void use(Context context, UseTarget target) {
+            Toast.makeText(context, "Ventis+ cast!", Toast.LENGTH_SHORT).show();
         }
     };
 

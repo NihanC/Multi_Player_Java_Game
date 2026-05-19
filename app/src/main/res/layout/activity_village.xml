@@ -54,10 +54,10 @@ tools:context=".VillageActivity">
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintDimensionRatio="7:8"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.351"
+            app:layout_constraintHorizontal_bias="0.346"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.464"
+            app:layout_constraintVertical_bias="0.535"
             app:layout_constraintWidth_percent="0.10" />
 
         <ImageView
@@ -69,10 +69,10 @@ tools:context=".VillageActivity">
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintDimensionRatio="6:5"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.93"
+            app:layout_constraintHorizontal_bias="0.933"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.325"
+            app:layout_constraintVertical_bias="0.388"
             app:layout_constraintWidth_percent="0.18" />
 
         <ImageView
@@ -84,11 +84,26 @@ tools:context=".VillageActivity">
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintDimensionRatio="10:10"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.523"
+            app:layout_constraintHorizontal_bias="0.522"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.518"
+            app:layout_constraintVertical_bias="0.443"
             app:layout_constraintWidth_percent="0.13" />
+
+        <ImageView
+            android:id="@+id/spellAcademyPortal"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:contentDescription="@string/house_desc"
+            android:src="@drawable/magicdoora"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintDimensionRatio="7:8"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.683"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.247"
+            app:layout_constraintWidth_percent="0.10" />
 
         <ImageView
             android:id="@+id/houseLower"
@@ -129,10 +144,10 @@ tools:context=".VillageActivity">
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintDimensionRatio="1:1"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.724"
+            app:layout_constraintHorizontal_bias="0.667"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.639"
+            app:layout_constraintVertical_bias="0.727"
             app:layout_constraintWidth_percent="0.10" />
 
         <ImageView

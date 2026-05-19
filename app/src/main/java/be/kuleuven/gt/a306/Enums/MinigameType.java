@@ -5,6 +5,7 @@ import be.kuleuven.gt.a306.ForestMinigame;
 import be.kuleuven.gt.a306.FriendsActivity;
 import be.kuleuven.gt.a306.MonsterMinigame;
 import be.kuleuven.gt.a306.PotionBrewingActivity;
+import be.kuleuven.gt.a306.SpellMinigameActivity;
 import be.kuleuven.gt.a306.login.LoginPage;
 
 public enum MinigameType {
@@ -13,7 +14,8 @@ public enum MinigameType {
     FOREST(2, "Forest", ForestMinigame.class),
     FISHING(3, "Fishing", FishingMinigame.class),
     FRIENDS(4,"Friends",FriendsActivity.class),
-    MONSTER(5, "Monster", MonsterMinigame.class);
+    MONSTER(5, "Monster", MonsterMinigame.class),
+    SPELL_ACADEMY(5, "Spell Academy",SpellMinigameActivity .class);
 
 //    BANK(3, "Royal Bank", BankActivity.class),
 //    ENCHANTED_GARDEN(4, "Enchanted Garden", EnchantedGardenActivity.class),
