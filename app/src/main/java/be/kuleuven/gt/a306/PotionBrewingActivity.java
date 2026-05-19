@@ -1,6 +1,9 @@
 package be.kuleuven.gt.a306;
 
+import android.content.Context;
 import android.content.Intent;
+import android.hardware.Sensor;
+import android.hardware.SensorManager;
 import android.os.Bundle;
 import android.os.CountDownTimer;
 import android.view.View;
@@ -22,6 +25,7 @@ import be.kuleuven.gt.a306.helperclass.BrewingScorer;
 import be.kuleuven.gt.a306.helperclass.BrewingScorer.BrewingResult;
 import be.kuleuven.gt.a306.helperclass.Recipe;
 import be.kuleuven.gt.a306.helperclass.RecipeGenerator;
+import be.kuleuven.gt.a306.helperclass.ShakeDetector;
 
 public class PotionBrewingActivity extends AppCompatActivity {
 
@@ -32,6 +36,9 @@ public class PotionBrewingActivity extends AppCompatActivity {
     private static final long COUNTDOWN_TICK_MS = 1000;
     private static final int XP_PER_CORRECT_INGREDIENT = 5;
 
+    private SensorManager sensorManager;
+    private Sensor accelerometer;
+    private ShakeDetector shakeDetector;
 
     private LinearLayout recipeScrollPhase;
     private LinearLayout brewingPhase;
@@ -62,18 +69,18 @@ public class PotionBrewingActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_potion_brewing);
 
+        sensorManager = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
+        accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+        shakeDetector = new ShakeDetector();
+
+        shakeDetector.setOnShakeListener(this::enterResultPhase);
+
         bindViews();
         setupListeners();
-        refreshHud();
 
         startNewRound();
 
         toVillage = findViewById(R.id.potionToVillage);
-
-        toVillage.setOnClickListener(v -> {
-            Intent intent = new Intent(this, VillageActivity.class);
-            startActivity(intent);
-        });
 
     }
 
@@ -111,6 +118,7 @@ public class PotionBrewingActivity extends AppCompatActivity {
     }
 
     private void enterShowRecipePhase() {
+        sensorManager.unregisterListener(shakeDetector);
         recipeScrollPhase.setVisibility(View.VISIBLE);
         brewingPhase.setVisibility(View.GONE);
         resultPhase.setVisibility(View.GONE);
@@ -162,6 +170,14 @@ public class PotionBrewingActivity extends AppCompatActivity {
         resultPhase.setVisibility(View.GONE);
 
         populateIngredientShelf();
+
+        if (accelerometer != null) {
+            sensorManager.registerListener(
+                    shakeDetector,
+                    accelerometer,
+                    SensorManager.SENSOR_DELAY_GAME // sampling rate
+            );
+        }
     }
 
     private void populateIngredientShelf() {
@@ -200,6 +216,7 @@ public class PotionBrewingActivity extends AppCompatActivity {
     }
 
     private void enterResultPhase() {
+        sensorManager.unregisterListener(shakeDetector);
         recipeScrollPhase.setVisibility(View.GONE);
         brewingPhase.setVisibility(View.GONE);
         resultPhase.setVisibility(View.VISIBLE);
@@ -215,7 +232,6 @@ public class PotionBrewingActivity extends AppCompatActivity {
         if (result.perfect) {
             // could get an extra thing for a perfect score
         }
-        refreshHud();
         persistPlayerStats();
     }
 
@@ -252,12 +268,6 @@ public class PotionBrewingActivity extends AppCompatActivity {
                 + "\nMistakes: " + result.wrongCount);
     }
 
-    private void refreshHud() {
-        xpValue.setText(String.valueOf(PlayerState.getInstance().getXp()));
-        Level level = Level.fromXp(PlayerState.getInstance().getXp());
-        levelValue.setText(String.valueOf(level));
-    }
-
     private int dpToPx(int dp) {
         return (int) (dp * getResources().getDisplayMetrics().density);
     }
@@ -266,5 +276,11 @@ public class PotionBrewingActivity extends AppCompatActivity {
     protected void onDestroy() {
         super.onDestroy();
         if (recipeTimer != null) recipeTimer.cancel();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        sensorManager.unregisterListener(shakeDetector);
     }
 }
