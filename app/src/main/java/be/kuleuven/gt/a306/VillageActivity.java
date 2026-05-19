@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.MotionEvent;
 import android.view.View;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -27,6 +28,7 @@ import be.kuleuven.gt.a306.helperclass.HotbarManager;
 import be.kuleuven.gt.a306.helperclass.HudView;
 import be.kuleuven.gt.a306.helperclass.InventoryManager;
 import be.kuleuven.gt.a306.helperclass.PlayerInventory;
+import be.kuleuven.gt.a306.login.LoginPage;
 
 public class VillageActivity extends AppCompatActivity {
     private HotbarManager hotbarManager;
@@ -43,6 +45,7 @@ public class VillageActivity extends AppCompatActivity {
 
     private final List<Portal> portals = new ArrayList<>();
     private AnimatorSet currentAnimation;
+    private Button Btnlogout;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -52,6 +55,7 @@ public class VillageActivity extends AppCompatActivity {
         worldLayer = findViewById(R.id.worldLayer);
         character = findViewById(R.id.avatar_default);
         hud = findViewById(R.id.hud);
+        Btnlogout = findViewById(R.id.BtnLogout);
         hotbarManager = new HotbarManager(this, findViewById(android.R.id.content));
         if (InventoryManager.getInstance().getInventory() != null) {
             // Already loaded — refresh immediately
@@ -70,6 +74,11 @@ public class VillageActivity extends AppCompatActivity {
                 }
             });
         }
+        Btnlogout.setOnClickListener(v -> {
+            Intent intent = new Intent(this, LoginPage.class);
+            startActivity(intent);
+        });
+
         setupPortals();
         setupTapToMove();
 //        setupSettingsButton();
