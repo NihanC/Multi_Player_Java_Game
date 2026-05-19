@@ -20,7 +20,10 @@ import org.json.JSONObject;
 
 import be.kuleuven.gt.a306.Enums.Currency;
 import be.kuleuven.gt.a306.Enums.Items;
+import be.kuleuven.gt.a306.Music.MusicController;
+import be.kuleuven.gt.a306.helperclass.HotbarManager;
 import be.kuleuven.gt.a306.helperclass.InventoryManager;
+import be.kuleuven.gt.a306.helperclass.PlayerInventory;
 
 import java.util.ArrayList;
 
@@ -64,7 +67,7 @@ public class MarketActivity extends AppCompatActivity{
     private ArrayList<Integer> inventoryQuantities = new ArrayList<>();
     private int inventoryPage = 0;
     private static final int ITEMS_PER_PAGE = 7;
-
+    private HotbarManager hotbarManager;
 
 
 
@@ -115,11 +118,30 @@ public class MarketActivity extends AppCompatActivity{
 
 
         db = new DataBaseService(this);
+        hotbarManager = new HotbarManager(this, findViewById(android.R.id.content));
+        if (InventoryManager.getInstance().getInventory() != null) {
+            // Already loaded — refresh immediately
+            hotbarManager.refresh(findViewById(android.R.id.content));
+        } else {
+            // Not yet loaded — load then refresh
+            InventoryManager.getInstance().loadFromDB(new DataBaseService.PlayerItemsCallback() {
+
+                @Override
+                public void onSuccess(PlayerInventory inventory) {
+                    hotbarManager.refresh(findViewById(android.R.id.content));
+                }
+                @Override
+                public void onFailure(String error) {
+                    // Hotbar stays empty, not a crash
+                }
+            });
+        }
         currentUser = PlayerState.getInstance().getUsername();
 
         InventoryManager.getInstance().ensureDb(this);
         setupCleaningStall();
         loadMarketData();
+
     }
 
 
@@ -674,7 +696,13 @@ public class MarketActivity extends AppCompatActivity{
         imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
         return imageView;
     }
-
+    @Override
+    protected void onResume() {
+        super.onResume();
+        MusicController.resumeIfEnabled(this);
+        if (hotbarManager != null)
+            hotbarManager.refresh(findViewById(android.R.id.content));
+    }
     private int dpToPx(int dp) {
         return (int) (dp * getResources().getDisplayMetrics().density);
     }

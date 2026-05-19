@@ -114,4 +114,11 @@
         android:backgroundTint="#C0392B"
         android:textColor="#ffffff"/>
 
+    <include
+        layout="@layout/fragment_hotbar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:translationY="-80dp"
+        android:layout_marginEnd="16dp"/>
 </FrameLayout>

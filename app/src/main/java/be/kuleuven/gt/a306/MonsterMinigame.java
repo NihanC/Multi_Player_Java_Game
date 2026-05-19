@@ -12,7 +12,11 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import java.util.Random;
 import be.kuleuven.gt.a306.Enums.Action;
+import be.kuleuven.gt.a306.Music.MusicController;
 import be.kuleuven.gt.a306.PointLogic.XPManager;
+import be.kuleuven.gt.a306.helperclass.HotbarManager;
+import be.kuleuven.gt.a306.helperclass.InventoryManager;
+import be.kuleuven.gt.a306.helperclass.PlayerInventory;
 import be.kuleuven.gt.a306.helperclass.SessionManager;
 
 public class MonsterMinigame extends AppCompatActivity {
@@ -38,6 +42,7 @@ public class MonsterMinigame extends AppCompatActivity {
     private CountDownTimer countDownTimer;
     private Random random = new Random();
     private String currentUser = "testuser";
+    private HotbarManager hotbarManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -62,7 +67,24 @@ public class MonsterMinigame extends AppCompatActivity {
             if (countDownTimer != null) countDownTimer.cancel();
             finish();
         });
+        hotbarManager = new HotbarManager(this, findViewById(android.R.id.content));
+        if (InventoryManager.getInstance().getInventory() != null) {
+            // Already loaded — refresh immediately
+            hotbarManager.refresh(findViewById(android.R.id.content));
+        } else {
+            // Not yet loaded — load then refresh
+            InventoryManager.getInstance().loadFromDB(new DataBaseService.PlayerItemsCallback() {
 
+                @Override
+                public void onSuccess(PlayerInventory inventory) {
+                    hotbarManager.refresh(findViewById(android.R.id.content));
+                }
+                @Override
+                public void onFailure(String error) {
+                    // Hotbar stays empty, not a crash
+                }
+            });
+        }
         // Start game when screen loads
         startGame();
     }
@@ -224,11 +246,15 @@ public class MonsterMinigame extends AppCompatActivity {
             public void onFailure(String error) {}
         });
     }
-
+    @Override
+    protected void onResume() {
+        super.onResume();
+        MusicController.resumeIfEnabled(this);
+        if (hotbarManager != null)
+            hotbarManager.refresh(findViewById(android.R.id.content));
+    }
 
     // UI
-
-
     private void updateUI() {
         scoreText.setText("Score: " + score);
         xpText.setText("XP: " + xpEarned);

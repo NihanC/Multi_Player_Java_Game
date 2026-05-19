@@ -21,8 +21,12 @@ import java.util.Map;
 
 import be.kuleuven.gt.a306.Enums.Ingredient;
 import be.kuleuven.gt.a306.Enums.Level;
+import be.kuleuven.gt.a306.Music.MusicController;
 import be.kuleuven.gt.a306.helperclass.BrewingScorer;
 import be.kuleuven.gt.a306.helperclass.BrewingScorer.BrewingResult;
+import be.kuleuven.gt.a306.helperclass.HotbarManager;
+import be.kuleuven.gt.a306.helperclass.InventoryManager;
+import be.kuleuven.gt.a306.helperclass.PlayerInventory;
 import be.kuleuven.gt.a306.helperclass.Recipe;
 import be.kuleuven.gt.a306.helperclass.RecipeGenerator;
 import be.kuleuven.gt.a306.helperclass.ShakeDetector;
@@ -57,6 +61,7 @@ public class PotionBrewingActivity extends AppCompatActivity {
     private TextView xpValue;
 
     private TextView levelValue;
+    private HotbarManager hotbarManager;
 
 
     private Recipe targetRecipe;
@@ -74,6 +79,25 @@ public class PotionBrewingActivity extends AppCompatActivity {
         shakeDetector = new ShakeDetector();
 
         shakeDetector.setOnShakeListener(this::enterResultPhase);
+
+        hotbarManager = new HotbarManager(this, findViewById(android.R.id.content));
+        if (InventoryManager.getInstance().getInventory() != null) {
+            // Already loaded — refresh immediately
+            hotbarManager.refresh(findViewById(android.R.id.content));
+        } else {
+            // Not yet loaded — load then refresh
+            InventoryManager.getInstance().loadFromDB(new DataBaseService.PlayerItemsCallback() {
+
+                @Override
+                public void onSuccess(PlayerInventory inventory) {
+                    hotbarManager.refresh(findViewById(android.R.id.content));
+                }
+                @Override
+                public void onFailure(String error) {
+                    // Hotbar stays empty, not a crash
+                }
+            });
+        }
 
         bindViews();
         setupListeners();
@@ -282,5 +306,12 @@ public class PotionBrewingActivity extends AppCompatActivity {
     protected void onPause() {
         super.onPause();
         sensorManager.unregisterListener(shakeDetector);
+    }
+    @Override
+    protected void onResume() {
+        super.onResume();
+        MusicController.resumeIfEnabled(this);
+        if (hotbarManager != null)
+            hotbarManager.refresh(findViewById(android.R.id.content));
     }
 }
