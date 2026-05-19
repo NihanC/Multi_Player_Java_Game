@@ -1,11 +1,13 @@
 package be.kuleuven.gt.a306;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.hardware.Sensor;
 import android.hardware.SensorManager;
 import android.os.Bundle;
 import android.os.CountDownTimer;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.GridLayout;
@@ -307,6 +309,16 @@ public class PotionBrewingActivity extends AppCompatActivity {
         super.onPause();
         sensorManager.unregisterListener(shakeDetector);
     }
+//    @SuppressLint("ClickableViewAccessibility")
+//    private void setupTapToMove() {
+//        worldLayer.setOnTouchListener((view, event) -> {
+//            if (event.getAction() == MotionEvent.ACTION_UP) {
+//                hotbarManager.onWorldTap(event.getX(), event.getY(), null);
+//                return true;
+//            }
+//            return false;
+//        });
+//    }
     @Override
     protected void onResume() {
         super.onResume();
