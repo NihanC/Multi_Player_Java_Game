@@ -14,12 +14,15 @@ import java.util.ArrayList;
 import java.util.Locale;
 
 import be.kuleuven.gt.a306.Enums.Items;
+import be.kuleuven.gt.a306.Music.MusicController;
 import be.kuleuven.gt.a306.helperclass.SpellUnlockManager;
 
 import android.Manifest;
 import android.content.pm.PackageManager;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+
+import android.speech.tts.TextToSpeech;
 
 public class SpellMinigameActivity extends AppCompatActivity {
 
@@ -38,18 +41,19 @@ public class SpellMinigameActivity extends AppCompatActivity {
     private int currentRound = 0;
     private int correctAnswers = 0;
 
-    private String[] roundSpells = {
-            "Lumos",
-            "Protectum",
-            "Ignis"
-    };
+    private String[] roundSpells;
 
     private DataBaseService db;
     private String currentUser;
 
+    private TextToSpeech textToSpeech;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        MusicController.stop(this);
+
         setContentView(R.layout.activity_spell_minigame);
 
         titleText = findViewById(R.id.titleText);
@@ -57,6 +61,7 @@ public class SpellMinigameActivity extends AppCompatActivity {
         progressText = findViewById(R.id.progressText);
         speakButton = findViewById(R.id.speakButton);
         backButton = findViewById(R.id.backButton);
+
 
         db = new DataBaseService(this);
         currentUser = PlayerState.getInstance().getUsername();
@@ -77,7 +82,73 @@ public class SpellMinigameActivity extends AppCompatActivity {
         });
         backButton.setOnClickListener(v -> finish());
 
-        showCurrentRound();
+        roundSpells = getRoundsForNextUnlock();
+
+        textToSpeech = new TextToSpeech(this, status -> {
+            if (status == TextToSpeech.SUCCESS) {
+                textToSpeech.setLanguage(new Locale("es", "ES"));
+                showCurrentRound();
+            }
+        });
+    }
+
+    private String[] getRoundsForNextUnlock() {
+        int level = PlayerState.getInstance().getLevel();
+        int unlockedCount = SpellUnlockManager.getUnlockedCount(this, level);
+
+        switch (level) {
+            case 1:
+                switch (unlockedCount) {
+                    case 0: return new String[]{"Lumina", "Claritas", "Refuto"};
+                    case 1: return new String[]{"Protego", "Defensa", "Custodia"};
+                    case 2: return new String[]{"Ignis", "Flama", "Ardora"};
+                    case 3: return new String[]{"Aquara", "Undina", "Marina"};
+                    case 4: return new String[]{"Ventus", "Aeris", "Tempesta"};
+                }
+                break;
+
+            case 2:
+                switch (unlockedCount) {
+                    case 0: return new String[]{"Aguamenti", "Crucio", "Evanesco"};
+                    case 1: return new String[]{"Difindo", "Lumos", "Nox"};
+                    case 2: return new String[]{"Incendio", "Silencio", "Alohomora"};
+                    case 3: return new String[]{"Ascendio", "Accio", "Torqueo"};
+                    case 4: return new String[]{"Vepres", "Protego", "Calefacio"};
+                }
+                break;
+
+            case 3:
+                switch (unlockedCount) {
+                    case 0: return new String[]{"Coquo", "Diminuendo", "Compartior"};
+                    case 1: return new String[]{"Lego", "Placo", "Defodio"};
+                    case 2: return new String[]{"Inimicum", "Reducto", "Anapneo"};
+                    case 3: return new String[]{"Traduco", "Incantato", "Permuto"};
+                    case 4: return new String[]{"Prohibeo", "Confringo", "Avis"};
+                }
+                break;
+
+            case 4:
+                switch (unlockedCount) {
+                    case 0: return new String[]{"Afligo", "Caligo", "Debilito"};
+                    case 1: return new String[]{"Ejecto", "Hebeo", "Languesco"};
+                    case 2: return new String[]{"Percutio", "Obstupeo", "Sopor"};
+                    case 3: return new String[]{"Terreo", "Vincio", "Vepres"};
+                    case 4: return new String[]{"Tego", "Animo", "Comforto"};
+                }
+                break;
+
+            case 5:
+                switch (unlockedCount) {
+                    case 0: return new String[]{"Curo", "Vigeo", "Custodio"};
+                    case 1: return new String[]{"Lenio", "Aperio", "Detecto"};
+                    case 2: return new String[]{"Restituo", "Disolvo", "Exploro"};
+                    case 3: return new String[]{"Sanatio", "Auguro", "Falsifico"};
+                    case 4: return new String[]{"Soporato", "Speculo", "Invento"};
+                }
+                break;
+        }
+
+        return new String[]{"Lumina", "Protego", "Ignis"};
     }
 
     private void showCurrentRound() {
@@ -87,9 +158,23 @@ public class SpellMinigameActivity extends AppCompatActivity {
         }
 
         titleText.setText("Spell Academy");
-        spellText.setText("Repeat: " + roundSpells[currentRound]);
+        spellText.setText("Listen and repeat: " + roundSpells[currentRound]);
         progressText.setText("Round " + (currentRound + 1) + "/" + TOTAL_ROUNDS
                 + " | Correct: " + correctAnswers + "/" + TOTAL_ROUNDS);
+
+        speakButton.setEnabled(false);
+
+        Bundle params = new Bundle();
+        params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 0.85f);
+
+        textToSpeech.speak(
+                roundSpells[currentRound],
+                TextToSpeech.QUEUE_FLUSH,
+                params,
+                "spell_" + currentRound
+        );
+
+        speakButton.postDelayed(() -> speakButton.setEnabled(true), 2500);
     }
 
     @Override
@@ -106,13 +191,18 @@ public class SpellMinigameActivity extends AppCompatActivity {
     }
 
     private void startSpeechRecognition() {
+        if (textToSpeech != null) {
+            textToSpeech.stop();
+        }
+
         Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         intent.putExtra(
                 RecognizerIntent.EXTRA_LANGUAGE_MODEL,
                 RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
         );
-        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.ENGLISH);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-ES");
         intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+        intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5);
         intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Say the spell");
 
         try {
@@ -156,7 +246,18 @@ public class SpellMinigameActivity extends AppCompatActivity {
         spoken = spoken.toLowerCase().trim();
         target = target.toLowerCase().trim();
 
-        return spoken.contains(target) || target.contains(spoken);
+        spoken = spoken.replace("'", "");
+        target = target.replace("'", "");
+
+        if (spoken.contains(target) || target.contains(spoken)) {
+            return true;
+        }
+
+        if (spoken.length() >= 4 && target.length() >= 4) {
+            return spoken.substring(0, 4).equals(target.substring(0, 4));
+        }
+
+        return false;
     }
 
     private void finishGame() {
@@ -196,6 +297,16 @@ public class SpellMinigameActivity extends AppCompatActivity {
             @Override
             public void onFailure(String error) {}
         });
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (textToSpeech != null) {
+            textToSpeech.stop();
+            textToSpeech.shutdown();
+        }
+        MusicController.resumeIfEnabled(this);
+        super.onDestroy();
     }
 }
 

@@ -221,7 +221,6 @@ public class VillageActivity extends AppCompatActivity {
         MusicController.resumeIfEnabled(this);
         if (hotbarManager != null)
             hotbarManager.refresh(findViewById(android.R.id.content));
-        super.onResume();
     }
     @Override
     protected void onDestroy() {
