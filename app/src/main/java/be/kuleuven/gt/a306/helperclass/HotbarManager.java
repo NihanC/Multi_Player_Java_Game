@@ -104,15 +104,31 @@ public class HotbarManager implements InventoryManager.OnInventoryChangedListene
             slotViews[i].bind(i < hotbar.length ? hotbar[i] : null);
         }
     }
-
     @SuppressLint("ClickableViewAccessibility")
     public void enableWorldTap(View worldView) {
         worldView.setOnTouchListener((v, event) -> {
             if (event.getAction() == MotionEvent.ACTION_UP) {
-                onWorldTap(event.getX(), event.getY(), null);
+                // Don't fire if the tap was on the hotbar itself
+                if (!isTapOnHotbar(event.getRawX(), event.getRawY())) {
+                    onWorldTap(event.getX(), event.getY(), null);
+                }
             }
-            return false; // don't consume — let other listeners still fire
+            return false;
         });
+    }
+
+    private boolean isTapOnHotbar(float rawX, float rawY) {
+        for (SlotView sv : slotViews) {
+            if (sv == null) continue;
+            View root = sv.getRoot();
+            int[] loc = new int[2];
+            root.getLocationOnScreen(loc);
+            if (rawX >= loc[0] && rawX <= loc[0] + root.getWidth()
+                    && rawY >= loc[1] && rawY <= loc[1] + root.getHeight()) {
+                return true;
+            }
+        }
+        return false;
     }
     /**
      * Call this from wherever the game detects a world tap.

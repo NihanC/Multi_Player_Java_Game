@@ -1,9 +1,12 @@
 package be.kuleuven.gt.a306;
 
 import android.animation.ObjectAnimator;
+import android.annotation.SuppressLint;
 import android.content.pm.ActivityInfo;
 import android.os.Bundle;
 import android.os.CountDownTimer;
+import android.view.MotionEvent;
+import android.view.View;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
@@ -85,6 +88,8 @@ public class MonsterMinigame extends AppCompatActivity {
                 }
             });
         }
+        InventoryManager.getInstance().ensureDb(this);
+        hotbarManager.enableWorldTap(findViewById(android.R.id.content));
         // Start game when screen loads
         startGame();
     }

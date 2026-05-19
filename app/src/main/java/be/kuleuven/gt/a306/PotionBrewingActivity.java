@@ -100,6 +100,8 @@ public class PotionBrewingActivity extends AppCompatActivity {
                 }
             });
         }
+        InventoryManager.getInstance().ensureDb(this);
+        hotbarManager.enableWorldTap(findViewById(R.id.main));
 
         bindViews();
         setupListeners();
@@ -309,16 +311,6 @@ public class PotionBrewingActivity extends AppCompatActivity {
         super.onPause();
         sensorManager.unregisterListener(shakeDetector);
     }
-//    @SuppressLint("ClickableViewAccessibility")
-//    private void setupTapToMove() {
-//        worldLayer.setOnTouchListener((view, event) -> {
-//            if (event.getAction() == MotionEvent.ACTION_UP) {
-//                hotbarManager.onWorldTap(event.getX(), event.getY(), null);
-//                return true;
-//            }
-//            return false;
-//        });
-//    }
     @Override
     protected void onResume() {
         super.onResume();

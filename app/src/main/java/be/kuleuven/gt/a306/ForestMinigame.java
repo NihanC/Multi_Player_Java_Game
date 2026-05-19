@@ -1,6 +1,8 @@
 package be.kuleuven.gt.a306;
 
+import android.annotation.SuppressLint;
 import android.os.Bundle;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
@@ -83,6 +85,7 @@ public class ForestMinigame extends AppCompatActivity {
         berryButton2.setOnClickListener(v -> collectBerries(v));
         berryButton3.setOnClickListener(v -> collectBerries(v));
         berryButton4.setOnClickListener(v -> collectBerries(v));
+
         hotbarManager = new HotbarManager(this, findViewById(android.R.id.content));
         if (InventoryManager.getInstance().getInventory() != null) {
             // Already loaded — refresh immediately
@@ -101,9 +104,10 @@ public class ForestMinigame extends AppCompatActivity {
                 }
             });
         }
+        InventoryManager.getInstance().ensureDb(this);
+        hotbarManager.enableWorldTap(findViewById(R.id.main));
 
     }
-
     private void loadCurrencies() {
         db.getPlayerCurrencies(currentUser, new DataBaseService.CurrencyCallback() {
             @Override

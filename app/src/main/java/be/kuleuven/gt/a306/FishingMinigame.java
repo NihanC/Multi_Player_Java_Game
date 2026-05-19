@@ -1,8 +1,11 @@
 package be.kuleuven.gt.a306;
 
+import android.annotation.SuppressLint;
 import android.content.pm.ActivityInfo;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.View;
 import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -82,6 +85,8 @@ public class FishingMinigame extends AppCompatActivity {
                 }
             });
         }
+        InventoryManager.getInstance().ensureDb(this);
+        hotbarManager.enableWorldTap(findViewById(android.R.id.content));
         loadCurrencies();
 
         setupGrid();
