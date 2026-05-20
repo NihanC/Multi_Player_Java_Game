@@ -52,17 +52,12 @@ public class BankActivity extends AppCompatActivity {
 
         // Show XP from PlayerState
         PlayerState state = PlayerState.getInstance();
-        TextView xpText = findViewById(R.id.xpText);
-        if (xpText != null) xpText.setText("XP " + state.getXp());
 
         loadInventoryFromDatabase();
         loadPostBoxFromDatabase();
         loadFriendsFromDatabase();
         loadPlayerStats();
 
-        findViewById(R.id.settingsBtn).setOnClickListener(v ->
-                Toast.makeText(this, "Settings coming soon!", Toast.LENGTH_SHORT).show()
-        );
         findViewById(R.id.exitBtn).setOnClickListener(v -> finish());
 
         findViewById(R.id.sendBtn).setOnClickListener(v -> {
