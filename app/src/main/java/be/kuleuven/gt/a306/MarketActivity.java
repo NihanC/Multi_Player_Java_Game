@@ -121,7 +121,7 @@ public class MarketActivity extends AppCompatActivity{
         backButton.setOnClickListener(v -> finish());
 
 
-        db = new DataBaseService(this);
+        this.db = new DataBaseService(getApplicationContext());
         hotbarManager = new HotbarManager(this, findViewById(android.R.id.content));
         if (InventoryManager.getInstance().getInventory() != null) {
             // Already loaded — refresh immediately

@@ -2,118 +2,113 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:orientation="vertical"
+    android:orientation="horizontal"
     android:background="#1a3a5c"
-    android:padding="16dp">
+    android:padding="12dp">
 
-    <!-- TOP SECTION: title + game stats, then HUD below -->
+    <!-- LEFT: Game Grid -->
+    <GridLayout
+        android:id="@+id/fishingGrid"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="3"
+        android:columnCount="6"
+        android:rowCount="6"
+        android:layout_gravity="center_vertical"/>
+
+    <!-- RIGHT: Controls -->
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="2"
         android:orientation="vertical"
-        android:layout_marginBottom="12dp">
+        android:gravity="top|center_horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="8dp">
 
-        <!-- Row 1: title, score, moves -->
-        <LinearLayout
+        <!-- Title -->
+        <TextView
+            android:id="@+id/fishingTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Fishing"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:textColor="#ffffff"
+            android:layout_marginBottom="8dp"/>
+
+        <!-- HUD -->
+        <be.kuleuven.gt.a306.helperclass.HudView
+            android:id="@+id/hud"
             android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginBottom="12dp"/>
+
+        <!-- Score -->
+        <TextView
+            android:id="@+id/scoreText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Score: 0"
+            android:textColor="#FFD700"
+            android:textStyle="bold"
+            android:textSize="16sp"
+            android:layout_marginBottom="6dp"/>
+
+        <!-- Moves -->
+        <TextView
+            android:id="@+id/movesText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Moves: 20"
+            android:textColor="#ffffff"
+            android:textStyle="bold"
+            android:textSize="16sp"
+            android:layout_marginBottom="12dp"/>
+
+        <!-- Fish earned -->
+        <LinearLayout
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:gravity="center_vertical"
+            android:layout_marginBottom="12dp">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/ic_fish1"
+                android:scaleType="fitCenter"
+                android:layout_marginEnd="8dp"
+                android:contentDescription="Fish"/>
 
             <TextView
-                android:id="@+id/fishingTitle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Fishing"
-                android:textSize="24sp"
-                android:textStyle="bold"
-                android:textColor="#ffffff"
-                android:gravity="center"/>
-
-            <TextView
-                android:id="@+id/scoreText"
+                android:id="@+id/fishEarnedText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Score: 0"
-                android:textColor="#FFD700"
-                android:textStyle="bold"
-                android:textSize="18sp"
-                android:layout_marginEnd="16dp"/>
-
-            <TextView
-                android:id="@+id/movesText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Moves: 20"
+                android:text="Fish earned: 0"
                 android:textColor="#ffffff"
-                android:textStyle="bold"
-                android:textSize="18sp"/>
+                android:textSize="14sp"/>
 
         </LinearLayout>
 
-        <!-- Row 2: HUD aligned to the right -->
-        <be.kuleuven.gt.a306.helperclass.HudView
-            android:id="@+id/hud"
-            android:layout_width="209dp"
-            android:layout_height="48dp"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp" />
-
-    </LinearLayout>
-
-    <!-- GAME GRID -->
-    <GridLayout
-        android:id="@+id/fishingGrid"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:columnCount="6"
-        android:rowCount="6"
-        android:layout_gravity="center"/>
-
-    <!-- BOTTOM BAR -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center"
-        android:layout_marginTop="12dp">
-
-        <ImageView
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:src="@drawable/ic_fish1"
-            android:scaleType="fitCenter"
-            android:layout_marginEnd="8dp"
-            android:contentDescription="Fish"/>
-
-        <TextView
-            android:id="@+id/fishEarnedText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Fish earned: 0"
-            android:textColor="#ffffff"
-            android:textSize="16sp"
-            android:layout_marginEnd="20dp"/>
-
+        <!-- Exit button -->
         <Button
             android:id="@+id/exitBtn"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Exit"
+            android:text="EXIT"
             android:backgroundTint="#C0392B"
-            android:textColor="#ffffff"/>
+            android:textColor="#ffffff"
+            android:textStyle="bold"
+            android:layout_marginBottom="12dp"/>
+
+        <!-- Hotbar -->
+        <include
+            layout="@layout/fragment_hotbar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"/>
 
     </LinearLayout>
-
-    <include
-        layout="@layout/fragment_hotbar"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="end"
-        android:translationY="-80dp"
-        android:layout_marginEnd="16dp"/>
 
 </LinearLayout>

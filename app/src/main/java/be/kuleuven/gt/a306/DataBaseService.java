@@ -173,7 +173,8 @@ public class DataBaseService {
                             String itemName     = obj.getString("item_name");
                             int quantity        = obj.getInt("quantity");
                             int onPlayer        = obj.getInt("on_player");
-                            int slotIndex       = obj.getInt("slot_index");
+                            if (obj.isNull("slot_index") || obj.getInt("slot_index") < 0) continue;
+                            int slotIndex = obj.getInt("slot_index");
 
                             // Match item_name string to Items enum
                             Items item = null;
@@ -202,8 +203,8 @@ public class DataBaseService {
 
     // Update or insert a specific slot
     public void updatePlayerSlot( int playerId, String itemName, int quantity, int onPlayer, int slotIndex) {
-        String url = BASE_URL + "updatePlayerSlot/" + playerId + "/" + Uri.encode(itemName)+"/"+ quantity
-                + "/" + onPlayer + "/" + slotIndex;
+        String url = BASE_URL + "updatePlayerSlot/" + playerId + "/" + itemName+"/"+ quantity
+                + "/" + onPlayer + "/" + slotIndex +"/"+ itemName+"/"+quantity;
 
         Log.d("Volley_SLOT", "Calling URL: " + url);
 

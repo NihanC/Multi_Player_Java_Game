@@ -34,7 +34,7 @@ public class LoginPage extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login_page);
-        this.db = new DataBaseService(this);
+        this.db = new DataBaseService(getApplicationContext());
 
         usernameField = findViewById(R.id.usernameField);
         passwordField = findViewById(R.id.passwordField);
@@ -88,7 +88,7 @@ public class LoginPage extends AppCompatActivity {
                                 PlayerState.getInstance().login(
                                         playerId, currUsername, points, village, wood, berry, fish, avatar);
 
-                                InventoryManager.getInstance().init(db);
+                                InventoryManager.getInstance().init(new DataBaseService(getApplicationContext()));
                                 InventoryManager.getInstance().loadFromDB(new DataBaseService.PlayerItemsCallback() {
                                     @Override
                                     public void onSuccess(PlayerInventory inventory) {
