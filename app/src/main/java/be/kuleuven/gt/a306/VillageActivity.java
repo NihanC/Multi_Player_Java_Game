@@ -12,6 +12,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.constraintlayout.widget.ConstraintLayout;
@@ -66,14 +67,19 @@ public class VillageActivity extends AppCompatActivity {
     }
 
     private void setupPortals() {
-        portals.add(new Portal(findViewById(R.id.portalGreen),       () -> launchMinigame(MinigameType.POTION_BREWING)));
-        portals.add(new Portal(findViewById(R.id.forest),             () -> launchMinigame(MinigameType.FOREST)));
-        portals.add(new Portal(findViewById(R.id.pond),               () -> launchMinigame(MinigameType.FISHING)));
-        portals.add(new Portal(findViewById(R.id.bulletinBoard),      () -> launchMinigame(MinigameType.FRIENDS)));
-        portals.add(new Portal(findViewById(R.id.spellAcademyPortal), () -> launchMinigame(MinigameType.SPELL_ACADEMY)));
-        portals.add(new Portal(findViewById(R.id.market),    () -> startActivity(new Intent(this, MarketActivity.class))));
-        portals.add(new Portal(findViewById(R.id.bank),      () -> startActivity(new Intent(this, BankActivity.class))));
-        portals.add(new Portal(findViewById(R.id.houseLower),() -> startActivity(new Intent(this, PlayerHouse.class))));
+        // Level 1 (always available)
+        portals.add(new Portal(findViewById(R.id.portalGreen),   1, () -> launchMinigame(MinigameType.POTION_BREWING)));
+        portals.add(new Portal(findViewById(R.id.forest),         1, () -> launchMinigame(MinigameType.FOREST)));
+        portals.add(new Portal(findViewById(R.id.bulletinBoard),  1, () -> launchMinigame(MinigameType.FRIENDS)));
+        portals.add(new Portal(findViewById(R.id.market),         1, () -> startActivity(new Intent(this, MarketActivity.class))));
+        portals.add(new Portal(findViewById(R.id.bank),           1, () -> startActivity(new Intent(this, BankActivity.class))));
+        portals.add(new Portal(findViewById(R.id.houseLower),     1, () -> startActivity(new Intent(this, PlayerHouse.class))));
+
+        // Level 2
+        portals.add(new Portal(findViewById(R.id.pond),           2, () -> launchMinigame(MinigameType.FISHING)));
+
+        // Level 3
+        portals.add(new Portal(findViewById(R.id.spellAcademyPortal), 3, () -> launchMinigame(MinigameType.SPELL_ACADEMY)));
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -87,11 +93,6 @@ public class VillageActivity extends AppCompatActivity {
             return false;
         });
     }
-
-//    private void setupSettingsButton() {
-//        ImageButton settings = findViewById(R.id.settingsButton);
-//        settings.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
-//    }
 
     private void walkTo(float targetX, float targetY) {
         if (currentAnimation != null && currentAnimation.isRunning()) {
@@ -143,7 +144,14 @@ public class VillageActivity extends AppCompatActivity {
             double distance = Math.sqrt(pdx * pdx + pdy * pdy);
 
             if (distance < PORTAL_TRIGGER_RADIUS_PX + portal.view.getWidth() / 2.0) {
-                portal.onEnter.run();
+                int currentLevel = PlayerState.getInstance().getLevel();
+                if (currentLevel < portal.requiredLevel) {
+                    Toast.makeText(this,
+                            "Reach level " + portal.requiredLevel + " to unlock this area",
+                            Toast.LENGTH_SHORT).show();
+                } else {
+                    portal.onEnter.run();
+                }
                 return;
             }
         }
@@ -171,9 +179,11 @@ public class VillageActivity extends AppCompatActivity {
     private static class Portal {
         final View view;
         final Runnable onEnter;
+        final int requiredLevel;
 
-        Portal(View view, Runnable onEnter) {
+        Portal(View view, int requiredLevel, Runnable onEnter) {
             this.view = view;
+            this.requiredLevel = requiredLevel;
             this.onEnter = onEnter;
         }
     }
