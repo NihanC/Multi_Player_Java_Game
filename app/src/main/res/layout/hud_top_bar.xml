@@ -6,13 +6,13 @@
     tools:showIn="@layout/activity_village">
 
     <LinearLayout
-        android:layout_width="184dp"
+        android:layout_width="wrap_content"
         android:layout_height="48dp"
+        android:minWidth="184dp"
         android:background="@drawable/bg_pill"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="20dp"
-        android:paddingVertical="8dp">
+        android:paddingHorizontal="8dp">
 
         <TextView
             android:id="@+id/XPLabel"
@@ -50,9 +50,11 @@
 
         <ImageButton
             android:id="@+id/settingsButton"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:background="@android:color/transparent"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/settings_desc"
             android:src="@drawable/ic_settings" />
     </LinearLayout>

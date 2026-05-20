@@ -13,7 +13,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.util.ArrayList;
-import be.kuleuven.gt.a306.Enums.Currency;
+
 import be.kuleuven.gt.a306.helperclass.SessionManager;
 import android.widget.ProgressBar;
 

@@ -10,6 +10,7 @@ import android.widget.TextView;
 
 import be.kuleuven.gt.a306.PlayerState;
 import be.kuleuven.gt.a306.R;
+import be.kuleuven.gt.a306.SettingsActivity;
 
 public class HudView extends FrameLayout implements PlayerState.Listener {
     private TextView xpValue;
@@ -23,9 +24,9 @@ public class HudView extends FrameLayout implements PlayerState.Listener {
         levelValue = findViewById(R.id.levelValue);
         settingsButton = findViewById(R.id.settingsButton);
 
-//        settingsButton.setOnClickListener(v ->
-//                getContext().startActivity(new Intent(getContext(), SettingsActivity.class))
-//        );
+        settingsButton.setOnClickListener(v ->
+                getContext().startActivity(new Intent(getContext(), SettingsActivity.class))
+        );
     }
 
     @Override
