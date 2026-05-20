@@ -12,6 +12,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.constraintlayout.widget.ConstraintLayout;
@@ -36,9 +37,6 @@ public class VillageActivity extends AppCompatActivity {
     private static final long MIN_DURATION_MS = 120;       // don't animate absurdly fast for tiny taps
     private static final int PORTAL_TRIGGER_RADIUS_PX = 60;
 
-    private final List<View> marketPortals = new ArrayList<>();
-    private final List<View> bankPortals = new ArrayList<>();
-    private final List<View> housePortals = new ArrayList<>();
     private ConstraintLayout worldLayer;
     private ImageView character;
     private HudView hud;
@@ -66,18 +64,22 @@ public class VillageActivity extends AppCompatActivity {
 
         setupPortals();
         setupTapToMove();
-//        setupSettingsButton();
     }
 
     private void setupPortals() {
-        portals.add(new Portal(findViewById(R.id.portalGreen), MinigameType.POTION_BREWING));
-        portals.add(new Portal(findViewById(R.id.forest), MinigameType.FOREST));
-        portals.add(new Portal(findViewById(R.id.pond), MinigameType.FISHING));
-        portals.add(new Portal(findViewById(R.id.bulletinBoard), MinigameType.FRIENDS));
-        portals.add(new Portal(findViewById(R.id.spellAcademyPortal), MinigameType.SPELL_ACADEMY));
-        marketPortals.add(findViewById(R.id.market));
-        bankPortals.add(findViewById(R.id.bank));
-        housePortals.add(findViewById(R.id.houseLower));
+        // Level 1 (always available)
+        portals.add(new Portal(findViewById(R.id.portalGreen),   1, () -> launchMinigame(MinigameType.POTION_BREWING)));
+        portals.add(new Portal(findViewById(R.id.forest),         1, () -> launchMinigame(MinigameType.FOREST)));
+        portals.add(new Portal(findViewById(R.id.bulletinBoard),  1, () -> launchMinigame(MinigameType.FRIENDS)));
+        portals.add(new Portal(findViewById(R.id.market),         1, () -> startActivity(new Intent(this, MarketActivity.class))));
+        portals.add(new Portal(findViewById(R.id.bank),           1, () -> startActivity(new Intent(this, BankActivity.class))));
+        portals.add(new Portal(findViewById(R.id.houseLower),     1, () -> startActivity(new Intent(this, PlayerHouse.class))));
+
+        // Level 2
+        portals.add(new Portal(findViewById(R.id.pond),           2, () -> launchMinigame(MinigameType.FISHING)));
+
+        // Level 3
+        portals.add(new Portal(findViewById(R.id.spellAcademyPortal), 3, () -> launchMinigame(MinigameType.SPELL_ACADEMY)));
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -91,11 +93,6 @@ public class VillageActivity extends AppCompatActivity {
             return false;
         });
     }
-
-//    private void setupSettingsButton() {
-//        ImageButton settings = findViewById(R.id.settingsButton);
-//        settings.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
-//    }
 
     private void walkTo(float targetX, float targetY) {
         if (currentAnimation != null && currentAnimation.isRunning()) {
@@ -146,64 +143,15 @@ public class VillageActivity extends AppCompatActivity {
             int pdy = portalCenterY - charCenterY;
             double distance = Math.sqrt(pdx * pdx + pdy * pdy);
 
-            android.util.Log.d("Village", "Char (" + charCenterX + "," + charCenterY +
-                    ") vs portal " + portal.minigameType + " (" + portalCenterX + "," + portalCenterY +
-                    "), distance=" + distance + ", trigger=" + (PORTAL_TRIGGER_RADIUS_PX + portal.view.getWidth() / 2.0));
-
             if (distance < PORTAL_TRIGGER_RADIUS_PX + portal.view.getWidth() / 2.0) {
-                launchMinigame(portal.minigameType);
-                return;
-            }
-        }
-
-        for (View marketView : marketPortals) {
-            int[] marketLoc = new int[2];
-            marketView.getLocationOnScreen(marketLoc);
-            int marketCenterX = marketLoc[0] + marketView.getWidth() / 2;
-            int marketCenterY = marketLoc[1] + marketView.getHeight() / 2;
-
-            int mdx = marketCenterX - charCenterX;
-            int mdy = marketCenterY - charCenterY;
-            double distance = Math.sqrt(mdx * mdx + mdy * mdy);
-
-            if (distance < PORTAL_TRIGGER_RADIUS_PX + marketView.getWidth() / 2.0) {
-                Intent intent = new Intent(this, MarketActivity.class);
-                startActivity(intent);
-                return;
-            }
-        }
-
-        for (View bankView : bankPortals) {
-            int[] bankLoc = new int[2];
-            bankView.getLocationOnScreen(bankLoc);
-            int bankCenterX = bankLoc[0] + bankView.getWidth() / 2;
-            int bankCenterY = bankLoc[1] + bankView.getHeight() / 2;
-
-            int bdx = bankCenterX - charCenterX;
-            int bdy = bankCenterY - charCenterY;
-            double distance = Math.sqrt(bdx * bdx + bdy * bdy);
-
-            if (distance < PORTAL_TRIGGER_RADIUS_PX + bankView.getWidth() / 2.0) {
-                Intent intent = new Intent(this, BankActivity.class);
-                startActivity(intent);
-                return;
-            }
-        }
-
-        for (View houseView : housePortals) {
-            int[] houseLoc = new int[2];
-            houseView.getLocationOnScreen(houseLoc);
-
-            int houseCenterX = houseLoc[0] + houseView.getWidth() / 2;
-            int houseCenterY = houseLoc[1] + houseView.getHeight() / 2;
-
-            int hdx = houseCenterX - charCenterX;
-            int hdy = houseCenterY - charCenterY;
-            double distance = Math.sqrt(hdx * hdx + hdy * hdy);
-
-            if (distance < PORTAL_TRIGGER_RADIUS_PX + houseView.getWidth() / 2.0) {
-                Intent intent = new Intent(this, PlayerHouse.class);
-                startActivity(intent);
+                int currentLevel = PlayerState.getInstance().getLevel();
+                if (currentLevel < portal.requiredLevel) {
+                    Toast.makeText(this,
+                            "Reach level " + portal.requiredLevel + " to unlock this area",
+                            Toast.LENGTH_SHORT).show();
+                } else {
+                    portal.onEnter.run();
+                }
                 return;
             }
         }
@@ -230,11 +178,13 @@ public class VillageActivity extends AppCompatActivity {
     }
     private static class Portal {
         final View view;
-        final MinigameType minigameType;
+        final Runnable onEnter;
+        final int requiredLevel;
 
-        Portal(View view, MinigameType minigameType) {
+        Portal(View view, int requiredLevel, Runnable onEnter) {
             this.view = view;
-            this.minigameType = minigameType;
+            this.requiredLevel = requiredLevel;
+            this.onEnter = onEnter;
         }
     }
 }

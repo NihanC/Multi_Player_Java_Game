@@ -2,47 +2,64 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
     android:background="#1a3a5c"
     android:padding="16dp">
 
-    <!-- TOP BAR -->
+    <!-- TOP SECTION: title + game stats, then HUD below -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
+        android:orientation="vertical"
         android:layout_marginBottom="12dp">
 
-        <TextView
-            android:id="@+id/fishingTitle"
-            android:layout_width="0dp"
+        <!-- Row 1: title, score, moves -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Fishing"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            android:textColor="#ffffff"
-            android:gravity="center"/>
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
-        <TextView
-            android:id="@+id/scoreText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Score: 0"
-            android:textColor="#FFD700"
-            android:textStyle="bold"
-            android:textSize="18sp"
-            android:layout_marginEnd="16dp"/>
+            <TextView
+                android:id="@+id/fishingTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Fishing"
+                android:textSize="24sp"
+                android:textStyle="bold"
+                android:textColor="#ffffff"
+                android:gravity="center"/>
 
-        <TextView
-            android:id="@+id/movesText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Moves: 20"
-            android:textColor="#ffffff"
-            android:textStyle="bold"
-            android:textSize="18sp"/>
+            <TextView
+                android:id="@+id/scoreText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Score: 0"
+                android:textColor="#FFD700"
+                android:textStyle="bold"
+                android:textSize="18sp"
+                android:layout_marginEnd="16dp"/>
+
+            <TextView
+                android:id="@+id/movesText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Moves: 20"
+                android:textColor="#ffffff"
+                android:textStyle="bold"
+                android:textSize="18sp"/>
+
+        </LinearLayout>
+
+        <!-- Row 2: HUD aligned to the right -->
+        <be.kuleuven.gt.a306.helperclass.HudView
+            android:id="@+id/hud"
+            android:layout_width="209dp"
+            android:layout_height="48dp"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp" />
 
     </LinearLayout>
 
