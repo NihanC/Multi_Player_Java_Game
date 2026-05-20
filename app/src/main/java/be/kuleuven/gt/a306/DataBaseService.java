@@ -168,6 +168,8 @@ public class DataBaseService {
 
                         for (int i = 0; i < array.length(); i++) {
                             JSONObject obj      = array.getJSONObject(i);
+                            // Skip rows where slot_index is NULL
+                            if (obj.isNull("slot_index")) continue;
                             String itemName     = obj.getString("item_name");
                             int quantity        = obj.getInt("quantity");
                             int onPlayer        = obj.getInt("on_player");

@@ -269,65 +269,42 @@ public class MarketActivity extends AppCompatActivity{
             messageText.setText("Not enough " + item.getBuyCurrency().getName() + "!");
             return;
         }
-
         payCurrency(item.getBuyCurrency(), item.getBuyPrice());
 
         db.updatePlayerCurrencies(currentUser, wood, berries, fish, new DataBaseService.VolleyCallback() {
             @Override
             public void onSuccess(boolean result) {
-                db.addPlayerResource(currentUser, item.getName(), 1, new DataBaseService.VolleyCallback() {
-                    @Override
-                    public void onSuccess(boolean result) {
+                InventoryManager.getInstance().addItem(
+                        item,
+                        1,
+                        MarketActivity.this,
+                        new InventoryManager.AddItemCallback() {
+                            @Override
+                            public void onSuccess(boolean wentToHotbar) {
+                                addOrIncreaseLocalItem(item);
+                                messageText.setText("Bought: " + item.getName());
+                                InventoryManager.getInstance().syncAllToDB();
+                                refreshUI();
+                            }
 
-                        InventoryManager.getInstance().addItem(
-                                item,
-                                1,
-                                MarketActivity.this,
-                                new InventoryManager.AddItemCallback() {
-                                    @Override
-                                    public void onSuccess(boolean wentToHotbar) {
-                                        addOrIncreaseLocalItem(item);
-                                        messageText.setText("Bought: " + item.getName());
-                                        InventoryManager.getInstance().syncAllToDB();
-                                        refreshUI();
-                                    }
+                            @Override
+                            public void onFull() {
+                                addCurrency(item.getBuyCurrency(), item.getBuyPrice());
+                                refreshUI();
 
-                                    @Override
-                                    public void onFull() {
-                                        addCurrency(item.getBuyCurrency(), item.getBuyPrice());
-                                        refreshUI();
+                                db.updatePlayerCurrencies(currentUser, wood, berries, fish,
+                                        new DataBaseService.VolleyCallback() {
+                                            @Override
+                                            public void onSuccess(boolean result) {}
 
-                                        db.updatePlayerCurrencies(currentUser, wood, berries, fish,
-                                                new DataBaseService.VolleyCallback() {
-                                                    @Override
-                                                    public void onSuccess(boolean result) {}
+                                            @Override
+                                            public void onFailure(String error) {}
+                                        });
 
-                                                    @Override
-                                                    public void onFailure(String error) {}
-                                                });
-
-                                        db.removePlayerResource(currentUser, item.getName(),
-                                                new DataBaseService.VolleyCallback() {
-                                                    @Override
-                                                    public void onSuccess(boolean result) {}
-
-                                                    @Override
-                                                    public void onFailure(String error) {}
-                                                });
-
-                                        messageText.setText("No space! Purchase cancelled.");
-                                    }
-                                }
-                        );
-                    }
-
-                    @Override
-                    public void onFailure(String error) {
-                        addCurrency(item.getBuyCurrency(), item.getBuyPrice());
-                        refreshUI();
-                        messageText.setText("Error saving item.");
-                    }
-                });
+                                messageText.setText("No space! Purchase cancelled.");
+                            }
+                        }
+                );
             }
 
             @Override
