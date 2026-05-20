@@ -1,11 +1,8 @@
 package be.kuleuven.gt.a306;
 
-import android.annotation.SuppressLint;
 import android.content.pm.ActivityInfo;
 import android.os.Bundle;
-import android.view.Gravity;
-import android.view.MotionEvent;
-import android.view.View;
+import android.util.DisplayMetrics;
 import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -21,8 +18,6 @@ import be.kuleuven.gt.a306.helperclass.PlayerInventory;
 import be.kuleuven.gt.a306.helperclass.SessionManager;
 
 public class FishingMinigame extends AppCompatActivity {
-
-
 
     private static final int GRID_SIZE = 6;
     private static final int[] FISH_IMAGES = {
@@ -63,42 +58,31 @@ public class FishingMinigame extends AppCompatActivity {
 
         findViewById(R.id.exitBtn).setOnClickListener(v -> finish());
 
-
         if ((currentUser == null || currentUser.isEmpty()) && getIntent().hasExtra("username")) {
             currentUser = getIntent().getStringExtra("username");
         }
+
         hotbarManager = new HotbarManager(this, findViewById(android.R.id.content));
         if (InventoryManager.getInstance().getInventory() != null) {
-            // Already loaded — refresh immediately
             hotbarManager.refresh(findViewById(android.R.id.content));
         } else {
-            // Not yet loaded — load then refresh
             InventoryManager.getInstance().loadFromDB(new DataBaseService.PlayerItemsCallback() {
-
                 @Override
                 public void onSuccess(PlayerInventory inventory) {
                     hotbarManager.refresh(findViewById(android.R.id.content));
                 }
                 @Override
-                public void onFailure(String error) {
-                    // Hotbar stays empty, not a crash
-                }
+                public void onFailure(String error) {}
             });
         }
         InventoryManager.getInstance().ensureDb(this);
         hotbarManager.enableWorldTap(findViewById(android.R.id.content));
         loadCurrencies();
-
         setupGrid();
-        fillGrid();
-        renderGrid();
     }
-
-
 
     private void loadCurrencies() {
         DataBaseService db = new DataBaseService(this);
-
         db.getPlayerCurrencies(currentUser, new DataBaseService.CurrencyCallback() {
             @Override
             public void onSuccess(int woodDb, int berryDb, int fishDb) {
@@ -106,7 +90,6 @@ public class FishingMinigame extends AppCompatActivity {
                 berries = berryDb;
                 fish = fishDb;
             }
-
             @Override
             public void onFailure(String error) {
                 Toast.makeText(FishingMinigame.this, "Failed to load currencies", Toast.LENGTH_SHORT).show();
@@ -118,7 +101,16 @@ public class FishingMinigame extends AppCompatActivity {
         GridLayout gridLayout = findViewById(R.id.fishingGrid);
         gridLayout.removeAllViews();
 
-        int tileSize = dpToPx(50);
+        DisplayMetrics dm = getResources().getDisplayMetrics();
+        int screenWidth = dm.widthPixels;
+        int screenHeight = dm.heightPixels;
+
+        int longSide = Math.max(screenWidth, screenHeight);
+        int shortSide = Math.min(screenWidth, screenHeight);
+
+        int availableWidth = (int)(longSide * 0.55);
+        int availableHeight = (int)(shortSide * 0.70);
+        int tileSize = Math.min(availableWidth / GRID_SIZE, availableHeight / GRID_SIZE) - 8;
 
         for (int row = 0; row < GRID_SIZE; row++) {
             for (int col = 0; col < GRID_SIZE; col++) {
@@ -142,6 +134,9 @@ public class FishingMinigame extends AppCompatActivity {
                 gridLayout.addView(tile);
             }
         }
+
+        fillGrid();
+        renderGrid();
     }
 
     private void fillGrid() {
@@ -161,8 +156,6 @@ public class FishingMinigame extends AppCompatActivity {
             }
         }
     }
-
-
 
     private void onTileClicked(int row, int col) {
         if (moves <= 0) return;
@@ -210,7 +203,6 @@ public class FishingMinigame extends AppCompatActivity {
         boolean[][] toRemove = new boolean[GRID_SIZE][GRID_SIZE];
         boolean found = false;
 
-        // Check horizontal matches
         for (int row = 0; row < GRID_SIZE; row++) {
             for (int col = 0; col < GRID_SIZE - 2; col++) {
                 if (grid[row][col] == grid[row][col + 1] &&
@@ -223,7 +215,6 @@ public class FishingMinigame extends AppCompatActivity {
             }
         }
 
-        // Check vertical matches
         for (int row = 0; row < GRID_SIZE - 2; row++) {
             for (int col = 0; col < GRID_SIZE; col++) {
                 if (grid[row][col] == grid[row + 1][col] &&
@@ -251,7 +242,6 @@ public class FishingMinigame extends AppCompatActivity {
             renderGrid();
             updateUI();
 
-            // Save only NEW fish from this match
             if (newFish > 0) saveFishToDatabase(newFish);
         }
 
@@ -273,27 +263,23 @@ public class FishingMinigame extends AppCompatActivity {
             }
         }
     }
+
     private void saveFishToDatabase(int fishToSave) {
-        // Get current XP from PlayerState
         PlayerState state = PlayerState.getInstance();
         int currentXp = state.getXp();
 
-        // Calculate new XP using XPManager
         XPManager.ActionResult result = XPManager.applyAction(
                 Action.CATCH_FISH,
                 currentXp
         );
 
-        // Update PlayerState locally
         state.addXp(Action.CATCH_FISH.getXpReward() * fishToSave);
 
-        // Update SessionManager locally
         SessionManager session = SessionManager.getInstance();
         session.setFish(session.getFish() + fishToSave);
 
         DataBaseService db = new DataBaseService(this);
 
-        // Save fish to database using updatePlayerCurrencies
         db.updatePlayerCurrencies(
                 session.getUsername(),
                 session.getWood(),
@@ -315,14 +301,11 @@ public class FishingMinigame extends AppCompatActivity {
                 }
         );
 
-        // Update XP in database
         db.updatePlayerStats(currentUser, result.newXp, new DataBaseService.VolleyCallback() {
             @Override public void onSuccess(boolean r) {}
             @Override public void onFailure(String error) {}
         });
     }
-
-
 
     private void updateUI() {
         scoreText.setText("Score: " + score);
@@ -336,6 +319,7 @@ public class FishingMinigame extends AppCompatActivity {
                 Toast.LENGTH_LONG).show();
         findViewById(R.id.exitBtn).setEnabled(true);
     }
+
     @Override
     protected void onResume() {
         MusicController.resumeIfEnabled(this);
