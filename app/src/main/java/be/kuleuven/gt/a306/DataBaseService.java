@@ -201,9 +201,11 @@ public class DataBaseService {
     }
 
     // Update or insert a specific slot
-    public void updatePlayerSlot(int playerId, String itemName, int quantity, int onPlayer, int slotIndex) {
-        String url = BASE_URL + "updatePlayerSlot/" + onPlayer + "/" + quantity
-                + "/" + playerId + "/" + Uri.encode(itemName) + "/" + slotIndex;
+    public void updatePlayerSlot( int playerId, String itemName, int quantity, int onPlayer, int slotIndex) {
+        String url = BASE_URL + "updatePlayerSlot/" + playerId + "/" + Uri.encode(itemName)+"/"+ quantity
+                + "/" + onPlayer + "/" + slotIndex;
+
+        Log.d("Volley_SLOT", "Calling URL: " + url);
 
         StringRequest request = new StringRequest(
                 Request.Method.GET, url,

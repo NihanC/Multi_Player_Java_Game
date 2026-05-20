@@ -23,6 +23,7 @@ import be.kuleuven.gt.a306.Enums.Items;
 import be.kuleuven.gt.a306.Music.MusicController;
 import be.kuleuven.gt.a306.helperclass.HotbarManager;
 import be.kuleuven.gt.a306.helperclass.InventoryManager;
+import be.kuleuven.gt.a306.helperclass.InventorySlot;
 import be.kuleuven.gt.a306.helperclass.PlayerInventory;
 import be.kuleuven.gt.a306.helperclass.SpellUnlockManager;
 
@@ -466,6 +467,77 @@ public class MarketActivity extends AppCompatActivity{
     }
 
     //sell (3)
+//    private void sellSelectedItem() {
+//        if (selectedSellItem == null) {
+//            messageText.setText("Select an item first.");
+//            return;
+//        }
+//
+//        int index = inventoryNames.indexOf(selectedSellItem);
+//
+//        if (index == -1) {
+//            messageText.setText("Item not found.");
+//            return;
+//        }
+//
+//        String soldItem = selectedSellItem;
+//        giveSellValue(soldItem);
+//
+//        db.updatePlayerCurrencies(currentUser, wood, berries, fish, new DataBaseService.VolleyCallback() {
+//            @Override
+//            public void onSuccess(boolean result) {
+//                db.removePlayerResource(currentUser, soldItem, new DataBaseService.VolleyCallback() {
+//                    @Override
+//                    public void onSuccess(boolean result) {
+//
+//                        db.deleteEmptyResources(new DataBaseService.VolleyCallback() {
+//                            @Override
+//                            public void onSuccess(boolean result) {}
+//
+//                            @Override
+//                            public void onFailure(String error) {}
+//                        });
+//                        InventoryManager.getInstance().removeItem(soldItem);
+//                        int currentQuantity = inventoryQuantities.get(index);
+//
+//                        if (currentQuantity > 1) {
+//                            inventoryQuantities.set(index, currentQuantity - 1);
+//                        } else {
+//                            inventoryNames.remove(index);
+//                            inventoryImages.remove(index);
+//                            inventoryQuantities.remove(index);
+//                        }
+//
+//                        int maxPage = inventoryNames.size() == 0 ? 0 : (inventoryNames.size() - 1) / ITEMS_PER_PAGE;
+//
+//                        if (inventoryPage > maxPage) {
+//                            inventoryPage = maxPage;
+//                        }
+//
+//                        selectedSellItem = null;
+//
+//                        sellSlot.removeAllViews();
+//                        sellValueText.setText("Select an item to sell");
+//
+//                        messageText.setText("Item sold!");
+//                        refreshMyInventoryGrid();
+//                        refreshUI();
+//                    }
+//
+//                    @Override
+//                    public void onFailure(String error) {
+//                        messageText.setText("Error removing item.");
+//                    }
+//                });
+//            }
+//
+//            @Override
+//            public void onFailure(String error) {
+//                messageText.setText("Error updating resources.");
+//            }
+//        });
+//    }
+    // Replace sellSelectedItem() — no old DB calls, just InventoryManager
     private void sellSelectedItem() {
         if (selectedSellItem == null) {
             messageText.setText("Select an item first.");
@@ -473,7 +545,6 @@ public class MarketActivity extends AppCompatActivity{
         }
 
         int index = inventoryNames.indexOf(selectedSellItem);
-
         if (index == -1) {
             messageText.setText("Item not found.");
             return;
@@ -485,51 +556,19 @@ public class MarketActivity extends AppCompatActivity{
         db.updatePlayerCurrencies(currentUser, wood, berries, fish, new DataBaseService.VolleyCallback() {
             @Override
             public void onSuccess(boolean result) {
-                db.removePlayerResource(currentUser, soldItem, new DataBaseService.VolleyCallback() {
-                    @Override
-                    public void onSuccess(boolean result) {
+                // InventoryManager handles slot-aware DB delete internally
+                InventoryManager.getInstance().removeItem(soldItem);
 
-                        db.deleteEmptyResources(new DataBaseService.VolleyCallback() {
-                            @Override
-                            public void onSuccess(boolean result) {}
+                // Rebuild display lists from updated InventoryManager state
+                loadInventoryFromInventoryManager();
 
-                            @Override
-                            public void onFailure(String error) {}
-                        });
-                        InventoryManager.getInstance().removeItem(soldItem);
-                        int currentQuantity = inventoryQuantities.get(index);
-
-                        if (currentQuantity > 1) {
-                            inventoryQuantities.set(index, currentQuantity - 1);
-                        } else {
-                            inventoryNames.remove(index);
-                            inventoryImages.remove(index);
-                            inventoryQuantities.remove(index);
-                        }
-
-                        int maxPage = inventoryNames.size() == 0 ? 0 : (inventoryNames.size() - 1) / ITEMS_PER_PAGE;
-
-                        if (inventoryPage > maxPage) {
-                            inventoryPage = maxPage;
-                        }
-
-                        selectedSellItem = null;
-
-                        sellSlot.removeAllViews();
-                        sellValueText.setText("Select an item to sell");
-
-                        messageText.setText("Item sold!");
-                        refreshMyInventoryGrid();
-                        refreshUI();
-                    }
-
-                    @Override
-                    public void onFailure(String error) {
-                        messageText.setText("Error removing item.");
-                    }
-                });
+                selectedSellItem = null;
+                sellSlot.removeAllViews();
+                sellValueText.setText("Select an item to sell");
+                messageText.setText("Item sold!");
+                refreshMyInventoryGrid();
+                refreshUI();
             }
-
             @Override
             public void onFailure(String error) {
                 messageText.setText("Error updating resources.");
@@ -624,56 +663,108 @@ public class MarketActivity extends AppCompatActivity{
 
     //M
 
-    private void loadMarketData() {
-        db.getPlayerCurrencies(currentUser, new DataBaseService.CurrencyCallback() {
-            @Override
-            public void onSuccess(int woodDb, int berryDb, int fishDb) {
-                wood = woodDb;
-                berries = berryDb;
-                fish = fishDb;
-                refreshUI();
-            }
-
-            @Override
-            public void onFailure(String error) {
-                messageText.setText("Error loading currencies.");
-            }
-        });
-
-        db.getPlayerResources(currentUser, new DataBaseService.JSONCallback() {
-            @Override
-            public void onSuccess(JSONArray result) {
-                try {
-                    inventoryNames.clear();
-                    inventoryImages.clear();
-                    inventoryQuantities.clear();
-
-                    for (int i = 0; i < result.length(); i++) {
-                        JSONObject obj = result.getJSONObject(i);
-
-                        String itemName = obj.getString("item_name");
-                        int quantity = obj.getInt("quantity");
-
-                        inventoryNames.add(itemName);
-                        inventoryImages.add(getImageForItem(itemName));
-                        inventoryQuantities.add(quantity);
-                    }
-
-                    inventoryPage = 0;
-
-                    refreshUI();
-                } catch (Exception e) {
-                    messageText.setText("Error reading inventory.");
-                }
-            }
-
-            @Override
-            public void onFailure(String error) {
-                messageText.setText("Error loading inventory.");
-            }
-        });
-    }
+//    private void loadMarketData() {
+//        db.getPlayerCurrencies(currentUser, new DataBaseService.CurrencyCallback() {
+//            @Override
+//            public void onSuccess(int woodDb, int berryDb, int fishDb) {
+//                wood = woodDb;
+//                berries = berryDb;
+//                fish = fishDb;
+//                refreshUI();
+//            }
+//
+//            @Override
+//            public void onFailure(String error) {
+//                messageText.setText("Error loading currencies.");
+//            }
+//        });
+//
+//        db.getPlayerResources(currentUser, new DataBaseService.JSONCallback() {
+//            @Override
+//            public void onSuccess(JSONArray result) {
+//                try {
+//                    inventoryNames.clear();
+//                    inventoryImages.clear();
+//                    inventoryQuantities.clear();
+//
+//                    for (int i = 0; i < result.length(); i++) {
+//                        JSONObject obj = result.getJSONObject(i);
+//
+//                        String itemName = obj.getString("item_name");
+//                        int quantity = obj.getInt("quantity");
+//
+//                        inventoryNames.add(itemName);
+//                        inventoryImages.add(getImageForItem(itemName));
+//                        inventoryQuantities.add(quantity);
+//                    }
+//
+//                    inventoryPage = 0;
+//
+//                    refreshUI();
+//                } catch (Exception e) {
+//                    messageText.setText("Error reading inventory.");
+//                }
+//            }
+//
+//            @Override
+//            public void onFailure(String error) {
+//                messageText.setText("Error loading inventory.");
+//            }
+//        });
+//    }
     //M
+// Replace loadMarketData() — keep currencies, ditch getPlayerResources
+private void loadMarketData() {
+    db.getPlayerCurrencies(currentUser, new DataBaseService.CurrencyCallback() {
+        @Override
+        public void onSuccess(int woodDb, int berryDb, int fishDb) {
+            wood = woodDb;
+            berries = berryDb;
+            fish = fishDb;
+            refreshUI();
+        }
+        @Override
+        public void onFailure(String error) {
+            messageText.setText("Error loading currencies.");
+        }
+    });
+
+    // Load inventory from InventoryManager (slot-based), not from old PlayerResource table
+    loadInventoryFromInventoryManager();
+}
+
+    // New helper — rebuilds local display lists from InventoryManager's in-memory state
+    private void loadInventoryFromInventoryManager() {
+        inventoryNames.clear();
+        inventoryImages.clear();
+        inventoryQuantities.clear();
+
+        PlayerInventory inv = InventoryManager.getInstance().getInventory();
+        if (inv == null) return;
+
+        // Merge hotbar + backpack into the display lists
+        for (InventorySlot slot : inv.getHotbar()) {
+            if (slot != null && !slot.isEmpty()) addToLocalList(slot);
+        }
+        for (InventorySlot slot : inv.getBackpack()) {
+            if (slot != null && !slot.isEmpty()) addToLocalList(slot);
+        }
+
+        inventoryPage = 0;
+        refreshUI();
+    }
+
+    private void addToLocalList(InventorySlot slot) {
+        String name = slot.getItem().getName();
+        int idx = inventoryNames.indexOf(name);
+        if (idx == -1) {
+            inventoryNames.add(name);
+            inventoryImages.add(slot.getItem().getDrawableRes());
+            inventoryQuantities.add(slot.getQuantity());
+        } else {
+            inventoryQuantities.set(idx, inventoryQuantities.get(idx) + slot.getQuantity());
+        }
+    }
 
     private int getImageForItem(String itemName) {
         Items item = Items.fromName(itemName);
