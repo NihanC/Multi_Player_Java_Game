@@ -224,7 +224,7 @@ public class BankActivity extends AppCompatActivity {
             clearSendSlot();
         } else {
             selectedSlotFrame = slot;
-            selectedItem = itemName.contains(" x") ? itemName.split(" x")[0] : itemName;
+            selectedItem = itemName.contains(" x") ? itemName.split(" x")[0] : itemName;//removes the quantity part
             slot.setBackgroundColor(0xFF5C3A1E);
             FrameLayout sendSlot = findViewById(R.id.selectedItemSlot);
             sendSlot.removeAllViews();

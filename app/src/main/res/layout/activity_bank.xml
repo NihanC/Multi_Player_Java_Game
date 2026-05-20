@@ -2,18 +2,17 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
     android:background="#C8956A"
-    android:padding="16dp">
+    android:padding="10dp">
 
-
+    <!-- Header row -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:layout_marginBottom="12dp">
+        android:layout_marginBottom="8dp">
 
         <ImageView
             android:id="@+id/bankIcon"
@@ -29,376 +28,251 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginEnd="8dp"
             android:text="bank"
-            android:textSize="28sp"
+            android:textSize="22sp"
             android:textStyle="bold"
             android:gravity="center"
             android:background="#E8C49A"
-            android:padding="10dp"
+            android:padding="8dp"
             android:textColor="#5C3A1E"/>
 
         <be.kuleuven.gt.a306.helperclass.HudView
-            android:layout_width="wrap_content"
-            android:layout_height="48dp" />
+            android:id="@+id/hud"
+            android:layout_width="180dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"/>
 
     </LinearLayout>
 
-
+    <!-- Main content row: left (inventory + postbox) and right (stats + send) -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:background="#D4A87A"
-        android:padding="10dp"
-        android:gravity="center_vertical"
-        android:layout_marginBottom="12dp">
-
-        <TextView
-            android:layout_width="80dp"
-            android:layout_height="wrap_content"
-            android:text="your\ninventory"
-            android:textColor="#5C3A1E"
-            android:textStyle="bold"
-            android:gravity="center"/>
-
-        <HorizontalScrollView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:scrollbars="none">
-
-            <LinearLayout
-                android:id="@+id/inventorySlots"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:padding="4dp">
-
-
-                <FrameLayout
-                    android:layout_width="60dp"
-                    android:layout_height="60dp"
-                    android:background="#BF8F65"
-                    android:layout_marginEnd="8dp">
-                    <ImageView
-                        android:id="@+id/invSlot1"
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
-                        android:layout_gravity="center"
-                        android:src="@drawable/ic_berries"
-                        android:scaleType="fitCenter"
-                        android:contentDescription="Berries"/>
-                </FrameLayout>
-
-
-                <FrameLayout
-                    android:layout_width="60dp"
-                    android:layout_height="60dp"
-                    android:background="#BF8F65"
-                    android:layout_marginEnd="8dp">
-                    <ImageView
-                        android:id="@+id/invSlot2"
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
-                        android:layout_gravity="center"
-                        android:src="@drawable/ic_wood"
-                        android:scaleType="fitCenter"
-                        android:contentDescription="Wood"/>
-                </FrameLayout>
-
-
-                <FrameLayout
-                    android:layout_width="60dp"
-                    android:layout_height="60dp"
-                    android:background="#BF8F65"
-                    android:layout_marginEnd="8dp">
-                    <ImageView
-                        android:id="@+id/invSlot3"
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
-                        android:layout_gravity="center"
-                        android:src="@drawable/ic_potion"
-                        android:scaleType="fitCenter"
-                        android:contentDescription="Potion"/>
-                </FrameLayout>
-
-
-                <FrameLayout
-                    android:layout_width="60dp"
-                    android:layout_height="60dp"
-                    android:background="#BF8F65"
-                    android:layout_marginEnd="8dp">
-                    <ImageView
-                        android:id="@+id/invSlot4"
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
-                        android:layout_gravity="center"
-                        android:src="@drawable/ic_crystal"
-                        android:scaleType="fitCenter"
-                        android:contentDescription="Crystal"/>
-                </FrameLayout>
-
-
-                <FrameLayout
-                    android:layout_width="60dp"
-                    android:layout_height="60dp"
-                    android:background="#BF8F65"
-                    android:layout_marginEnd="8dp"/>
-
-
-                <FrameLayout
-                    android:layout_width="60dp"
-                    android:layout_height="60dp"
-                    android:background="#BF8F65"
-                    android:layout_marginEnd="8dp"/>
-
-
-                <FrameLayout
-                    android:layout_width="60dp"
-                    android:layout_height="60dp"
-                    android:background="#BF8F65"/>
-
-            </LinearLayout>
-        </HorizontalScrollView>
-    </LinearLayout>
-
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:background="#D4A87A"
-        android:padding="10dp"
-        android:gravity="center_vertical"
-        android:layout_marginBottom="12dp">
-
-        <TextView
-            android:layout_width="80dp"
-            android:layout_height="wrap_content"
-            android:text="post box"
-            android:textColor="#5C3A1E"
-            android:textStyle="bold"
-            android:gravity="center"/>
-
-        <HorizontalScrollView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:scrollbars="none">
-
-            <LinearLayout
-                android:id="@+id/postBoxSlots"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:padding="4dp">
-
-
-                <FrameLayout
-                    android:layout_width="60dp"
-                    android:layout_height="60dp"
-                    android:background="#BF8F65"
-                    android:layout_marginEnd="8dp">
-                    <ImageView
-                        android:id="@+id/postSlot1"
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
-                        android:layout_gravity="center"
-                        android:src="@drawable/ic_money_bag"
-                        android:scaleType="fitCenter"
-                        android:contentDescription="Received item"/>
-                </FrameLayout>
-
-
-                <FrameLayout
-                    android:layout_width="60dp"
-                    android:layout_height="60dp"
-                    android:background="#BF8F65"
-                    android:layout_marginEnd="8dp"/>
-
-
-                <FrameLayout
-                    android:layout_width="60dp"
-                    android:layout_height="60dp"
-                    android:background="#BF8F65"
-                    android:layout_marginEnd="8dp"/>
-
-
-                <FrameLayout
-                    android:layout_width="60dp"
-                    android:layout_height="60dp"
-                    android:background="#BF8F65"
-                    android:layout_marginEnd="8dp"/>
-
-
-                <FrameLayout
-                    android:layout_width="60dp"
-                    android:layout_height="60dp"
-                    android:background="#BF8F65"
-                    android:layout_marginEnd="8dp"/>
-
-
-                <FrameLayout
-                    android:layout_width="60dp"
-                    android:layout_height="60dp"
-                    android:background="#BF8F65"
-                    android:layout_marginEnd="8dp"/>
-
-
-                <FrameLayout
-                    android:layout_width="60dp"
-                    android:layout_height="60dp"
-                    android:background="#BF8F65"/>
-
-            </LinearLayout>
-        </HorizontalScrollView>
-    </LinearLayout>
-
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:orientation="horizontal">
 
-
+        <!-- Left column: inventory + postbox -->
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:background="#D4A87A"
-            android:padding="14dp"
-            android:layout_marginEnd="12dp">
+            android:layout_height="match_parent"
+            android:layout_weight="2"
+            android:orientation="vertical">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="some stats"
-                android:textColor="#5C3A1E"
-                android:textStyle="bold"
-                android:layout_marginBottom="10dp"/>
-
+            <!-- Inventory row -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal"
+                android:background="#D4A87A"
+                android:padding="8dp"
                 android:gravity="center_vertical"
-                android:layout_marginBottom="8dp">
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:src="@drawable/ic_berries"
-                    android:scaleType="fitCenter"
-                    android:layout_marginEnd="6dp"
-                    android:contentDescription="Berries"/>
+                android:layout_marginBottom="6dp">
+
                 <TextView
-                    android:layout_width="50dp"
+                    android:layout_width="70dp"
                     android:layout_height="wrap_content"
-                    android:text="berries"
+                    android:text="your\ninventory"
                     android:textColor="#5C3A1E"
-                    android:textSize="11sp"/>
-                <ProgressBar
-                    android:id="@+id/stat1Bar"
-                    style="?android:attr/progressBarStyleHorizontal"
+                    android:textStyle="bold"
+                    android:gravity="center"/>
+
+                <HorizontalScrollView
                     android:layout_width="0dp"
-                    android:layout_height="14dp"
+                    android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:progress="65"
-                    android:max="100"/>
+                    android:scrollbars="none">
+                    <LinearLayout
+                        android:id="@+id/inventorySlots"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:padding="2dp"/>
+                </HorizontalScrollView>
             </LinearLayout>
 
+            <!-- Post box row -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:layout_marginBottom="8dp">
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:src="@drawable/ic_wood"
-                    android:scaleType="fitCenter"
-                    android:layout_marginEnd="6dp"
-                    android:contentDescription="Wood"/>
-                <TextView
-                    android:layout_width="50dp"
-                    android:layout_height="wrap_content"
-                    android:text="wood"
-                    android:textColor="#5C3A1E"
-                    android:textSize="11sp"/>
-                <ProgressBar
-                    android:id="@+id/stat2Bar"
-                    style="?android:attr/progressBarStyleHorizontal"
-                    android:layout_width="0dp"
-                    android:layout_height="14dp"
-                    android:layout_weight="1"
-                    android:progress="50"
-                    android:max="100"/>
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal"
+                android:background="#D4A87A"
+                android:padding="8dp"
                 android:gravity="center_vertical">
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:src="@drawable/ic_potion"
-                    android:scaleType="fitCenter"
-                    android:layout_marginEnd="6dp"
-                    android:contentDescription="Potion"/>
+
                 <TextView
-                    android:layout_width="50dp"
+                    android:layout_width="70dp"
                     android:layout_height="wrap_content"
-                    android:text="potions"
+                    android:text="post box"
                     android:textColor="#5C3A1E"
-                    android:textSize="11sp"/>
-                <ProgressBar
-                    android:id="@+id/stat3Bar"
-                    style="?android:attr/progressBarStyleHorizontal"
+                    android:textStyle="bold"
+                    android:gravity="center"/>
+
+                <HorizontalScrollView
                     android:layout_width="0dp"
-                    android:layout_height="14dp"
+                    android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:progress="30"
-                    android:max="100"/>
+                    android:scrollbars="none">
+                    <LinearLayout
+                        android:id="@+id/postBoxSlots"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:padding="2dp"/>
+                </HorizontalScrollView>
             </LinearLayout>
 
         </LinearLayout>
 
-
+        <!-- Right column: stats + send -->
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:orientation="horizontal"
-            android:background="#D4A87A"
-            android:padding="14dp"
-            android:gravity="center_vertical">
+            android:orientation="vertical"
+            android:layout_marginStart="8dp">
 
-            <FrameLayout
-                android:id="@+id/selectedItemSlot"
-                android:layout_width="70dp"
-                android:layout_height="70dp"
-                android:background="#BF8F65"
-                android:layout_marginEnd="12dp"/>
-            <ImageButton
-                android:id="@+id/exitBtn"
-                android:layout_width="52dp"
-                android:layout_height="52dp"
-                android:layout_marginStart="8dp"
-                android:background="#E8C49A"
-                android:src="@android:drawable/ic_menu_close_clear_cancel"
-                android:contentDescription="Exit"
-                android:scaleType="fitCenter"
-                android:padding="8dp"/>
+            <!-- Stats panel -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:background="#D4A87A"
+                android:padding="10dp"
+                android:layout_marginBottom="6dp">
 
-            <Button
-                android:id="@+id/sendBtn"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="send to friend!"
-                android:backgroundTint="#E8C49A"
-                android:textColor="#5C3A1E"
-                android:textStyle="bold"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="some stats"
+                    android:textColor="#5C3A1E"
+                    android:textStyle="bold"
+                    android:layout_marginBottom="6dp"/>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="6dp">
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_berries"
+                        android:scaleType="fitCenter"
+                        android:layout_marginEnd="4dp"
+                        android:contentDescription="Berries"/>
+                    <TextView
+                        android:layout_width="50dp"
+                        android:layout_height="wrap_content"
+                        android:text="berries"
+                        android:textColor="#5C3A1E"
+                        android:textSize="11sp"/>
+                    <ProgressBar
+                        android:id="@+id/stat1Bar"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="0dp"
+                        android:layout_height="12dp"
+                        android:layout_weight="1"
+                        android:progress="65"
+                        android:max="100"/>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="6dp">
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_wood"
+                        android:scaleType="fitCenter"
+                        android:layout_marginEnd="4dp"
+                        android:contentDescription="Wood"/>
+                    <TextView
+                        android:layout_width="50dp"
+                        android:layout_height="wrap_content"
+                        android:text="wood"
+                        android:textColor="#5C3A1E"
+                        android:textSize="11sp"/>
+                    <ProgressBar
+                        android:id="@+id/stat2Bar"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="0dp"
+                        android:layout_height="12dp"
+                        android:layout_weight="1"
+                        android:progress="50"
+                        android:max="100"/>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical">
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_potion"
+                        android:scaleType="fitCenter"
+                        android:layout_marginEnd="4dp"
+                        android:contentDescription="Potion"/>
+                    <TextView
+                        android:layout_width="50dp"
+                        android:layout_height="wrap_content"
+                        android:text="potions"
+                        android:textColor="#5C3A1E"
+                        android:textSize="11sp"/>
+                    <ProgressBar
+                        android:id="@+id/stat3Bar"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="0dp"
+                        android:layout_height="12dp"
+                        android:layout_weight="1"
+                        android:progress="30"
+                        android:max="100"/>
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <!-- Send panel -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal"
+                android:background="#D4A87A"
+                android:padding="10dp"
+                android:gravity="center_vertical">
+
+                <FrameLayout
+                    android:id="@+id/selectedItemSlot"
+                    android:layout_width="60dp"
+                    android:layout_height="60dp"
+                    android:background="#BF8F65"
+                    android:layout_marginEnd="8dp"/>
+
+                <ImageButton
+                    android:id="@+id/exitBtn"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="#E8C49A"
+                    android:src="@android:drawable/ic_menu_close_clear_cancel"
+                    android:contentDescription="Exit"
+                    android:scaleType="fitCenter"
+                    android:padding="8dp"/>
+
+                <Button
+                    android:id="@+id/sendBtn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="send to friend!"
+                    android:backgroundTint="#E8C49A"
+                    android:textColor="#5C3A1E"
+                    android:textStyle="bold"/>
+
+            </LinearLayout>
 
         </LinearLayout>
 
