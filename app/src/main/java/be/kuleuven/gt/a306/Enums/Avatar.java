@@ -3,12 +3,12 @@ package be.kuleuven.gt.a306.Enums;
 import be.kuleuven.gt.a306.R;
 
 public enum Avatar {
-    DEFAULT(0,  "Default",  0,  R.drawable.avatar_default),
-    RED(1,      "Red",      1,  R.drawable.avatar_red),
-    BALD(2,     "Bald",     2,  R.drawable.avatar_bald),
-    CAPED(3,    "Caped",    3,  R.drawable.avatar_caped),
-    WHITE(4,    "White",    4,  R.drawable.avatar_white),
-    VIKING(5,   "Viking",   5,  R.drawable.avatar_viking);
+    DEFAULT(0,  "DEFAULT",  0,  R.drawable.avatar_default),
+    RED(1,      "RED",      1,  R.drawable.avatar_red),
+    BALD(2,     "BALD",     2,  R.drawable.avatar_bald),
+    CAPED(3,    "CAPED",    3,  R.drawable.avatar_caped),
+    WHITE(4,    "WHITE",    4,  R.drawable.avatar_white),
+    VIKING(5,   "VIKING",   5,  R.drawable.avatar_viking);
 
     private final int avatarId;
     private final String name;
@@ -26,4 +26,12 @@ public enum Avatar {
     public String getName()       { return name; }
     public int getRequiredLevel() { return requiredLevel; }
     public int getDrawableRes()   { return drawableRes; }
+    public static Avatar fromName(String name) {
+        for (Avatar avatar : values()) {
+            if (avatar.getName().equalsIgnoreCase(name)) {
+                return avatar;
+            }
+        }
+        return DEFAULT;
+    }
 }

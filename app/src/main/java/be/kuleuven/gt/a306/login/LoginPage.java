@@ -86,11 +86,11 @@ public class LoginPage extends AppCompatActivity {
                         db.getPlayerData(username, new DataBaseService.PlayerDataCallback() {
                             @Override
                             public void onSuccess(int playerId, String currUsername, int points,
-                                                  int village, int wood, int berry, int fish) {
+                                                  int village, int wood, int berry, int fish, String avatar) {
 
                                 // NOW we have all the data — init SessionManager via PlayerState
                                 PlayerState.getInstance().login(
-                                        playerId, currUsername, points, village, wood, berry, fish);
+                                        playerId, currUsername, points, village, wood, berry, fish, avatar);
 
                                 // Init InventoryManager with the fetched playerId
                                 InventoryManager.getInstance().init(db);
