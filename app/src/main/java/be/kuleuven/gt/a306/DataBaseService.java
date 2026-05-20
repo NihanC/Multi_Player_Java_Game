@@ -66,6 +66,33 @@ public class DataBaseService {
 
         requestQueue.add(request);
     }
+    public interface AvatarCallback {
+        void onSuccess(String avatarName);
+        void onFailure(String error);
+    }
+    public void fetchAvatar(int playerId, AvatarCallback callback) {
+        String url = BASE_URL + "fetchAvatar/" + playerId;
+        StringRequest request = new StringRequest(
+                Request.Method.GET,
+                url,
+                response -> {
+                    try {
+                        JSONArray jsonArray = new JSONArray(response);
+                        if (jsonArray.length() == 0) {
+                            callback.onFailure("No avatar found");
+                            return;
+                        }
+                        JSONObject row = jsonArray.getJSONObject(0);
+                        String avatarName = row.getString("avatar"); // adjust key if different
+                        callback.onSuccess(avatarName);
+                    } catch (Exception e) {
+                        callback.onFailure(e.toString());
+                    }
+                },
+                error -> callback.onFailure(error.toString())
+        );
+        requestQueue.add(request);
+    }
 
     public void fetchPlayerStats(String username, PlayerStatsCallback callback) {
         String url = BASE_URL + "getPlayerStats/" + username;
@@ -106,8 +133,8 @@ public class DataBaseService {
         requestQueue.add(request);
     }
 
-    public void postNewUser(String username, String password, int points, int village, int wood, int berry, int fish, VolleyCallback callback) {
-        String url = BASE_URL + "registerNewUser/" + username + "/" + password + "/" + points  + "/" + village+"/"+ wood+"/"+berry+"/"+fish;
+    public void postNewUser(String username, String password, int points, int village, int wood, int berry, int fish, String avatarName, VolleyCallback callback) {
+        String url = BASE_URL + "registerNewUser/" + username + "/" + password + "/" + points  + "/" + village+"/"+ wood+"/"+berry+"/"+fish+"/"+avatarName;
 
         StringRequest stringRequest = new StringRequest(
                 Request.Method.GET,
@@ -185,7 +212,6 @@ public class DataBaseService {
     //update avatar
     public void updateAvatar(String avatarName, int playerId){
         String url = BASE_URL + "updateAvatar/" + avatarName+"/"+playerId;
-
         StringRequest request = new StringRequest(
                 Request.Method.GET, url,
                 response -> Log.d("Volley", "avatar updated: " + response),
@@ -221,7 +247,8 @@ public class DataBaseService {
                                     obj.getInt("village"),
                                     obj.getInt("wood"),
                                     obj.getInt("berry"),
-                                    obj.getInt("fish")
+                                    obj.getInt("fish"),
+                                    obj.getString("avatar")
                             );
                         } else {
                             callback.onFailure("Player not found");
@@ -236,7 +263,7 @@ public class DataBaseService {
     }
     public interface PlayerDataCallback {
         void onSuccess(int playerId, String username, int points,
-                       int village, int wood, int berry, int fish);
+                       int village, int wood, int berry, int fish, String avatarName);
         void onFailure(String error);
     }
 

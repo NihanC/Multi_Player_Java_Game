@@ -8,6 +8,7 @@ public class SessionManager {
     private int wood;
     private int berry;
     private int fish;
+    private String avatarName;
 
     private SessionManager() {}
 
@@ -17,7 +18,7 @@ public class SessionManager {
     }
     // Call this once after login with data fetched from DB
     public void init(int playerId, String username, int points,
-                     int village, int wood, int berry, int fish) {
+                     int village, int wood, int berry, int fish, String avatarName) {
         this.playerId  = playerId;
         this.username  = username;
         this.points    = points;
@@ -25,6 +26,7 @@ public class SessionManager {
         this.wood      = wood;
         this.berry     = berry;
         this.fish      = fish;
+        this.avatarName = avatarName;
     }
 
     public void clear() {
@@ -34,6 +36,7 @@ public class SessionManager {
 
     public int    getPlayerId() { return playerId; }
     public String getUsername() { return username; }
+    public String getAvatarName(){return avatarName;}
     public int    getPoints()   { return points; }
     public int    getVillage()  { return village; }
     public int    getWood()     { return wood; }
@@ -41,6 +44,7 @@ public class SessionManager {
     public int    getFish()     { return fish; }
 
     // Local setters for updating without DB call
+    public void setAvatarName(String avatarName){this.avatarName = avatarName;}
     public void setPoints(int points) { this.points = points; }
     public void setWood(int wood)     { this.wood = wood; }
     public void setBerry(int berry)   { this.berry = berry; }

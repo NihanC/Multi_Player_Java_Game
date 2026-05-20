@@ -34,8 +34,8 @@ public final class PlayerState {
     private int berry;
     private int fish;
 
-    private Avatar selectedAvatar = Avatar.DEFAULT;
-
+    private Avatar avatar = Avatar.DEFAULT ;
+    private String avatarName = avatar.getName();
     public Items equippedItem;
     public void addListener(Listener l) {
         if (!listeners.contains(l)) listeners.add(l);
@@ -59,8 +59,9 @@ public final class PlayerState {
     }
 
     /** Full login — call this after getPlayerData() succeeds. */
+    //full login with avatar
     public void login(int playerId, String username, int points,
-                      int village, int wood, int berry, int fish) {
+                      int village, int wood, int berry, int fish, String avatarName) {
         this.playerId  = playerId;
         this.username  = username;
         this.xp        = points;
@@ -68,10 +69,11 @@ public final class PlayerState {
         this.wood      = wood;
         this.berry     = berry;
         this.fish      = fish;
-
+        this.avatarName = avatarName;
+        avatar = Avatar.fromName(avatarName);
         // Keep SessionManager in sync automatically
         SessionManager.getInstance().init(
-                playerId, username, points, village, wood, berry, fish);
+                playerId, username, points, village, wood, berry, fish, avatarName);
 
         notifyListeners();
     }
@@ -95,13 +97,17 @@ public final class PlayerState {
     public int getWood()     { return wood; }
     public int getBerry()    { return berry; }
     public int getFish()     { return fish; }
-    public Avatar getAvatar() { return selectedAvatar; }
+    public String getAvatarName() {return avatarName;}
+    public Avatar getAvatar() { return avatar; }
 
     public Items getItem(){return equippedItem;}
 
     public void setEquippedItem(Items equippedItem){this.equippedItem = equippedItem;}
+    public void setAvatarName(String avatarName){
+        this.avatarName = avatarName;
+    }
     public void setAvatar(Avatar avatar) {
-        this.selectedAvatar = avatar;
+        this.avatar = avatar;
         notifyListeners(); // triggers HUD refresh etc. automatically
     }
     // ── New local setters (mirror SessionManager's) ────────────────────
