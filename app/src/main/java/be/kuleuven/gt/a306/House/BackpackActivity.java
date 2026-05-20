@@ -18,6 +18,7 @@ import be.kuleuven.gt.a306.helperclass.InventoryManager;
 import be.kuleuven.gt.a306.helperclass.InventorySlot;
 import be.kuleuven.gt.a306.helperclass.PlayerInventory;
 import be.kuleuven.gt.a306.helperclass.SlotView;
+import be.kuleuven.gt.a306.Enums.Items;
 
 public class BackpackActivity extends AppCompatActivity {
 
@@ -93,56 +94,29 @@ public class BackpackActivity extends AppCompatActivity {
         PlayerInventory inv = InventoryManager.getInstance().getInventory();
         if (inv == null) return;
 
-        InventorySlot hotbarSlot = safeGet(inv.getHotbar(), idx);
+        InventorySlot hotbarSlot = inv.getHotbarSlot(idx);
 
-        if (pendingSlotIndex == NONE) {
-            // ── First tap: select this hotbar slot as the source ───────────
-            if (hotbarSlot == null || hotbarSlot.isEmpty()) {
-                Toast.makeText(this, "Empty slot", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            setPending(true, idx);
-            hotbarViews[idx].setSelected(true);
-            pulse(hotbarViews[idx].getRoot());
-            showHint("Now tap a backpack slot to transfer to");
-
-        } else if (pendingIsHotbar && pendingSlotIndex == idx) {
-            // ── Tap same hotbar slot again → deselect ──────────────────────
-            clearPending();
-
-        } else if (pendingIsHotbar) {
-            // ── Tap a different hotbar slot → move the selection ───────────
-            hotbarViews[pendingSlotIndex].setSelected(false);
-            if (hotbarSlot == null || hotbarSlot.isEmpty()) {
-                Toast.makeText(this, "Empty slot", Toast.LENGTH_SHORT).show();
-                pendingSlotIndex = NONE;
-                hideHint();
-                return;
-            }
-            setPending(true, idx);
-            hotbarViews[idx].setSelected(true);
-            pulse(hotbarViews[idx].getRoot());
-
-        } else {
-            // ── Backpack slot was pending → hotbar is the destination ───────
-            // Direction: backpack[pendingSlotIndex] → hotbar[idx]
-            int backpackIdx = pendingSlotIndex;
-            clearPending();
-            InventorySlot slot = inv.getBackpackSlot(backpackIdx);
-            if (slot == null || slot.isEmpty()) return;
-
-            inv.moveFromBackpackToHotbar(backpackIdx, idx, slot.getQuantity());
-            renderAll();
+        if (hotbarSlot == null || hotbarSlot.isEmpty()) {
+            Toast.makeText(this, "Empty slot", Toast.LENGTH_SHORT).show();
+            return;
         }
+
+        hotbarSlot.clear();
+        renderAll();
     }
 
     private void onBackpackTap(int backpackIndex) {
         PlayerInventory inv = InventoryManager.getInstance().getInventory();
         if (inv == null) return;
 
-        InventorySlot slot = inv.getBackpackSlot(backpackIndex);
+        InventorySlot backpackSlot = inv.getBackpackSlot(backpackIndex);
 
-        if (slot == null || slot.isEmpty()) return;
+        if (backpackSlot == null || backpackSlot.isEmpty()) return;
+
+        if (isItemAlreadyInHotbar(backpackSlot.getItem())) {
+            Toast.makeText(this, "Item already in hotbar", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
         int emptyHotbarIndex = findEmptyHotbarSlot();
 
@@ -154,10 +128,23 @@ public class BackpackActivity extends AppCompatActivity {
         inv.moveFromBackpackToHotbar(
                 backpackIndex,
                 emptyHotbarIndex,
-                slot.getQuantity()
+                backpackSlot.getQuantity()
         );
 
         renderAll();
+    }
+
+    private boolean isItemAlreadyInHotbar(Items item) {
+        PlayerInventory inv = InventoryManager.getInstance().getInventory();
+        if (inv == null || item == null) return false;
+
+        for (InventorySlot slot : inv.getHotbar()) {
+            if (slot != null && !slot.isEmpty() && slot.getItem() == item) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private int findEmptyHotbarSlot() {
