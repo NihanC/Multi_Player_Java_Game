@@ -614,7 +614,7 @@ public class MarketActivity extends AppCompatActivity{
     private void cleanStall() {
         stallCleaned = true;
 
-        mainLayout.setBackgroundResource(R.drawable.clean_market);
+        mainLayout.setBackgroundResource(R.drawable.thesecondmarket);
 
         messageText.setText("Stall cleaned! Click your stall to sell items.");
     }
