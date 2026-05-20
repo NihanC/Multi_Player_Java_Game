@@ -13,7 +13,7 @@ public class SpellUnlockManager {
 
     public static Items[] getSpellsForLevel(int level) {
         switch (level) {
-            case 1:
+            case 4:
                 return new Items[]{
                         Items.LUMINA,
                         Items.PETRUS,
@@ -21,22 +21,18 @@ public class SpellUnlockManager {
                         Items.VENTUS,
                         Items.IGNIS
                 };
-            case 2:
+
+            case 5:
                 return new Items[]{
-                        Items.LUMOS_PLUS,
-                        Items.PROTECTUM_PLUS,
-                        Items.IGNIS_PLUS,
+                        Items.LUMINA_PLUS,
+                        Items.PETRUS_PLUS,
                         Items.AQUARA_PLUS,
-                        Items.VENTIS_PLUS
+                        Items.VENTUS_PLUS,
+                        Items.IGNIS_PLUS
                 };
+
             default:
-                return new Items[]{
-                        Items.LUMINA,
-                        Items.PETRUS,
-                        Items.AQUARA,
-                        Items.VENTUS,
-                        Items.IGNIS
-                };
+                return new Items[]{};
         }
     }
 

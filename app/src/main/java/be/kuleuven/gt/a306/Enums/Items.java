@@ -110,13 +110,13 @@ public enum Items {
             Toast.makeText(context, "Ventis cast!", Toast.LENGTH_SHORT).show();
         }
     },
-    LUMOS_PLUS("Lumos+", Currency.BERRY, 5, Currency.BERRY, 2, R.drawable.wand) {
+    LUMINA_PLUS("Lumina+", Currency.BERRY, 5, Currency.BERRY, 2, R.drawable.wand) {
         @Override
         public void use(Context context, UseTarget target) {
             Toast.makeText(context, "Lumos+ cast!", Toast.LENGTH_SHORT).show();
         }
     },
-    PROTECTUM_PLUS("Protectum+", Currency.WOOD, 5, Currency.WOOD, 2, R.drawable.wand) {
+    PETRUS_PLUS("Petrus+", Currency.WOOD, 5, Currency.WOOD, 2, R.drawable.wand) {
         @Override
         public void use(Context context, UseTarget target) {
             Toast.makeText(context, "Protectum+ cast!", Toast.LENGTH_SHORT).show();
@@ -134,7 +134,7 @@ public enum Items {
             Toast.makeText(context, "Aquara+ cast!", Toast.LENGTH_SHORT).show();
         }
     },
-    VENTIS_PLUS("Ventis+", Currency.WOOD, 6, Currency.WOOD, 3, R.drawable.wand) {
+    VENTUS_PLUS("Ventus+", Currency.WOOD, 6, Currency.WOOD, 3, R.drawable.wand) {
         @Override
         public void use(Context context, UseTarget target) {
             Toast.makeText(context, "Ventis+ cast!", Toast.LENGTH_SHORT).show();
@@ -235,8 +235,8 @@ public enum Items {
 
     public boolean isSpell() {
         return this == LUMINA || this == PETRUS || this == AQUARA || this == VENTUS ||
-                this == IGNIS || this == LUMOS_PLUS || this == PROTECTUM_PLUS ||
-                this == IGNIS_PLUS || this == AQUARA_PLUS || this == VENTIS_PLUS;
+                this == IGNIS || this == LUMINA_PLUS || this == PETRUS_PLUS ||
+                this == IGNIS_PLUS || this == AQUARA_PLUS || this == VENTUS_PLUS;
     }
 
     public int getForestWoodPower() {
@@ -256,7 +256,7 @@ public enum Items {
             case REINFORCED_AXE: return 4;
             case AXE: return 3;
             case LUMINA: return 2;
-            case LUMOS_PLUS: return 4;
+            case LUMINA_PLUS: return 4;
             default: return 1;
         }
     }
@@ -268,7 +268,7 @@ public enum Items {
             case IGNIS: return 10;
             case IGNIS_PLUS: return 15;
             case AQUARA_PLUS: return 12;
-            case PROTECTUM_PLUS: return 6;
+            case PETRUS_PLUS: return 6;
             default: return 2;
         }
     }

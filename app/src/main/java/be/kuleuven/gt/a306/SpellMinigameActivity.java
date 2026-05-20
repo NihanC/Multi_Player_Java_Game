@@ -97,58 +97,29 @@ public class SpellMinigameActivity extends AppCompatActivity {
         int unlockedCount = SpellUnlockManager.getUnlockedCount(this, level);
 
         switch (level) {
-            case 1:
-                switch (unlockedCount) {
-                    case 0: return new String[]{"Lumina", "Claritas", "Refuto"};
-                    case 1: return new String[]{"Protego", "Defensa", "Custodia"};
-                    case 2: return new String[]{"Ignis", "Flama", "Ardora"};
-                    case 3: return new String[]{"Aquara", "Undina", "Marina"};
-                    case 4: return new String[]{"Ventus", "Aeris", "Tempesta"};
-                }
-                break;
-
-            case 2:
-                switch (unlockedCount) {
-                    case 0: return new String[]{"Aguamenti", "Crucio", "Evanesco"};
-                    case 1: return new String[]{"Difindo", "Lumos", "Nox"};
-                    case 2: return new String[]{"Incendio", "Silencio", "Alohomora"};
-                    case 3: return new String[]{"Ascendio", "Accio", "Torqueo"};
-                    case 4: return new String[]{"Vepres", "Protego", "Calefacio"};
-                }
-                break;
-
-            case 3:
-                switch (unlockedCount) {
-                    case 0: return new String[]{"Coquo", "Diminuendo", "Compartior"};
-                    case 1: return new String[]{"Lego", "Placo", "Defodio"};
-                    case 2: return new String[]{"Inimicum", "Reducto", "Anapneo"};
-                    case 3: return new String[]{"Traduco", "Incantato", "Permuto"};
-                    case 4: return new String[]{"Prohibeo", "Confringo", "Avis"};
-                }
-                break;
 
             case 4:
                 switch (unlockedCount) {
-                    case 0: return new String[]{"Afligo", "Caligo", "Debilito"};
-                    case 1: return new String[]{"Ejecto", "Hebeo", "Languesco"};
-                    case 2: return new String[]{"Percutio", "Obstupeo", "Sopor"};
-                    case 3: return new String[]{"Terreo", "Vincio", "Vepres"};
+                    case 0: return new String[]{"Lumina", "Vepres", "Defensa"};
+                    case 1: return new String[]{"Flama", "Hebeo", "Ardora"};
+                    case 2: return new String[]{"Aquara", "Undina", "Sopor"};
+                    case 3: return new String[]{"Marina", "Ventus", "Aeris"};
                     case 4: return new String[]{"Tego", "Animo", "Comforto"};
                 }
                 break;
 
             case 5:
                 switch (unlockedCount) {
-                    case 0: return new String[]{"Curo", "Vigeo", "Custodio"};
+                    case 0: return new String[]{"Curo", "Tempesta", "Custodio"};
                     case 1: return new String[]{"Lenio", "Aperio", "Detecto"};
-                    case 2: return new String[]{"Restituo", "Disolvo", "Exploro"};
+                    case 2: return new String[]{"Nox", "Disolvo", "Exploro"};
                     case 3: return new String[]{"Sanatio", "Auguro", "Falsifico"};
-                    case 4: return new String[]{"Soporato", "Speculo", "Invento"};
+                    case 4: return new String[]{"Placo", "Speculo", "Invento"};
                 }
                 break;
         }
 
-        return new String[]{"Lumina", "Protego", "Ignis"};
+        return new String[]{"Caligo", "Difindo", "Ignis"};
     }
 
     private void showCurrentRound() {
