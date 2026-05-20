@@ -175,6 +175,20 @@ public class HotbarManager implements InventoryManager.OnInventoryChangedListene
         return (slot == null || slot.isEmpty()) ? null : slot.getItem();
     }
 
+    public int getSelectedIndex() {
+        return selectedSlot;
+    }
+
+    public InventorySlot getSelectedSlot() {
+        if (selectedSlot == -1) return null;
+
+        PlayerInventory inv = InventoryManager.getInstance().getInventory();
+        if (inv == null) return null;
+
+        return inv.getHotbarSlot(selectedSlot);
+    }
+
+
     // ── Private ────────────────────────────────────────────────────────────
 
     private void attachClickListeners() {

@@ -26,6 +26,8 @@ import be.kuleuven.gt.a306.helperclass.InventoryManager;
 import be.kuleuven.gt.a306.helperclass.PlayerInventory;
 import be.kuleuven.gt.a306.helperclass.SpellUnlockManager;
 
+import be.kuleuven.gt.a306.helperclass.LevelRules;
+
 import java.util.ArrayList;
 
 public class MarketActivity extends AppCompatActivity{
@@ -142,7 +144,16 @@ public class MarketActivity extends AppCompatActivity{
         InventoryManager.getInstance().ensureDb(this);
         setupCleaningStall();
         loadMarketData();
+        updateMarketButtonsByLevel();
 
+    }
+
+    private void updateMarketButtonsByLevel() {
+        int level = PlayerState.getInstance().getLevel();
+
+        toolStallButton.setVisibility(View.VISIBLE);
+        potionStallButton.setVisibility(level >= 2 ? View.VISIBLE : View.GONE);
+        spellStallButton.setVisibility(level >= 4 ? View.VISIBLE : View.GONE);
     }
 
 
@@ -156,7 +167,14 @@ public class MarketActivity extends AppCompatActivity{
 
 
     //buy (1)
-    private void openPotionShop(){
+
+
+    private void openPotionShop() {
+        if (PlayerState.getInstance().getLevel() < 2) {
+            messageText.setText("Potions unlock at level 2.");
+            return;
+        }
+
         shopTitle.setText("Potion Shop");
         shopGrid.removeAllViews();
         shopBox.setVisibility(View.VISIBLE);
@@ -165,9 +183,6 @@ public class MarketActivity extends AppCompatActivity{
         addShopItem(Items.TIME_POTION);
         addShopItem(Items.RESOURCE_POTION);
         addShopItem(Items.XP_POTION);
-        //addShopItem("Magic Potion", R.drawable.ic_potion, "berries", 5);
-        //addShopItem("Strong Potion", R.drawable.ic_potion, "wood", 4);
-
     }
 
     private void openToolShop() {
@@ -184,6 +199,11 @@ public class MarketActivity extends AppCompatActivity{
     }
 
     private void openSpellShop() {
+        if (PlayerState.getInstance().getLevel() < 4) {
+            messageText.setText("Spells unlock at level 4.");
+            return;
+        }
+
         shopTitle.setText("Spell Shop");
         shopGrid.removeAllViews();
         shopBox.setVisibility(View.VISIBLE);
@@ -265,6 +285,12 @@ public class MarketActivity extends AppCompatActivity{
 
     //buy (3)
     private void buyShopItem(Items item) {
+
+        if (!LevelRules.canBuyItem(item)) {
+            messageText.setText("This item is not unlocked at your level yet.");
+            return;
+        }
+
         if (!canAfford(item.getBuyCurrency(), item.getBuyPrice())) {
             messageText.setText("Not enough " + item.getBuyCurrency().getName() + "!");
             return;

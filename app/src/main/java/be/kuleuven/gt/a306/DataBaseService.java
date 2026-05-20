@@ -186,8 +186,9 @@ public class DataBaseService {
                             if (item == null) continue;
 
                             InventorySlot slot = new InventorySlot(item, quantity);
-                            if (onPlayer == 1) inventory.getHotbar()[slotIndex]   = slot;
-                            else               inventory.getBackpack()[slotIndex] = slot;
+                            if (slotIndex >= 0 && slotIndex < inventory.getBackpack().length) {
+                                inventory.getBackpack()[slotIndex] = slot;
+                            }
                         }
                         callback.onSuccess(inventory);
                     } catch (Exception e) {
@@ -546,6 +547,85 @@ public class DataBaseService {
                 response -> callback.onSuccess(true),
                 error -> callback.onFailure(error.toString())
         );
+        requestQueue.add(request);
+    }
+
+    public void saveInventorySlot(
+            int playerId,
+            String itemName,
+            int quantity,
+            int slotIndex,
+            VolleyCallback callback
+    ) {
+        String url = BASE_URL + "saveInventorySlot/"
+                + playerId + "/"
+                + Uri.encode(itemName) + "/"
+                + quantity + "/"
+                + slotIndex;
+
+        StringRequest request = new StringRequest(
+                Request.Method.GET,
+                url,
+                response -> callback.onSuccess(true),
+                error -> callback.onFailure(error.toString())
+        );
+
+        requestQueue.add(request);
+    }
+
+    public void deleteInventorySlot(
+            int playerId,
+            boolean onPlayer,
+            int slotIndex,
+            VolleyCallback callback
+    ) {
+        String url = BASE_URL + "deleteInventorySlot/"
+                + playerId + "/"
+                + (onPlayer ? 1 : 0) + "/"
+                + slotIndex;
+
+        StringRequest request = new StringRequest(
+                Request.Method.GET,
+                url,
+                response -> callback.onSuccess(true),
+                error -> callback.onFailure(error.toString())
+        );
+
+        requestQueue.add(request);
+    }
+
+    public void deleteEmptyInventoryItems(
+            int playerId,
+            VolleyCallback callback
+    ) {
+        String url = BASE_URL + "deleteEmptyInventoryItems/" + playerId;
+
+        StringRequest request = new StringRequest(
+                Request.Method.GET,
+                url,
+                response -> callback.onSuccess(true),
+                error -> callback.onFailure(error.toString())
+        );
+
+        requestQueue.add(request);
+    }
+
+    public void decreaseInventoryItem(
+            int playerId,
+            String itemName,
+            VolleyCallback callback
+    ) {
+        String url = BASE_URL + "decreaseInventoryItem/"
+                + playerId + "/"
+                + Uri.encode(itemName);
+
+        StringRequest request = new StringRequest(
+                Request.Method.GET,
+                url,
+                response -> callback.onSuccess(true),
+                error -> callback.onFailure(error.toString())
+        );
+
         requestQueue.add(request);
     }
 }

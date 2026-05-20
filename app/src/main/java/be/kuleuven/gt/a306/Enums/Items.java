@@ -11,7 +11,7 @@ import be.kuleuven.gt.a306.helperclass.XpBoostable;
 
 public enum Items {
 
-    AXE("Axe", Currency.WOOD, 3, Currency.WOOD, 2, R.drawable.axefinal) {
+    AXE("Axe", Currency.WOOD, 3, Currency.BERRY, 2, R.drawable.axefinal) {
         @Override
         public void use(Context context, UseTarget target) {
             // TODO: colleague implements axe-swing / tree-chopping logic
@@ -26,7 +26,7 @@ public enum Items {
             Toast.makeText(context, "Reinforced Axe swung!", Toast.LENGTH_SHORT).show();
         }
     },
-    SWORD("Sword", Currency.FISH, 3, Currency.WOOD, 2, R.drawable.sword) {
+    SWORD("Sword", Currency.BERRY, 3, Currency.WOOD, 2, R.drawable.sword) {
         @Override
         public void use(Context context, UseTarget target) {
             // TODO: colleague implements sword-hit / mob-combat logic
@@ -34,7 +34,7 @@ public enum Items {
             Toast.makeText(context, "Sword struck!", Toast.LENGTH_SHORT).show();
         }
     },
-    WAND("Wand", Currency.BERRY, 4, Currency.WOOD, 2, R.drawable.wand) {
+    WAND("Wand", Currency.BERRY, 4, Currency.BERRY, 2, R.drawable.wand) {
         @Override
         public void use(Context context, UseTarget target) {
             // TODO: colleague implements wand / spell logic
@@ -42,7 +42,7 @@ public enum Items {
         }
     },
 
-    TIME_POTION("Time Potion", Currency.BERRY, 3, Currency.BERRY, 2, R.drawable.ic_potion) {
+    TIME_POTION("Time Potion", Currency.FISH, 3, Currency.BERRY, 2, R.drawable.ic_potion) {
         @Override
         public void use(Context context, UseTarget target) {
             if (context instanceof MemorizationPhase) {
@@ -54,7 +54,7 @@ public enum Items {
             PlayerState.getInstance().activateTimePotion();
         }
     },
-    RESOURCE_POTION("x2 Resource Potion", Currency.FISH, 2, Currency.BERRY, 2, R.drawable.potion_resources) {
+    RESOURCE_POTION("x2 Resource Potion", Currency.FISH, 5, Currency.WOOD, 2, R.drawable.potion_resources) {
         @Override
         public void use(Context context, UseTarget target) {
             if (context instanceof ResourceBoostable) {
@@ -66,7 +66,7 @@ public enum Items {
             PlayerState.getInstance().activateResourcePotion();
         }
     },
-    XP_POTION("x2 XP Potion", Currency.WOOD, 2, Currency.BERRY, 2, R.drawable.potion_xp) {
+    XP_POTION("x2 XP Potion", Currency.FISH, 8, Currency.BERRY, 2, R.drawable.potion_xp) {
         @Override
         public void use(Context context, UseTarget target) {
             if (context instanceof XpBoostable) {
@@ -223,5 +223,53 @@ public enum Items {
             if (item.name.equals(name)) return item;
         }
         return null;
+    }
+
+    public boolean isTool() {
+        return this == AXE || this == REINFORCED_AXE || this == SWORD || this == WAND;
+    }
+
+    public boolean isPotion() {
+        return this == TIME_POTION || this == RESOURCE_POTION || this == XP_POTION;
+    }
+
+    public boolean isSpell() {
+        return this == LUMINA || this == PETRUS || this == AQUARA || this == VENTUS ||
+                this == IGNIS || this == LUMOS_PLUS || this == PROTECTUM_PLUS ||
+                this == IGNIS_PLUS || this == AQUARA_PLUS || this == VENTIS_PLUS;
+    }
+
+    public int getForestWoodPower() {
+        switch (this) {
+            case AXE: return 5;
+            case REINFORCED_AXE: return 9;
+            case WAND: return 2;
+            case IGNIS:
+            case IGNIS_PLUS: return 4;
+            default: return 1;
+        }
+    }
+
+    public int getForestBerryPower() {
+        switch (this) {
+            case WAND: return 6;
+            case REINFORCED_AXE: return 4;
+            case AXE: return 3;
+            case LUMINA:
+            case LUMOS_PLUS: return 5;
+            default: return 1;
+        }
+    }
+
+    public int getMobDamage() {
+        switch (this) {
+            case SWORD: return 8;
+            case WAND: return 5;
+            case IGNIS: return 10;
+            case IGNIS_PLUS: return 15;
+            case AQUARA_PLUS: return 12;
+            case PROTECTUM_PLUS: return 6;
+            default: return 2;
+        }
     }
 }

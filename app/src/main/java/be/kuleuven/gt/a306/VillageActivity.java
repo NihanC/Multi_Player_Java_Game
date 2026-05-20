@@ -30,6 +30,7 @@ import be.kuleuven.gt.a306.helperclass.HudView;
 import be.kuleuven.gt.a306.helperclass.InventoryManager;
 import be.kuleuven.gt.a306.helperclass.PlayerInventory;
 import be.kuleuven.gt.a306.login.LoginPage;
+import be.kuleuven.gt.a306.helperclass.LevelRules;
 
 public class VillageActivity extends AppCompatActivity {
     private HotbarManager hotbarManager;
@@ -67,19 +68,25 @@ public class VillageActivity extends AppCompatActivity {
     }
 
     private void setupPortals() {
-        // Level 1 (always available)
-        portals.add(new Portal(findViewById(R.id.portalGreen),   1, () -> launchMinigame(MinigameType.POTION_BREWING)));
-        portals.add(new Portal(findViewById(R.id.forest),         1, () -> launchMinigame(MinigameType.FOREST)));
-        portals.add(new Portal(findViewById(R.id.bulletinBoard),  1, () -> launchMinigame(MinigameType.FRIENDS)));
-        portals.add(new Portal(findViewById(R.id.market),         1, () -> startActivity(new Intent(this, MarketActivity.class))));
-        portals.add(new Portal(findViewById(R.id.bank),           1, () -> startActivity(new Intent(this, BankActivity.class))));
-        portals.add(new Portal(findViewById(R.id.houseLower),     1, () -> startActivity(new Intent(this, PlayerHouse.class))));
+        portals.clear();
 
-        // Level 2
-        portals.add(new Portal(findViewById(R.id.pond),           2, () -> launchMinigame(MinigameType.FISHING)));
+        portals.add(new Portal(findViewById(R.id.forest), 1, () -> launchMinigame(MinigameType.FOREST)));
 
-        // Level 3
-        portals.add(new Portal(findViewById(R.id.spellAcademyPortal), 3, () -> launchMinigame(MinigameType.SPELL_ACADEMY)));
+        portals.add(new Portal(findViewById(R.id.bulletinBoard), 1, () -> launchMinigame(MinigameType.FRIENDS)));
+
+        portals.add(new Portal(findViewById(R.id.market), 1, () -> startActivity(new Intent(this, MarketActivity.class))));
+
+        portals.add(new Portal(findViewById(R.id.bank), 1, () -> startActivity(new Intent(this, BankActivity.class))));
+
+        portals.add(new Portal(findViewById(R.id.houseLower), 1, () -> startActivity(new Intent(this, PlayerHouse.class))));
+
+        portals.add(new Portal(findViewById(R.id.pond), 2, () -> launchMinigame(MinigameType.FISHING)));
+
+        portals.add(new Portal(findViewById(R.id.portalGreen), 3, () -> launchMinigame(MinigameType.POTION_BREWING)));
+
+        portals.add(new Portal(findViewById(R.id.spellAcademyPortal), 4, () -> launchMinigame(MinigameType.SPELL_ACADEMY)));
+
+        portals.add(new Portal(findViewById(R.id.mountain), 5, () -> launchMinigame(MinigameType.MONSTER)));
     }
 
     @SuppressLint("ClickableViewAccessibility")

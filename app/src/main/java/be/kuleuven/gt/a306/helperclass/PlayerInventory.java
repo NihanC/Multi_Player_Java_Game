@@ -6,7 +6,8 @@ import be.kuleuven.gt.a306.Enums.Items;
 
 public class PlayerInventory {
     private static final int HOTBAR_SIZE   = 4;
-    private static final int BACKPACK_SIZE = 10;
+    private static final int BACKPACK_SIZE = 15;
+
 
     private final InventorySlot[] hotbar;
     private final InventorySlot[] backpack;
@@ -38,7 +39,7 @@ public class PlayerInventory {
         if (remaining <= 0) slot.clear();
         else slot.setQuantity(remaining);
 
-        InventoryManager.getInstance().syncSlotToDB(hotbarIndex, true);
+        //InventoryManager.getInstance().syncSlotToDB(hotbarIndex, true);
         return slot.isEmpty();
     }
 
@@ -49,26 +50,12 @@ public class PlayerInventory {
      */
     public void moveFromBackpackToHotbar(int backpackIdx, int hotbarIdx, int quantity) {
         InventorySlot from = backpack[backpackIdx];
-        InventorySlot to   = hotbar[hotbarIdx];
+        InventorySlot to = hotbar[hotbarIdx];
+
         if (from == null || from.isEmpty()) return;
 
-        Items movingItem = from.getItem();
-
-        if (to != null && !to.isEmpty()) {
-            // Swap the hotbar item back into the backpack slot
-            from.setItem(to.getItem());
-            from.setQuantity(to.getQuantity());
-        } else {
-            int remaining = from.getQuantity() - quantity;
-            if (remaining <= 0) from.clear();
-            else from.setQuantity(remaining);
-        }
-
-        to.setItem(movingItem);
-        to.setQuantity(quantity);
-
-        InventoryManager.getInstance().syncSlotToDB(hotbarIdx,   true);
-        InventoryManager.getInstance().syncSlotToDB(backpackIdx, false);
+        to.setItem(from.getItem());
+        to.setQuantity(Math.min(quantity, from.getQuantity()));
     }
 
     /**
@@ -78,25 +65,39 @@ public class PlayerInventory {
      */
     public void moveFromHotbarToBackpack(int hotbarIdx, int backpackIdx, int quantity) {
         InventorySlot from = hotbar[hotbarIdx];
-        InventorySlot to   = backpack[backpackIdx];
+
         if (from == null || from.isEmpty()) return;
 
-        Items movingItem = from.getItem();
+        from.clear();
+    }
 
-        if (to != null && !to.isEmpty()) {
-            // Swap the backpack item back into the hotbar slot
-            from.setItem(to.getItem());
-            from.setQuantity(to.getQuantity());
-        } else {
-            int remaining = from.getQuantity() - quantity;
-            if (remaining <= 0) from.clear();
-            else from.setQuantity(remaining);
+    public void decreaseBackpackItem(Items item) {
+        for (InventorySlot slot : backpack) {
+            if (slot != null && !slot.isEmpty() && slot.getItem() == item) {
+                int remaining = slot.getQuantity() - 1;
+
+                if (remaining <= 0) {
+                    slot.clear();
+                } else {
+                    slot.setQuantity(remaining);
+                }
+
+                return;
+            }
         }
+    }
 
-        to.setItem(movingItem);
-        to.setQuantity(quantity);
+    public void decreaseHotbarItem(int hotbarIndex) {
+        InventorySlot slot = hotbar[hotbarIndex];
 
-        InventoryManager.getInstance().syncSlotToDB(hotbarIdx,   true);
-        InventoryManager.getInstance().syncSlotToDB(backpackIdx, false);
+        if (slot == null || slot.isEmpty()) return;
+
+        int remaining = slot.getQuantity() - 1;
+
+        if (remaining <= 0) {
+            slot.clear();
+        } else {
+            slot.setQuantity(remaining);
+        }
     }
 }

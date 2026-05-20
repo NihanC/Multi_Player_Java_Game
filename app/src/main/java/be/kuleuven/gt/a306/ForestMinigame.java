@@ -17,6 +17,8 @@ import be.kuleuven.gt.a306.Music.MusicController;
 import be.kuleuven.gt.a306.helperclass.HotbarManager;
 import be.kuleuven.gt.a306.helperclass.InventoryManager;
 import be.kuleuven.gt.a306.helperclass.PlayerInventory;
+import be.kuleuven.gt.a306.Enums.Items;
+import be.kuleuven.gt.a306.helperclass.InventorySlot;
 
 public class ForestMinigame extends AppCompatActivity {
 
@@ -105,8 +107,53 @@ public class ForestMinigame extends AppCompatActivity {
             });
         }
         InventoryManager.getInstance().ensureDb(this);
-        hotbarManager.enableWorldTap(findViewById(R.id.main));
+        //hotbarManager.enableWorldTap(findViewById(R.id.main));
 
+    }
+
+    private void consumeSelectedHotbarItem() {
+        if (hotbarManager == null) return;
+
+        int selectedIndex = hotbarManager.getSelectedIndex();
+        InventorySlot slot = hotbarManager.getSelectedSlot();
+
+        if (selectedIndex == -1 || slot == null || slot.isEmpty()) return;
+
+        Items item = slot.getItem();
+        String itemName = item.getName();
+
+        InventoryManager.getInstance().getInventory().decreaseHotbarItem(selectedIndex);
+        InventoryManager.getInstance().getInventory().decreaseBackpackItem(item);
+
+        db.decreaseInventoryItem(
+                PlayerState.getInstance().getPlayerId(),
+                itemName,
+                new DataBaseService.VolleyCallback() {
+                    @Override
+                    public void onSuccess(boolean result) {
+                        db.deleteEmptyInventoryItems(
+                                PlayerState.getInstance().getPlayerId(),
+                                new DataBaseService.VolleyCallback() {
+                                    @Override
+                                    public void onSuccess(boolean result) {}
+
+                                    @Override
+                                    public void onFailure(String error) {}
+                                }
+                        );
+                    }
+
+                    @Override
+                    public void onFailure(String error) {}
+                }
+        );
+
+        hotbarManager.refresh(findViewById(android.R.id.content));
+    }
+
+    private Items getSelectedHotbarItem() {
+        if (hotbarManager == null) return null;
+        return hotbarManager.getSelectedItem();
     }
     private void loadCurrencies() {
         db.getPlayerCurrencies(currentUser, new DataBaseService.CurrencyCallback() {
@@ -125,34 +172,76 @@ public class ForestMinigame extends AppCompatActivity {
     }
 
     private void collectWood(View v) {
-        wood += 5;
+        Items selected = getSelectedHotbarItem();
+
+        int amount = 2;
+
+        if (selected != null) {
+            amount = selected.getForestWoodPower();
+        }
+
+        wood += amount;
+        PlayerState.getInstance().addXp(5);
+
+        int finalAmount = amount;
+        int finalXp = PlayerState.getInstance().getXp();
 
         db.updatePlayerCurrencies(currentUser, wood, berries, fish, new DataBaseService.VolleyCallback() {
             @Override
             public void onSuccess(boolean result) {
-                showPopupTree("+5 wood", v);
+                db.updatePlayerStats(currentUser, finalXp, new DataBaseService.VolleyCallback() {
+                    @Override
+                    public void onSuccess(boolean result) {}
+
+                    @Override
+                    public void onFailure(String error) {}
+                });
+
+                consumeSelectedHotbarItem();
+                showPopupTree("+" + finalAmount + " wood\n+5 XP", v);
             }
 
             @Override
             public void onFailure(String error) {
-                wood -= 5;
+                wood -= finalAmount;
                 showPopupTree("Error saving wood", v);
             }
         });
     }
 
     private void collectBerries(View v) {
-        berries += 3;
+        Items selected = getSelectedHotbarItem();
+
+        int amount = 2;
+
+        if (selected != null) {
+            amount = selected.getForestBerryPower();
+        }
+
+        berries += amount;
+        PlayerState.getInstance().addXp(5);
+
+        int finalAmount = amount;
+        int finalXp = PlayerState.getInstance().getXp();
 
         db.updatePlayerCurrencies(currentUser, wood, berries, fish, new DataBaseService.VolleyCallback() {
             @Override
             public void onSuccess(boolean result) {
-                showPopupBerry("+3 berries", v);
+                db.updatePlayerStats(currentUser, finalXp, new DataBaseService.VolleyCallback() {
+                    @Override
+                    public void onSuccess(boolean result) {}
+
+                    @Override
+                    public void onFailure(String error) {}
+                });
+
+                consumeSelectedHotbarItem();
+                showPopupBerry("+" + finalAmount + " berries\n+5 XP", v);
             }
 
             @Override
             public void onFailure(String error) {
-                berries -= 3;
+                berries -= finalAmount;
                 showPopupBerry("Error saving berries", v);
             }
         });
