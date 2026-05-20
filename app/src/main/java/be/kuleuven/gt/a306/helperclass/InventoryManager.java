@@ -129,7 +129,10 @@ public class InventoryManager {
      * Persists a single slot to the DB.
      * Safe to call even if db is null — logs a warning instead of crashing.
      */
+
     public void syncSlotToDB(int slotIndex, boolean isHotbar) {
+        Log.d("InventoryManager", "syncSlotToDB — playerId=" + PlayerState.getInstance().getPlayerId()
+                + " slot=" + slotIndex + " isHotbar=" + isHotbar);
         if (db == null) {
             Log.e(TAG, "syncSlotToDB called but db is null — slot " + slotIndex
                     + " (" + (isHotbar ? "hotbar" : "backpack") + ") NOT saved!");

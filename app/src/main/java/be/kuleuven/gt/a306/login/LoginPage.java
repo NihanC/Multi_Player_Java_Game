@@ -73,7 +73,6 @@ public class LoginPage extends AppCompatActivity {
                     Toast.makeText(LoginPage.this, "Username not found.", Toast.LENGTH_SHORT).show();
                     return;
                 }
-                // Step 2: Verify password
                 db.verifyPassword(username, hashedPassword, new DataBaseService.VolleyCallback() {
                     @Override
                     public void onSuccess(boolean passwordCorrect) {
@@ -81,31 +80,24 @@ public class LoginPage extends AppCompatActivity {
                             Toast.makeText(LoginPage.this, "Incorrect password.", Toast.LENGTH_SHORT).show();
                             return;
                         }
-
-                        // Step 3: Fetch full player data (id, points, village, resources...)
                         db.getPlayerData(username, new DataBaseService.PlayerDataCallback() {
                             @Override
                             public void onSuccess(int playerId, String currUsername, int points,
                                                   int village, int wood, int berry, int fish, String avatar) {
 
-                                // NOW we have all the data — init SessionManager via PlayerState
                                 PlayerState.getInstance().login(
                                         playerId, currUsername, points, village, wood, berry, fish, avatar);
 
-                                // Init InventoryManager with the fetched playerId
                                 InventoryManager.getInstance().init(db);
                                 InventoryManager.getInstance().loadFromDB(new DataBaseService.PlayerItemsCallback() {
                                     @Override
                                     public void onSuccess(PlayerInventory inventory) {
-                                        PlayerState.getInstance().login(currUsername, points);
                                         Toast.makeText(LoginPage.this, "Login successful!", Toast.LENGTH_SHORT).show();
                                         goToVillageActivity();
                                     }
 
                                     @Override
                                     public void onFailure(String error) {
-                                        // Inventory failed, go anyway with empty inventory
-                                        PlayerState.getInstance().login(currUsername, points);
                                         Toast.makeText(LoginPage.this, "Login successful!", Toast.LENGTH_SHORT).show();
                                         goToVillageActivity();
                                     }
@@ -125,25 +117,12 @@ public class LoginPage extends AppCompatActivity {
                     }
                 });
             }
-//                        // --- Step 3: Both checks passed, fetch this user's stats ---
-//                        db.fetchPlayerStats(username, new DataBaseService.PlayerStatsCallback() {
-//                            @Override
-//                            public void onSuccess(int xp) {
-//                                PlayerState.getInstance().login(username, xp);
-//                                Toast.makeText(LoginPage.this, "Login successful!", Toast.LENGTH_SHORT).show();
-//                                goToVillageActivity();
-//                            }
-//
-//                            @Override
-//                            public void onFailure(String error) {
-//                                Toast.makeText(LoginPage.this, "Error loading profile: " + error, Toast.LENGTH_SHORT).show();
-//                            }
-                    @Override
-                    public void onFailure(String error) {
-                        Toast.makeText(LoginPage.this, "Error verifying username: " + error, Toast.LENGTH_SHORT).show();
-                    }
-                });
+
+            @Override
+            public void onFailure(String error) {
+                Toast.makeText(LoginPage.this, "Error verifying username: " + error, Toast.LENGTH_SHORT).show();
             }
+        });}
 
             private void goToNewUserPage() {
                 Intent intent = new Intent(this, NewUserActivity.class);
