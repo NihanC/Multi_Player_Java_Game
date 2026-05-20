@@ -69,6 +69,7 @@ public class VillageActivity extends AppCompatActivity {
 
     private void setupPortals() {
         portals.clear();
+        portals.add(new Portal(findViewById(R.id.mountain), 5, () -> launchMinigame(MinigameType.MONSTER)));
 
         portals.add(new Portal(findViewById(R.id.forest), 1, () -> launchMinigame(MinigameType.FOREST)));
 
@@ -86,7 +87,7 @@ public class VillageActivity extends AppCompatActivity {
 
         portals.add(new Portal(findViewById(R.id.spellAcademyPortal), 4, () -> launchMinigame(MinigameType.SPELL_ACADEMY)));
 
-        portals.add(new Portal(findViewById(R.id.mountain), 5, () -> launchMinigame(MinigameType.MONSTER)));
+
     }
 
     @SuppressLint("ClickableViewAccessibility")
