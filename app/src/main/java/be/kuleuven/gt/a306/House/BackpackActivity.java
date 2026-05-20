@@ -84,9 +84,32 @@ public class BackpackActivity extends AppCompatActivity {
     // ── Click wiring ───────────────────────────────────────────────────────
 
     private void attachAllClicks() {
-        for (int i = 0; i < 4;  i++) { final int idx = i; hotbarViews[i].getRoot().setOnClickListener(v   -> onHotbarTap(idx));   }
-        for (int i = 0; i < 15; i++) { final int idx = i; backpackViews[i].getRoot().setOnClickListener(v -> onBackpackTap(idx)); }
+        for (int i = 0; i < 4; i++) {
+            final int idx = i;
+
+            hotbarViews[i].getRoot().setOnClickListener(v -> onHotbarTap(idx));
+
+            hotbarViews[i].getRoot().setOnLongClickListener(v -> {
+                onHotbarLongTap(idx);
+                return true;
+            });
+        }
+
+        for (int i = 0; i < 15; i++) {
+            final int idx = i;
+
+            backpackViews[i].getRoot().setOnClickListener(v -> onBackpackTap(idx));
+
+            backpackViews[i].getRoot().setOnLongClickListener(v -> {
+                onBackpackLongTap(idx);
+                return true;
+            });
+        }
     }
+
+
+
+
 
     // ── Tap handlers ───────────────────────────────────────────────────────
 
@@ -103,6 +126,24 @@ public class BackpackActivity extends AppCompatActivity {
 
         hotbarSlot.clear();
         renderAll();
+    }
+
+    private void onHotbarLongTap(int hotbarIndex) {
+        PlayerInventory inv = InventoryManager.getInstance().getInventory();
+        if (inv == null) return;
+
+        InventorySlot slot = inv.getHotbarSlot(hotbarIndex);
+
+        if (slot == null || slot.isEmpty()) {
+            Toast.makeText(this, "Empty slot", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        hotbarViews[hotbarIndex].setSelected(true);
+        pulse(hotbarViews[hotbarIndex].getRoot());
+        showHint("Choose quantity to unequip");
+
+        showQuantityDialog(true, hotbarIndex, 0);
     }
 
     private void onBackpackTap(int backpackIndex) {
@@ -132,6 +173,28 @@ public class BackpackActivity extends AppCompatActivity {
         );
 
         renderAll();
+    }
+
+    private void onBackpackLongTap(int backpackIndex) {
+        PlayerInventory inv = InventoryManager.getInstance().getInventory();
+        if (inv == null) return;
+
+        InventorySlot slot = inv.getBackpackSlot(backpackIndex);
+
+        if (slot == null || slot.isEmpty()) return;
+
+        int emptyHotbarIndex = findEmptyHotbarSlot();
+
+        if (emptyHotbarIndex == -1) {
+            Toast.makeText(this, "Hotbar is full", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        backpackViews[backpackIndex].setSelected(true);
+        pulse(backpackViews[backpackIndex].getRoot());
+        showHint("Choose quantity to equip");
+
+        showQuantityDialog(false, backpackIndex, emptyHotbarIndex);
     }
 
     private boolean isItemAlreadyInHotbar(Items item) {
@@ -202,10 +265,15 @@ public class BackpackActivity extends AppCompatActivity {
                     String raw = input.getText().toString().trim();
 
                     int requested;
-                    try {
-                        requested = Integer.parseInt(raw);
-                    } catch (NumberFormatException e) {
-                        requested = 0;
+
+                    if (raw.isEmpty()) {
+                        requested = available;
+                    } else {
+                        try {
+                            requested = Integer.parseInt(raw);
+                        } catch (NumberFormatException e) {
+                            requested = available;
+                        }
                     }
 
                     // Clamp: <0 → 0,  >available → available
@@ -252,7 +320,7 @@ public class BackpackActivity extends AppCompatActivity {
         }
 
         if (sourceIsHotbar) {
-            inv.moveFromHotbarToBackpack(sourceIdx, destIdx, quantity);
+            inv.getHotbarSlot(sourceIdx).clear();
         } else {
             inv.moveFromBackpackToHotbar(sourceIdx, destIdx, quantity);
         }

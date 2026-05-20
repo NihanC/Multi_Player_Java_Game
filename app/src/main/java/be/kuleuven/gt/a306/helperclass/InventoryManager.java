@@ -197,6 +197,7 @@ public class InventoryManager {
 
                 backpack[i].setQuantity(backpack[i].getQuantity() + quantity);
                 syncSlotToDB(i, false);
+                autoEquipToHotbarIfPossible(item);
 
                 Toast.makeText(context,
                         item.getName() + " stacked in backpack (x" + backpack[i].getQuantity() + ")",
@@ -212,6 +213,7 @@ public class InventoryManager {
             if (backpack[i] == null || backpack[i].isEmpty()) {
                 backpack[i] = new InventorySlot(item, quantity);
                 syncSlotToDB(i, false);
+                autoEquipToHotbarIfPossible(item);
 
                 Toast.makeText(context,
                         item.getName() + " → backpack slot " + i,
@@ -225,6 +227,48 @@ public class InventoryManager {
 
         Toast.makeText(context, "Backpack full!", Toast.LENGTH_LONG).show();
         callback.onFull();
+    }
+
+    private void autoEquipToHotbarIfPossible(Items item) {
+        if (inventory == null || item == null) return;
+
+        InventorySlot backpackSlot = null;
+        int backpackIndex = -1;
+
+        for (int i = 0; i < inventory.getBackpack().length; i++) {
+            InventorySlot slot = inventory.getBackpackSlot(i);
+
+            if (slot != null && !slot.isEmpty() && slot.getItem() == item) {
+                backpackSlot = slot;
+                backpackIndex = i;
+                break;
+            }
+        }
+
+        if (backpackSlot == null || backpackIndex == -1) return;
+
+        for (InventorySlot hotbarSlot : inventory.getHotbar()) {
+            if (hotbarSlot != null && !hotbarSlot.isEmpty() && hotbarSlot.getItem() == item) {
+                hotbarSlot.setQuantity(backpackSlot.getQuantity());
+                notifyChanged();
+                return;
+            }
+        }
+
+        for (int i = 0; i < inventory.getHotbar().length; i++) {
+            InventorySlot hotbarSlot = inventory.getHotbarSlot(i);
+
+            if (hotbarSlot == null || hotbarSlot.isEmpty()) {
+                inventory.moveFromBackpackToHotbar(
+                        backpackIndex,
+                        i,
+                        backpackSlot.getQuantity()
+                );
+
+                notifyChanged();
+                return;
+            }
+        }
     }
 
     public interface AddItemCallback {
