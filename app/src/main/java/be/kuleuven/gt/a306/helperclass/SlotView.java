@@ -32,20 +32,16 @@ public class SlotView {
 
     /** Populate slot. Pass null to clear. */
     public void bind(InventorySlot slot) {
-        if (slot == null || slot.getItem() == null) {
+        if (slot == null || slot.getItem() == null || slot.isEmpty()) {
             clear();
             return;
         }
 
-        // Use the drawable resource ID directly from the Items enum —
         icon.setImageResource(slot.getItem().getDrawableRes());
         icon.setVisibility(View.VISIBLE);
 
-        if (slot.getQuantity() > 1) {
-            qty.setText(String.valueOf(slot.getQuantity()));
-            qty.setVisibility(View.VISIBLE);
-        } else {
-            qty.setVisibility(View.GONE);}
+        qty.setText("x" + slot.getQuantity());
+        qty.setVisibility(View.VISIBLE);
     }
 
     /** Clear icon and badge (empty slot look). */

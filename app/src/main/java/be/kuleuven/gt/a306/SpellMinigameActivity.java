@@ -28,7 +28,7 @@ public class SpellMinigameActivity extends AppCompatActivity {
 
     private static final int SPEECH_REQUEST_CODE = 200;
     private static final int TOTAL_ROUNDS = 3;
-    private static final int XP_REWARD = 15;
+    private static final int XP_REWARD = 10;
 
     private static final int AUDIO_PERMISSION_CODE = 300;
 

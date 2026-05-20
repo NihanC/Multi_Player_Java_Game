@@ -11,7 +11,7 @@ import be.kuleuven.gt.a306.helperclass.XpBoostable;
 
 public enum Items {
 
-    AXE("AXE", Currency.WOOD, 3, Currency.WOOD, 2, R.drawable.axefinal) {
+    AXE("Axe", Currency.WOOD, 3, Currency.BERRY, 2, R.drawable.axefinal) {
         @Override
         public void use(Context context, UseTarget target) {
             // TODO: colleague implements axe-swing / tree-chopping logic
@@ -19,14 +19,14 @@ public enum Items {
             Toast.makeText(context, "Axe swung!", Toast.LENGTH_SHORT).show();
         }
     },
-    REINFORCED_AXE("REINFORCED_AXE", Currency.WOOD, 5, Currency.WOOD, 3, R.drawable.betteraxe) {
+    REINFORCED_AXE("Reinforced Axe", Currency.WOOD, 5, Currency.WOOD, 3, R.drawable.betteraxe) {
         @Override
         public void use(Context context, UseTarget target) {
             // TODO: colleague implements reinforced-axe logic
             Toast.makeText(context, "Reinforced Axe swung!", Toast.LENGTH_SHORT).show();
         }
     },
-    SWORD("SWORD", Currency.FISH, 3, Currency.WOOD, 2, R.drawable.sword) {
+    SWORD("Sword", Currency.BERRY, 3, Currency.WOOD, 2, R.drawable.sword) {
         @Override
         public void use(Context context, UseTarget target) {
             // TODO: colleague implements sword-hit / mob-combat logic
@@ -34,7 +34,7 @@ public enum Items {
             Toast.makeText(context, "Sword struck!", Toast.LENGTH_SHORT).show();
         }
     },
-    WAND("WAND", Currency.BERRY, 4, Currency.WOOD, 2, R.drawable.wand) {
+    WAND("Wand", Currency.BERRY, 4, Currency.BERRY, 2, R.drawable.wand) {
         @Override
         public void use(Context context, UseTarget target) {
             // TODO: colleague implements wand / spell logic
@@ -42,7 +42,7 @@ public enum Items {
         }
     },
 
-    TIME_POTION("TIME_POTION", Currency.BERRY, 3, Currency.BERRY, 2, R.drawable.ic_potion) {
+    TIME_POTION("Time Potion", Currency.FISH, 3, Currency.BERRY, 2, R.drawable.ic_potion) {
         @Override
         public void use(Context context, UseTarget target) {
             if (context instanceof MemorizationPhase) {
@@ -54,7 +54,7 @@ public enum Items {
             PlayerState.getInstance().activateTimePotion();
         }
     },
-    RESOURCE_POTION("X2_RESOURCE_POTION", Currency.FISH, 2, Currency.BERRY, 2, R.drawable.potion_resources) {
+    RESOURCE_POTION("x2 Resource Potion", Currency.FISH, 5, Currency.WOOD, 2, R.drawable.potion_resources) {
         @Override
         public void use(Context context, UseTarget target) {
             if (context instanceof ResourceBoostable) {
@@ -66,7 +66,7 @@ public enum Items {
             PlayerState.getInstance().activateResourcePotion();
         }
     },
-    XP_POTION("X2_XP_POTION", Currency.WOOD, 2, Currency.BERRY, 2, R.drawable.potion_xp) {
+    XP_POTION("x2 XP Potion", Currency.FISH, 8, Currency.BERRY, 2, R.drawable.potion_xp) {
         @Override
         public void use(Context context, UseTarget target) {
             if (context instanceof XpBoostable) {
@@ -80,61 +80,61 @@ public enum Items {
     },
 
 
-    LUMINA("LUMINA", Currency.BERRY, 2, Currency.BERRY, 1, R.drawable.holylight) {
+    LUMINA("Lumina", Currency.BERRY, 2, Currency.BERRY, 1, R.drawable.holylight) {
         @Override
         public void use(Context context, UseTarget target) {
             Toast.makeText(context, "Lumos cast!", Toast.LENGTH_SHORT).show();
         }
     },
-    PETRUS("PETRUS", Currency.WOOD, 3, Currency.WOOD, 1, R.drawable.thestone) {
+    PETRUS("Petrus", Currency.WOOD, 3, Currency.WOOD, 1, R.drawable.thestone) {
         @Override
         public void use(Context context, UseTarget target) {
             Toast.makeText(context, "Protectum cast!", Toast.LENGTH_SHORT).show();
         }
     },
-    AQUARA("AQUARA", Currency.FISH, 3, Currency.FISH, 1, R.drawable.watersplash) {
+    AQUARA("Aquara", Currency.FISH, 3, Currency.FISH, 1, R.drawable.watersplash) {
         @Override
         public void use(Context context, UseTarget target) {
             Toast.makeText(context, "Ignis cast!", Toast.LENGTH_SHORT).show();
         }
     },
-    VENTUS("VENTUS", Currency.BERRY, 4, Currency.BERRY, 2, R.drawable.hurricane) {
+    VENTUS("Ventus", Currency.BERRY, 4, Currency.BERRY, 2, R.drawable.hurricane) {
         @Override
         public void use(Context context, UseTarget target) {
             Toast.makeText(context, "Aquara cast!", Toast.LENGTH_SHORT).show();
         }
     },
-    IGNIS("IGNIS", Currency.WOOD, 4, Currency.WOOD, 2, R.drawable.firefinal) {
+    IGNIS("Ignis", Currency.WOOD, 4, Currency.WOOD, 2, R.drawable.firefinal) {
         @Override
         public void use(Context context, UseTarget target) {
             Toast.makeText(context, "Ventis cast!", Toast.LENGTH_SHORT).show();
         }
     },
-    LUMOS_PLUS("LUMOS_PLUS", Currency.BERRY, 5, Currency.BERRY, 2, R.drawable.wand) {
+    LUMOS_PLUS("Lumos+", Currency.BERRY, 5, Currency.BERRY, 2, R.drawable.wand) {
         @Override
         public void use(Context context, UseTarget target) {
             Toast.makeText(context, "Lumos+ cast!", Toast.LENGTH_SHORT).show();
         }
     },
-    PROTECTUM_PLUS("PROTECTUM_PLUS", Currency.WOOD, 5, Currency.WOOD, 2, R.drawable.wand) {
+    PROTECTUM_PLUS("Protectum+", Currency.WOOD, 5, Currency.WOOD, 2, R.drawable.wand) {
         @Override
         public void use(Context context, UseTarget target) {
             Toast.makeText(context, "Protectum+ cast!", Toast.LENGTH_SHORT).show();
         }
     },
-    IGNIS_PLUS("IGNIS_PLUS", Currency.FISH, 5, Currency.FISH, 2, R.drawable.wand) {
+    IGNIS_PLUS("Ignis+", Currency.FISH, 5, Currency.FISH, 2, R.drawable.wand) {
         @Override
         public void use(Context context, UseTarget target) {
             Toast.makeText(context, "Ignis+ cast!", Toast.LENGTH_SHORT).show();
         }
     },
-    AQUARA_PLUS("AQUARA_PLUS", Currency.BERRY, 6, Currency.BERRY, 3, R.drawable.wand) {
+    AQUARA_PLUS("Aquara+", Currency.BERRY, 6, Currency.BERRY, 3, R.drawable.wand) {
         @Override
         public void use(Context context, UseTarget target) {
             Toast.makeText(context, "Aquara+ cast!", Toast.LENGTH_SHORT).show();
         }
     },
-    VENTIS_PLUS("VENTIS_PLUS", Currency.WOOD, 6, Currency.WOOD, 3, R.drawable.wand) {
+    VENTIS_PLUS("Ventis+", Currency.WOOD, 6, Currency.WOOD, 3, R.drawable.wand) {
         @Override
         public void use(Context context, UseTarget target) {
             Toast.makeText(context, "Ventis+ cast!", Toast.LENGTH_SHORT).show();
@@ -223,5 +223,53 @@ public enum Items {
             if (item.name.equals(name)) return item;
         }
         return null;
+    }
+
+    public boolean isTool() {
+        return this == AXE || this == REINFORCED_AXE || this == SWORD || this == WAND;
+    }
+
+    public boolean isPotion() {
+        return this == TIME_POTION || this == RESOURCE_POTION || this == XP_POTION;
+    }
+
+    public boolean isSpell() {
+        return this == LUMINA || this == PETRUS || this == AQUARA || this == VENTUS ||
+                this == IGNIS || this == LUMOS_PLUS || this == PROTECTUM_PLUS ||
+                this == IGNIS_PLUS || this == AQUARA_PLUS || this == VENTIS_PLUS;
+    }
+
+    public int getForestWoodPower() {
+        switch (this) {
+            case AXE: return 5;
+            case REINFORCED_AXE: return 9;
+            case WAND: return 2;
+            case IGNIS:
+            case IGNIS_PLUS: return 4;
+            default: return 1;
+        }
+    }
+
+    public int getForestBerryPower() {
+        switch (this) {
+            case WAND: return 6;
+            case REINFORCED_AXE: return 4;
+            case AXE: return 3;
+            case LUMINA:
+            case LUMOS_PLUS: return 5;
+            default: return 1;
+        }
+    }
+
+    public int getMobDamage() {
+        switch (this) {
+            case SWORD: return 8;
+            case WAND: return 5;
+            case IGNIS: return 10;
+            case IGNIS_PLUS: return 15;
+            case AQUARA_PLUS: return 12;
+            case PROTECTUM_PLUS: return 6;
+            default: return 2;
+        }
     }
 }
