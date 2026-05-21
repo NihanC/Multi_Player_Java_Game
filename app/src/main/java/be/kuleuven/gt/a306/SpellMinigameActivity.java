@@ -100,21 +100,21 @@ public class SpellMinigameActivity extends AppCompatActivity {
 
             case 4:
                 switch (unlockedCount) {
-                    case 0: return new String[]{"Lumina", "Vepres", "Defensa"};
-                    case 1: return new String[]{"Flama", "Hebeo", "Ardora"};
-                    case 2: return new String[]{"Aquara", "Undina", "Sopor"};
+                    case 0: return new String[]{"Lumina", "Muralla", "Defensa"};
+                    case 1: return new String[]{"Flama", "Vitalia", "Ardora"};
+                    case 2: return new String[]{"Sombra", "Alba", "Eco"};
                     case 3: return new String[]{"Marina", "Ventus", "Aeris"};
-                    case 4: return new String[]{"Tego", "Animo", "Comforto"};
+                    case 4: return new String[]{"Escaneo", "Ánimo", "Faro"};
                 }
                 break;
 
             case 5:
                 switch (unlockedCount) {
                     case 0: return new String[]{"Curo", "Tempesta", "Custodio"};
-                    case 1: return new String[]{"Lenio", "Aperio", "Detecto"};
-                    case 2: return new String[]{"Nox", "Disolvo", "Exploro"};
-                    case 3: return new String[]{"Sanatio", "Auguro", "Falsifico"};
-                    case 4: return new String[]{"Placo", "Speculo", "Invento"};
+                    case 1: return new String[]{"Ascua", "Incendia", "Detecto"};
+                    case 2: return new String[]{"Marea", "Disolvo", "Exploro"};
+                    case 3: return new String[]{"Bruma", "Vendaval", "Falsifico"};
+                    case 4: return new String[]{"Placo", "Especulo", "Invento"};
                 }
                 break;
         }
