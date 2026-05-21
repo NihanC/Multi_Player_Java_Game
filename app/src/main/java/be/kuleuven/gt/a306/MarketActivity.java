@@ -109,7 +109,15 @@ public class MarketActivity extends AppCompatActivity{
         Button confirmSellButton = findViewById(R.id.confirmSellButton);
         Button backButton = findViewById(R.id.backButton);
 
-        potionStallButton.setOnClickListener(v -> openPotionShop()); //intentar canviar un sense la fletxa (explorar lambda expression)
+
+        //without lambda
+        potionStallButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openPotionShop();
+            }
+        });
+        //
         toolStallButton.setOnClickListener(v -> openToolShop());
         spellStallButton.setOnClickListener(v -> openSpellShop());
 
@@ -466,77 +474,6 @@ public class MarketActivity extends AppCompatActivity{
     }
 
     //sell (3)
-//    private void sellSelectedItem() {
-//        if (selectedSellItem == null) {
-//            messageText.setText("Select an item first.");
-//            return;
-//        }
-//
-//        int index = inventoryNames.indexOf(selectedSellItem);
-//
-//        if (index == -1) {
-//            messageText.setText("Item not found.");
-//            return;
-//        }
-//
-//        String soldItem = selectedSellItem;
-//        giveSellValue(soldItem);
-//
-//        db.updatePlayerCurrencies(currentUser, wood, berries, fish, new DataBaseService.VolleyCallback() {
-//            @Override
-//            public void onSuccess(boolean result) {
-//                db.removePlayerResource(currentUser, soldItem, new DataBaseService.VolleyCallback() {
-//                    @Override
-//                    public void onSuccess(boolean result) {
-//
-//                        db.deleteEmptyResources(new DataBaseService.VolleyCallback() {
-//                            @Override
-//                            public void onSuccess(boolean result) {}
-//
-//                            @Override
-//                            public void onFailure(String error) {}
-//                        });
-//                        InventoryManager.getInstance().removeItem(soldItem);
-//                        int currentQuantity = inventoryQuantities.get(index);
-//
-//                        if (currentQuantity > 1) {
-//                            inventoryQuantities.set(index, currentQuantity - 1);
-//                        } else {
-//                            inventoryNames.remove(index);
-//                            inventoryImages.remove(index);
-//                            inventoryQuantities.remove(index);
-//                        }
-//
-//                        int maxPage = inventoryNames.size() == 0 ? 0 : (inventoryNames.size() - 1) / ITEMS_PER_PAGE;
-//
-//                        if (inventoryPage > maxPage) {
-//                            inventoryPage = maxPage;
-//                        }
-//
-//                        selectedSellItem = null;
-//
-//                        sellSlot.removeAllViews();
-//                        sellValueText.setText("Select an item to sell");
-//
-//                        messageText.setText("Item sold!");
-//                        refreshMyInventoryGrid();
-//                        refreshUI();
-//                    }
-//
-//                    @Override
-//                    public void onFailure(String error) {
-//                        messageText.setText("Error removing item.");
-//                    }
-//                });
-//            }
-//
-//            @Override
-//            public void onFailure(String error) {
-//                messageText.setText("Error updating resources.");
-//            }
-//        });
-//    }
-    // Replace sellSelectedItem() — no old DB calls, just InventoryManager
     private void sellSelectedItem() {
         if (selectedSellItem == null) {
             messageText.setText("Select an item first.");
@@ -660,59 +597,6 @@ public class MarketActivity extends AppCompatActivity{
         messageText.setText("Stall cleaned! Click your stall to sell items.");
     }
 
-    //M
-
-    //    private void loadMarketData() {
-//        db.getPlayerCurrencies(currentUser, new DataBaseService.CurrencyCallback() {
-//            @Override
-//            public void onSuccess(int woodDb, int berryDb, int fishDb) {
-//                wood = woodDb;
-//                berries = berryDb;
-//                fish = fishDb;
-//                refreshUI();
-//            }
-//
-//            @Override
-//            public void onFailure(String error) {
-//                messageText.setText("Error loading currencies.");
-//            }
-//        });
-//
-//        db.getPlayerResources(currentUser, new DataBaseService.JSONCallback() {
-//            @Override
-//            public void onSuccess(JSONArray result) {
-//                try {
-//                    inventoryNames.clear();
-//                    inventoryImages.clear();
-//                    inventoryQuantities.clear();
-//
-//                    for (int i = 0; i < result.length(); i++) {
-//                        JSONObject obj = result.getJSONObject(i);
-//
-//                        String itemName = obj.getString("item_name");
-//                        int quantity = obj.getInt("quantity");
-//
-//                        inventoryNames.add(itemName);
-//                        inventoryImages.add(getImageForItem(itemName));
-//                        inventoryQuantities.add(quantity);
-//                    }
-//
-//                    inventoryPage = 0;
-//
-//                    refreshUI();
-//                } catch (Exception e) {
-//                    messageText.setText("Error reading inventory.");
-//                }
-//            }
-//
-//            @Override
-//            public void onFailure(String error) {
-//                messageText.setText("Error loading inventory.");
-//            }
-//        });
-//    }
-    //M
-// Replace loadMarketData() — keep currencies, ditch getPlayerResources
     private void loadMarketData() {
         db.getPlayerCurrencies(currentUser, new DataBaseService.CurrencyCallback() {
             @Override
