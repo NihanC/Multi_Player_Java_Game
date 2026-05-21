@@ -150,7 +150,6 @@ public class InventoryManager {
                         @Override public void onFailure(String error) {}
                     }
             );
-
             notifyChanged();
             return;
         }

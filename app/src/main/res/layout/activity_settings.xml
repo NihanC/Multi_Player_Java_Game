@@ -117,7 +117,6 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="32dp"
             android:lineSpacingMultiplier="1.5"
-            android:text="First minigame in the world is forest minigame. Forest Minigame: In the forest minigame, the "
             android:textColor="#CCCCCC"
             android:textSize="14sp" />
 
