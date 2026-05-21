@@ -68,13 +68,13 @@ public class PlayerHouse extends AppCompatActivity {
             startActivity(intent);
         });
 
-        //for now, I'll try the settings with the backpack
-        View ic_settings = findViewById(R.id.ic_settings);
-
-        ic_settings.setOnClickListener(v -> {
-            Intent intent = new Intent(this, SettingsActivity.class);
-            startActivity(intent);
-        });
+//        //for now, I'll try the settings with the backpack
+//        View ic_settings = findViewById(R.id.ic_settings);
+//
+//        ic_settings.setOnClickListener(v -> {
+//            Intent intent = new Intent(this, SettingsActivity.class);
+//            startActivity(intent);
+//        });
 
         findViewById(R.id.backpack).setOnClickListener(v ->
                 startActivity(new Intent(this, BackpackActivity.class))
