@@ -44,7 +44,7 @@
 
     </LinearLayout>
 
-    <!-- Main content row: left (inventory + postbox) and right (stats + send) -->
+    <!-- Main content row -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -124,155 +124,52 @@
 
         </LinearLayout>
 
-        <!-- Right column: stats + send -->
+        <!-- Right column: send panel only -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:orientation="vertical"
+            android:background="#D4A87A"
+            android:padding="16dp"
+            android:gravity="center"
             android:layout_marginStart="8dp">
 
-            <!-- Stats panel -->
-            <LinearLayout
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="send item"
+                android:textColor="#5C3A1E"
+                android:textStyle="bold"
+                android:textSize="16sp"
+                android:layout_marginBottom="12dp"/>
+
+            <FrameLayout
+                android:id="@+id/selectedItemSlot"
+                android:layout_width="70dp"
+                android:layout_height="70dp"
+                android:background="#BF8F65"
+                android:layout_marginBottom="16dp"/>
+
+            <Button
+                android:id="@+id/sendBtn"
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:background="#D4A87A"
-                android:padding="10dp"
-                android:layout_marginBottom="6dp">
+                android:layout_height="wrap_content"
+                android:text="send to friend!"
+                android:backgroundTint="#E8C49A"
+                android:textColor="#5C3A1E"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp"/>
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="some stats"
-                    android:textColor="#5C3A1E"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="6dp"/>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:layout_marginBottom="6dp">
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/ic_berries"
-                        android:scaleType="fitCenter"
-                        android:layout_marginEnd="4dp"
-                        android:contentDescription="Berries"/>
-                    <TextView
-                        android:layout_width="50dp"
-                        android:layout_height="wrap_content"
-                        android:text="berries"
-                        android:textColor="#5C3A1E"
-                        android:textSize="11sp"/>
-                    <ProgressBar
-                        android:id="@+id/stat1Bar"
-                        style="?android:attr/progressBarStyleHorizontal"
-                        android:layout_width="0dp"
-                        android:layout_height="12dp"
-                        android:layout_weight="1"
-                        android:progress="65"
-                        android:max="100"/>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:layout_marginBottom="6dp">
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/ic_wood"
-                        android:scaleType="fitCenter"
-                        android:layout_marginEnd="4dp"
-                        android:contentDescription="Wood"/>
-                    <TextView
-                        android:layout_width="50dp"
-                        android:layout_height="wrap_content"
-                        android:text="wood"
-                        android:textColor="#5C3A1E"
-                        android:textSize="11sp"/>
-                    <ProgressBar
-                        android:id="@+id/stat2Bar"
-                        style="?android:attr/progressBarStyleHorizontal"
-                        android:layout_width="0dp"
-                        android:layout_height="12dp"
-                        android:layout_weight="1"
-                        android:progress="50"
-                        android:max="100"/>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical">
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/ic_potion"
-                        android:scaleType="fitCenter"
-                        android:layout_marginEnd="4dp"
-                        android:contentDescription="Potion"/>
-                    <TextView
-                        android:layout_width="50dp"
-                        android:layout_height="wrap_content"
-                        android:text="potions"
-                        android:textColor="#5C3A1E"
-                        android:textSize="11sp"/>
-                    <ProgressBar
-                        android:id="@+id/stat3Bar"
-                        style="?android:attr/progressBarStyleHorizontal"
-                        android:layout_width="0dp"
-                        android:layout_height="12dp"
-                        android:layout_weight="1"
-                        android:progress="30"
-                        android:max="100"/>
-                </LinearLayout>
-
-            </LinearLayout>
-
-            <!-- Send panel -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:orientation="horizontal"
-                android:background="#D4A87A"
-                android:padding="10dp"
-                android:gravity="center_vertical">
-
-                <FrameLayout
-                    android:id="@+id/selectedItemSlot"
-                    android:layout_width="60dp"
-                    android:layout_height="60dp"
-                    android:background="#BF8F65"
-                    android:layout_marginEnd="8dp"/>
-
-                <ImageButton
-                    android:id="@+id/exitBtn"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:layout_marginEnd="8dp"
-                    android:background="#E8C49A"
-                    android:src="@android:drawable/ic_menu_close_clear_cancel"
-                    android:contentDescription="Exit"
-                    android:scaleType="fitCenter"
-                    android:padding="8dp"/>
-
-                <Button
-                    android:id="@+id/sendBtn"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="send to friend!"
-                    android:backgroundTint="#E8C49A"
-                    android:textColor="#5C3A1E"
-                    android:textStyle="bold"/>
-
-            </LinearLayout>
+            <ImageButton
+                android:id="@+id/exitBtn"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:background="#E8C49A"
+                android:src="@android:drawable/ic_menu_close_clear_cancel"
+                android:contentDescription="Exit"
+                android:scaleType="fitCenter"
+                android:padding="8dp"/>
 
         </LinearLayout>
 

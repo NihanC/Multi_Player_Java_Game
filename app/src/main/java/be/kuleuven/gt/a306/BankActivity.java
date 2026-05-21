@@ -15,7 +15,6 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 
 import be.kuleuven.gt.a306.helperclass.SessionManager;
-import android.widget.ProgressBar;
 
 public class BankActivity extends AppCompatActivity {
 
@@ -39,7 +38,6 @@ public class BankActivity extends AppCompatActivity {
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
         setContentView(R.layout.activity_bank);
 
-        // Get username from SessionManager
         SessionManager session = SessionManager.getInstance();
         if (session.getUsername() != null && !session.getUsername().isEmpty()) {
             currentUser = session.getUsername();
@@ -50,13 +48,9 @@ public class BankActivity extends AppCompatActivity {
         inventoryLayout = findViewById(R.id.inventorySlots);
         postBoxLayout = findViewById(R.id.postBoxSlots);
 
-        // Show XP from PlayerState
-        PlayerState state = PlayerState.getInstance();
-
         loadInventoryFromDatabase();
         loadPostBoxFromDatabase();
         loadFriendsFromDatabase();
-        loadPlayerStats();
 
         findViewById(R.id.exitBtn).setOnClickListener(v -> finish());
 
@@ -69,8 +63,6 @@ public class BankActivity extends AppCompatActivity {
         });
     }
 
-    //database
-
     private void loadInventoryFromDatabase() {
         DataBaseService db = new DataBaseService(this);
         inventoryItems.clear();
@@ -79,7 +71,11 @@ public class BankActivity extends AppCompatActivity {
         db.getPlayerCurrencies(currentUser, new DataBaseService.CurrencyCallback() {
             @Override
             public void onSuccess(int wood, int berry, int fish) {
-                // Add currencies with quantities
+                SessionManager session = SessionManager.getInstance();
+                session.setWood(wood);
+                session.setBerry(berry);
+                session.setFish(fish);
+
                 if (wood > 0) {
                     inventoryItemNames.add("Wood x" + wood);
                     inventoryItems.add(R.drawable.ic_wood);
@@ -93,7 +89,6 @@ public class BankActivity extends AppCompatActivity {
                     inventoryItems.add(R.drawable.ic_fish1);
                 }
 
-                // Load items from PlayerResource
                 db.getPlayerResources(currentUser, new DataBaseService.JSONCallback() {
                     @Override
                     public void onSuccess(JSONArray items) {
@@ -181,8 +176,6 @@ public class BankActivity extends AppCompatActivity {
         });
     }
 
-    //inventory methods
-
     private void refreshInventory() {
         inventoryLayout.removeAllViews();
         for (int i = 0; i < 7; i++) {
@@ -192,7 +185,6 @@ public class BankActivity extends AppCompatActivity {
                 String itemName = inventoryItemNames.get(i);
                 slot.addView(createImageView(imageRes));
 
-                // Add quantity badge
                 if (itemName.contains(" x")) {
                     TextView badge = new TextView(this);
                     FrameLayout.LayoutParams badgeParams = new FrameLayout.LayoutParams(
@@ -224,7 +216,7 @@ public class BankActivity extends AppCompatActivity {
             clearSendSlot();
         } else {
             selectedSlotFrame = slot;
-            selectedItem = itemName.contains(" x") ? itemName.split(" x")[0] : itemName;//removes the quantity part
+            selectedItem = itemName.contains(" x") ? itemName.split(" x")[0] : itemName;
             slot.setBackgroundColor(0xFF5C3A1E);
             FrameLayout sendSlot = findViewById(R.id.selectedItemSlot);
             sendSlot.removeAllViews();
@@ -233,7 +225,6 @@ public class BankActivity extends AppCompatActivity {
         }
     }
 
-    //post box methods
     private void refreshPostBox() {
         postBoxLayout.removeAllViews();
         for (int i = 0; i < 7; i++) {
@@ -277,7 +268,6 @@ public class BankActivity extends AppCompatActivity {
                     db.collectItem(itemId, new DataBaseService.VolleyCallback() {
                         @Override
                         public void onSuccess(boolean result) {
-                            // Update currencies in database
                             SessionManager session = SessionManager.getInstance();
                             if (itemName.equalsIgnoreCase("fish")) session.setFish(session.getFish() + 1);
                             else if (itemName.equalsIgnoreCase("wood")) session.setWood(session.getWood() + 1);
@@ -309,8 +299,6 @@ public class BankActivity extends AppCompatActivity {
                 .show();
     }
 
-    //friend selector
-
     private void showFriendSelector() {
         if (friends.length == 0) {
             Toast.makeText(this, "No friends found!", Toast.LENGTH_SHORT).show();
@@ -321,15 +309,15 @@ public class BankActivity extends AppCompatActivity {
                 .setItems(friends, (dialog, which) -> {
                     String friendName = friends[which];
                     DataBaseService db = new DataBaseService(this);
-                    db.sendItem(currentUser, friendName, selectedItem, 1, new DataBaseService.VolleyCallback() {
+                    final String itemToSend = selectedItem;
+                    db.sendItem(currentUser, friendName, itemToSend, 1, new DataBaseService.VolleyCallback() {
                         @Override
                         public void onSuccess(boolean result) {
-                            Toast.makeText(BankActivity.this, selectedItem + " sent to " + friendName + "! 🎉", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(BankActivity.this, itemToSend + " sent to " + friendName + "! 🎉", Toast.LENGTH_SHORT).show();
                             clearSendSlot();
 
-                            // Decrease quantity in database
                             SessionManager session = SessionManager.getInstance();
-                            String itemLower = selectedItem.toLowerCase();
+                            String itemLower = itemToSend.toLowerCase();
 
                             if (itemLower.equals("wood")) {
                                 session.setWood(session.getWood() - 1);
@@ -350,8 +338,7 @@ public class BankActivity extends AppCompatActivity {
                                     @Override public void onFailure(String e) {}
                                 });
                             } else {
-                                // For items like Axe, Potions etc.
-                                db.removePlayerResource(currentUser, selectedItem, new DataBaseService.VolleyCallback() {
+                                db.removePlayerResource(currentUser, itemToSend, new DataBaseService.VolleyCallback() {
                                     @Override public void onSuccess(boolean r) { loadInventoryFromDatabase(); }
                                     @Override public void onFailure(String e) {}
                                 });
@@ -366,8 +353,6 @@ public class BankActivity extends AppCompatActivity {
                 .setNegativeButton("Cancel", null)
                 .show();
     }
-
-    //helper methods
 
     private int getImageForItem(String name) {
         if (name == null) return R.drawable.ic_settings;
@@ -421,27 +406,5 @@ public class BankActivity extends AppCompatActivity {
 
     private int dpToPx(int dp) {
         return (int) (dp * getResources().getDisplayMetrics().density);
-    }
-    private void loadPlayerStats() {
-        DataBaseService db = new DataBaseService(this);
-        db.getPlayerCurrencies(currentUser, new DataBaseService.CurrencyCallback() {
-            @Override
-            public void onSuccess(int wood, int berry, int fish) {
-                SessionManager session = SessionManager.getInstance();
-                session.setWood(wood);
-                session.setBerry(berry);
-                session.setFish(fish);
-
-                ProgressBar stat1Bar = findViewById(R.id.stat1Bar);
-                ProgressBar stat2Bar = findViewById(R.id.stat2Bar);
-                ProgressBar stat3Bar = findViewById(R.id.stat3Bar);
-
-                if (stat1Bar != null) stat1Bar.setProgress(Math.min(berry, 100));
-                if (stat2Bar != null) stat2Bar.setProgress(Math.min(wood, 100));
-                if (stat3Bar != null) stat3Bar.setProgress(Math.min(fish, 100));
-            }
-            @Override
-            public void onFailure(String error) {}
-        });
     }
 }

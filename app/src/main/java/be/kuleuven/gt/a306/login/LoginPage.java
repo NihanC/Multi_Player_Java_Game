@@ -26,7 +26,6 @@ public class LoginPage extends AppCompatActivity {
     private EditText passwordField;
     private Button loginButton;
     private Button notSignedInButton;
-    private Button cheatButton;
     private DataBaseService db;
 
     @Override
@@ -40,14 +39,9 @@ public class LoginPage extends AppCompatActivity {
         passwordField = findViewById(R.id.passwordField);
         loginButton = findViewById(R.id.loginButton);
         notSignedInButton = findViewById(R.id.notSignedInButton);
-        cheatButton = findViewById(R.id.cheatButton);
 
         loginButton.setOnClickListener(v -> handleLogin());
         notSignedInButton.setOnClickListener(v -> goToNewUserPage());
-        cheatButton.setOnClickListener(v -> {
-            PlayerState.getInstance().login("dev", 0);
-            goToVillageActivity();
-        });
     }
 
     private void handleLogin() {
