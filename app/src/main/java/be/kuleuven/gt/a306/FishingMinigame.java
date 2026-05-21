@@ -178,6 +178,9 @@ public class FishingMinigame extends AppCompatActivity implements ResourceBoosta
                 updateUI();
 
                 if (checkAndClearMatches()) {
+                    score+=1;
+                    fishEarned += 1;
+                    saveFishToDatabase(1);
                     // chain reaction — keep clearing until no more matches
                     while (checkAndClearMatches()) {}
                 } else {
@@ -236,21 +239,12 @@ public class FishingMinigame extends AppCompatActivity implements ResourceBoosta
         }
 
         if (found) {
-            int matchCount = 0;
-            for (int row = 0; row < GRID_SIZE; row++) {
-                for (int col = 0; col < GRID_SIZE; col++) {
-                    if (toRemove[row][col]) matchCount++;
-                }
-            }
-            score += matchCount * 10;
-            int newFish = matchCount / 3;
-            fishEarned += newFish;
 
             dropTiles(toRemove);
             renderGrid();
             updateUI();
 
-            if (newFish > 0) saveFishToDatabase(newFish);
+
         }
 
         return found;
@@ -281,7 +275,6 @@ public class FishingMinigame extends AppCompatActivity implements ResourceBoosta
                 currentXp
         );
 
-        state.addXp(Action.CATCH_FISH.getXpReward() * fishToSave);
 
         SessionManager session = SessionManager.getInstance();
         session.setFish(session.getFish() + fishToSave);
