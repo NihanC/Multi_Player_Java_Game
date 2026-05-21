@@ -243,10 +243,12 @@ public enum Items {
         switch (this) {
             case AXE: return 5;
             case REINFORCED_AXE: return 9;
-            case WAND: return 2;
+            case WAND: return 3;
             case IGNIS: return 3;
             case IGNIS_PLUS: return 4;
-            default: return 1;
+            case PETRUS: return 3;
+            case AQUARA: return 3;
+            default: return 2;
         }
     }
 
@@ -255,9 +257,13 @@ public enum Items {
             case WAND: return 6;
             case REINFORCED_AXE: return 4;
             case AXE: return 3;
-            case LUMINA: return 2;
+            case LUMINA: return 3;
             case LUMINA_PLUS: return 4;
-            default: return 1;
+            case VENTUS: return 3;
+            case VENTUS_PLUS: return 4;
+            case AQUARA: return 3;
+            case PETRUS: return 4;
+            default: return 2;
         }
     }
 
