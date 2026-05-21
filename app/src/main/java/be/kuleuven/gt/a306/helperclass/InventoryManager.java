@@ -28,7 +28,7 @@ public class InventoryManager {
         return instance;
     }
 
-//listeneers
+    //listeneers
     public interface OnInventoryChangedListener {
         void onInventoryChanged();
     }
@@ -123,7 +123,7 @@ public class InventoryManager {
         });
     }
 
-        // ── Sync ───────────────────────────────────────────────────────────────
+    // ── Sync ───────────────────────────────────────────────────────────────
 
     /**
      * Persists a single slot to the DB.
@@ -141,6 +141,16 @@ public class InventoryManager {
         InventorySlot slot = inventory.getBackpackSlot(slotIndex);
 
         if (slot == null || slot.isEmpty()) {
+            db.deleteInventorySlot(
+                    playerId,
+                    false,
+                    slotIndex,
+                    new DataBaseService.VolleyCallback() {
+                        @Override public void onSuccess(boolean result) {}
+                        @Override public void onFailure(String error) {}
+                    }
+            );
+            notifyChanged();
             return;
         }
 
@@ -150,11 +160,8 @@ public class InventoryManager {
                 slot.getQuantity(),
                 slotIndex,
                 new DataBaseService.VolleyCallback() {
-                    @Override
-                    public void onSuccess(boolean result) {}
-
-                    @Override
-                    public void onFailure(String error) {}
+                    @Override public void onSuccess(boolean result) {}
+                    @Override public void onFailure(String error) {}
                 }
         );
 
@@ -167,7 +174,7 @@ public class InventoryManager {
     public void syncAllToDB() {
         if (db == null) return;
 
-        for (int i = 0; i < 15; i++) {
+        for (int i = 0; i < 12; i++) {
             syncSlotToDB(i, false);
         }
     }

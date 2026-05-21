@@ -23,7 +23,7 @@ import be.kuleuven.gt.a306.Enums.Items;
 public class BackpackActivity extends AppCompatActivity {
 
     private final SlotView[] hotbarViews   = new SlotView[4];
-    private final SlotView[] backpackViews = new SlotView[15];
+    private final SlotView[] backpackViews = new SlotView[12];
 
     private static final int NONE = -1;
 
@@ -41,7 +41,7 @@ public class BackpackActivity extends AppCompatActivity {
     private static final int[] BACKPACK_IDS = {
             R.id.bSlot0, R.id.bSlot1, R.id.bSlot2, R.id.bSlot3, R.id.bSlot4,
             R.id.bSlot5, R.id.bSlot6, R.id.bSlot7, R.id.bSlot8, R.id.bSlot9,
-            R.id.bSlot10, R.id.bSlot11, R.id.bSlot12, R.id.bSlot13, R.id.bSlot14
+            R.id.bSlot10, R.id.bSlot11
     };
 
     private TextView     swapHint;
@@ -59,7 +59,7 @@ public class BackpackActivity extends AppCompatActivity {
         findViewById(R.id.cancelSwapButton).setOnClickListener(v -> clearPending());
 
         for (int i = 0; i < 4;  i++) hotbarViews[i]  = new SlotView(findViewById(HOTBAR_IDS[i]));
-        for (int i = 0; i < 15; i++) backpackViews[i] = new SlotView(findViewById(BACKPACK_IDS[i]));
+        for (int i = 0; i < 12; i++) backpackViews[i] = new SlotView(findViewById(BACKPACK_IDS[i]));
 
         // Guarantee the DB connection is alive regardless of how we got here
         InventoryManager.getInstance().ensureDb(this);
@@ -78,7 +78,7 @@ public class BackpackActivity extends AppCompatActivity {
         InventorySlot[] backpack = inv.getBackpack();
 
         for (int i = 0; i < 4;  i++) hotbarViews[i].bind(safeGet(hotbar,   i));
-        for (int i = 0; i < 15; i++) backpackViews[i].bind(safeGet(backpack, i));
+        for (int i = 0; i < 12; i++) backpackViews[i].bind(safeGet(backpack, i));
     }
 
     // ── Click wiring ───────────────────────────────────────────────────────
@@ -95,7 +95,7 @@ public class BackpackActivity extends AppCompatActivity {
             });
         }
 
-        for (int i = 0; i < 15; i++) {
+        for (int i = 0; i < 12; i++) {
             final int idx = i;
 
             backpackViews[i].getRoot().setOnClickListener(v -> onBackpackTap(idx));

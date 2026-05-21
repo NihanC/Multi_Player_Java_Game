@@ -6,7 +6,7 @@ import be.kuleuven.gt.a306.Enums.Items;
 
 public class PlayerInventory {
     private static final int HOTBAR_SIZE   = 4;
-    private static final int BACKPACK_SIZE = 15;
+    private static final int BACKPACK_SIZE = 12;
 
 
     private final InventorySlot[] hotbar;

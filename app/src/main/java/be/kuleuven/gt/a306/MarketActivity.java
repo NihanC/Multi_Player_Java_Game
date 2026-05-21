@@ -308,9 +308,8 @@ public class MarketActivity extends AppCompatActivity{
                         new InventoryManager.AddItemCallback() {
                             @Override
                             public void onSuccess(boolean wentToHotbar) {
-                                addOrIncreaseLocalItem(item);
+                                loadInventoryFromInventoryManager();
                                 messageText.setText("Bought: " + item.getName());
-                                InventoryManager.getInstance().syncAllToDB();
                                 refreshUI();
                             }
 
@@ -663,7 +662,7 @@ public class MarketActivity extends AppCompatActivity{
 
     //M
 
-//    private void loadMarketData() {
+    //    private void loadMarketData() {
 //        db.getPlayerCurrencies(currentUser, new DataBaseService.CurrencyCallback() {
 //            @Override
 //            public void onSuccess(int woodDb, int berryDb, int fishDb) {
@@ -714,24 +713,24 @@ public class MarketActivity extends AppCompatActivity{
 //    }
     //M
 // Replace loadMarketData() — keep currencies, ditch getPlayerResources
-private void loadMarketData() {
-    db.getPlayerCurrencies(currentUser, new DataBaseService.CurrencyCallback() {
-        @Override
-        public void onSuccess(int woodDb, int berryDb, int fishDb) {
-            wood = woodDb;
-            berries = berryDb;
-            fish = fishDb;
-            refreshUI();
-        }
-        @Override
-        public void onFailure(String error) {
-            messageText.setText("Error loading currencies.");
-        }
-    });
+    private void loadMarketData() {
+        db.getPlayerCurrencies(currentUser, new DataBaseService.CurrencyCallback() {
+            @Override
+            public void onSuccess(int woodDb, int berryDb, int fishDb) {
+                wood = woodDb;
+                berries = berryDb;
+                fish = fishDb;
+                refreshUI();
+            }
+            @Override
+            public void onFailure(String error) {
+                messageText.setText("Error loading currencies.");
+            }
+        });
 
-    // Load inventory from InventoryManager (slot-based), not from old PlayerResource table
-    loadInventoryFromInventoryManager();
-}
+        // Load inventory from InventoryManager (slot-based), not from old PlayerResource table
+        loadInventoryFromInventoryManager();
+    }
 
     // New helper — rebuilds local display lists from InventoryManager's in-memory state
     private void loadInventoryFromInventoryManager() {
@@ -742,12 +741,10 @@ private void loadMarketData() {
         PlayerInventory inv = InventoryManager.getInstance().getInventory();
         if (inv == null) return;
 
-        // Merge hotbar + backpack into the display lists
-        for (InventorySlot slot : inv.getHotbar()) {
-            if (slot != null && !slot.isEmpty()) addToLocalList(slot);
-        }
         for (InventorySlot slot : inv.getBackpack()) {
-            if (slot != null && !slot.isEmpty()) addToLocalList(slot);
+            if (slot != null && !slot.isEmpty()) {
+                addToLocalList(slot);
+            }
         }
 
         inventoryPage = 0;
