@@ -81,8 +81,6 @@ public class MarketActivity extends AppCompatActivity{
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
         setContentView(R.layout.activity_market);
 
-
-
         messageText = findViewById(R.id.messageText);
         inventoryPanel = findViewById(R.id.inventoryPanel);
 
