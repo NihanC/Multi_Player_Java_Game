@@ -28,7 +28,7 @@ public class InventoryManager {
         return instance;
     }
 
-//listeneers
+    //listeneers
     public interface OnInventoryChangedListener {
         void onInventoryChanged();
     }
@@ -123,14 +123,14 @@ public class InventoryManager {
         });
     }
 
-        // ── Sync ───────────────────────────────────────────────────────────────
+    // ── Sync ───────────────────────────────────────────────────────────────
 
     /**
      * Persists a single slot to the DB.
      * Safe to call even if db is null — logs a warning instead of crashing.
      */
     public void syncSlotToDB(int slotIndex, boolean isHotbar) {
-        if (isHotbar) return; // hotbar NO es guarda
+        if (isHotbar) return;
 
         if (db == null) {
             Log.e(TAG, "syncSlotToDB called but db is null");
@@ -141,6 +141,17 @@ public class InventoryManager {
         InventorySlot slot = inventory.getBackpackSlot(slotIndex);
 
         if (slot == null || slot.isEmpty()) {
+            db.deleteInventorySlot(
+                    playerId,
+                    false,
+                    slotIndex,
+                    new DataBaseService.VolleyCallback() {
+                        @Override public void onSuccess(boolean result) {}
+                        @Override public void onFailure(String error) {}
+                    }
+            );
+
+            notifyChanged();
             return;
         }
 
@@ -150,11 +161,8 @@ public class InventoryManager {
                 slot.getQuantity(),
                 slotIndex,
                 new DataBaseService.VolleyCallback() {
-                    @Override
-                    public void onSuccess(boolean result) {}
-
-                    @Override
-                    public void onFailure(String error) {}
+                    @Override public void onSuccess(boolean result) {}
+                    @Override public void onFailure(String error) {}
                 }
         );
 
@@ -167,7 +175,7 @@ public class InventoryManager {
     public void syncAllToDB() {
         if (db == null) return;
 
-        for (int i = 0; i < 15; i++) {
+        for (int i = 0; i < 12; i++) {
             syncSlotToDB(i, false);
         }
     }
@@ -259,9 +267,8 @@ public class InventoryManager {
             InventorySlot hotbarSlot = inventory.getHotbarSlot(i);
 
             if (hotbarSlot == null || hotbarSlot.isEmpty()) {
-                inventory.moveFromBackpackToHotbar(
-                        backpackIndex,
-                        i,
+                inventory.getHotbar()[i] = new InventorySlot(
+                        backpackSlot.getItem(),
                         backpackSlot.getQuantity()
                 );
 
@@ -277,35 +284,58 @@ public class InventoryManager {
     }
 
     public boolean removeItem(String itemName) {
-        InventorySlot[] hotbar   = inventory.getHotbar();
         InventorySlot[] backpack = inventory.getBackpack();
 
-        // Search hotbar first
-        for (int i = 0; i < hotbar.length; i++) {
-            if (hotbar[i] != null && !hotbar[i].isEmpty()
-                    && hotbar[i].getItem().getName().equals(itemName)) {
-                int remaining = hotbar[i].getQuantity() - 1;
-                if (remaining <= 0) hotbar[i].clear();
-                else hotbar[i].setQuantity(remaining);
-                syncSlotToDB(i, true);
-                return true;
-            }
-        }
-
-        // Then backpack
         for (int i = 0; i < backpack.length; i++) {
             if (backpack[i] != null && !backpack[i].isEmpty()
                     && backpack[i].getItem().getName().equals(itemName)) {
+
+                Items item = backpack[i].getItem();
+
                 int remaining = backpack[i].getQuantity() - 1;
-                if (remaining <= 0) backpack[i].clear();
-                else backpack[i].setQuantity(remaining);
+
+                if (remaining <= 0) {
+                    backpack[i].clear();
+                } else {
+                    backpack[i].setQuantity(remaining);
+                }
+
                 syncSlotToDB(i, false);
+                refreshHotbarFromBackpack(itemName);
+
+                notifyChanged();
                 return true;
             }
         }
 
-        Log.w(TAG, "removeItem: '" + itemName + "' not found in hotbar or backpack");
+        Log.w(TAG, "removeItem: '" + itemName + "' not found in backpack");
         return false;
+    }
+
+    private void refreshHotbarFromBackpack(String itemName) {
+        Items foundItem = null;
+        int quantity = 0;
+
+        for (InventorySlot slot : inventory.getBackpack()) {
+            if (slot != null && !slot.isEmpty()
+                    && slot.getItem().getName().equals(itemName)) {
+                foundItem = slot.getItem();
+                quantity = slot.getQuantity();
+                break;
+            }
+        }
+
+        for (InventorySlot hotbarSlot : inventory.getHotbar()) {
+            if (hotbarSlot != null && !hotbarSlot.isEmpty()
+                    && hotbarSlot.getItem().getName().equals(itemName)) {
+
+                if (foundItem == null || quantity <= 0) {
+                    hotbarSlot.clear();
+                } else {
+                    hotbarSlot.setQuantity(quantity);
+                }
+            }
+        }
     }
 
     public PlayerInventory getInventory() { return inventory; }

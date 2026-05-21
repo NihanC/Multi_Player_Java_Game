@@ -91,6 +91,10 @@ public class FishingMinigame extends AppCompatActivity implements ResourceBoosta
                 wood = woodDb;
                 berries = berryDb;
                 fish = fishDb;
+
+                PlayerState.getInstance().setWood(woodDb);
+                PlayerState.getInstance().setBerry(berryDb);
+                PlayerState.getInstance().setFish(fishDb);
             }
             @Override
             public void onFailure(String error) {
@@ -276,16 +280,19 @@ public class FishingMinigame extends AppCompatActivity implements ResourceBoosta
         );
 
 
-        SessionManager session = SessionManager.getInstance();
-        session.setFish(session.getFish() + fishToSave);
+        fish += fishToSave;
+
+        PlayerState.getInstance().setWood(wood);
+        PlayerState.getInstance().setBerry(berries);
+        PlayerState.getInstance().setFish(fish);
 
         DataBaseService db = new DataBaseService(this);
 
         db.updatePlayerCurrencies(
-                session.getUsername(),
-                session.getWood(),
-                session.getBerry(),
-                session.getFish(),
+                currentUser,
+                wood,
+                berries,
+                fish,
                 new DataBaseService.VolleyCallback() {
                     @Override
                     public void onSuccess(boolean r) {

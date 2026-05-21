@@ -162,6 +162,10 @@ public class ForestMinigame extends AppCompatActivity {
                 wood = woodDb;
                 berries = berryDb;
                 fish = fishDb;
+
+                PlayerState.getInstance().setWood(woodDb);
+                PlayerState.getInstance().setBerry(berryDb);
+                PlayerState.getInstance().setFish(fishDb);
             }
 
             @Override
@@ -181,6 +185,9 @@ public class ForestMinigame extends AppCompatActivity {
         }
 
         wood += amount;
+        PlayerState.getInstance().setWood(wood);
+        PlayerState.getInstance().setBerry(berries);
+        PlayerState.getInstance().setFish(fish);
         PlayerState.getInstance().addXp(5);
 
         int finalAmount = amount;
@@ -219,6 +226,9 @@ public class ForestMinigame extends AppCompatActivity {
         }
 
         berries += amount;
+        PlayerState.getInstance().setWood(wood);
+        PlayerState.getInstance().setBerry(berries);
+        PlayerState.getInstance().setFish(fish);
         PlayerState.getInstance().addXp(5);
 
         int finalAmount = amount;

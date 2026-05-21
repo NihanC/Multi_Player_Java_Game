@@ -37,7 +37,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerInParent="true"
-            android:text="backpack"
+            android:text="Backpack"
             android:textSize="20sp"
             android:textStyle="bold"
             android:textColor="#3B1F0A"
@@ -70,7 +70,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="hotbar  (4 slots)"
+                    android:text="Hotbar  (4 slots)"
                     android:textSize="12sp"
                     android:textStyle="bold"
                     android:textColor="#3B1F0A"
@@ -114,7 +114,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="backpack  (15 slots)"
+                    android:text="Backpack  (12 slots)"
                     android:textSize="12sp"
                     android:textStyle="bold"
                     android:textColor="#3B1F0A"
@@ -133,7 +133,6 @@
                     <include android:id="@+id/bSlot3" layout="@layout/item_slot" />
                     <include android:id="@+id/bSlot4" layout="@layout/item_slot" />
                     <include android:id="@+id/bSlot5" layout="@layout/item_slot" />
-                    <include android:id="@+id/bSlot6" layout="@layout/item_slot" />
 
                 </LinearLayout>
 
@@ -143,14 +142,13 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal">
 
+                    <include android:id="@+id/bSlot6" layout="@layout/item_slot" />
                     <include android:id="@+id/bSlot7" layout="@layout/item_slot" />
                     <include android:id="@+id/bSlot8" layout="@layout/item_slot" />
                     <include android:id="@+id/bSlot9" layout="@layout/item_slot" />
                     <include android:id="@+id/bSlot10" layout="@layout/item_slot" />
                     <include android:id="@+id/bSlot11" layout="@layout/item_slot" />
-                    <include android:id="@+id/bSlot12" layout="@layout/item_slot" />
-                    <include android:id="@+id/bSlot13" layout="@layout/item_slot" />
-                    <include android:id="@+id/bSlot14" layout="@layout/item_slot" />
+
 
                 </LinearLayout>
 

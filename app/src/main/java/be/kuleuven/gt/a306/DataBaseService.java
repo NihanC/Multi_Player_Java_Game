@@ -631,5 +631,54 @@ public class DataBaseService {
 
         requestQueue.add(request);
     }
+
+    public interface IntCallback {
+        void onSuccess(int value);
+        void onFailure(String error);
+    }
+
+    public void getSpellUnlockCount(int playerId, int level, IntCallback callback) {
+        String url = BASE_URL + "getSpellUnlockCount/" + playerId + "/" + level;
+
+        StringRequest request = new StringRequest(
+                Request.Method.GET,
+                url,
+                response -> {
+                    try {
+                        JSONArray array = new JSONArray(response);
+
+                        if (array.length() == 0) {
+                            callback.onSuccess(0);
+                            return;
+                        }
+
+                        JSONObject obj = array.getJSONObject(0);
+                        callback.onSuccess(obj.getInt("unlocked_count"));
+
+                    } catch (Exception e) {
+                        callback.onFailure(e.toString());
+                    }
+                },
+                error -> callback.onFailure(error.toString())
+        );
+
+        requestQueue.add(request);
+    }
+
+    public void saveSpellUnlockCount(int playerId, int level, int unlockedCount, VolleyCallback callback) {
+        String url = BASE_URL + "saveSpellUnlockCount/"
+                + playerId + "/"
+                + level + "/"
+                + unlockedCount;
+
+        StringRequest request = new StringRequest(
+                Request.Method.GET,
+                url,
+                response -> callback.onSuccess(true),
+                error -> callback.onFailure(error.toString())
+        );
+
+        requestQueue.add(request);
+    }
 }
 
