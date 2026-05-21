@@ -16,8 +16,10 @@ import be.kuleuven.gt.a306.helperclass.HotbarManager;
 import be.kuleuven.gt.a306.helperclass.InventoryManager;
 import be.kuleuven.gt.a306.helperclass.PlayerInventory;
 import be.kuleuven.gt.a306.helperclass.SessionManager;
+import be.kuleuven.gt.a306.helperclass.ResourceBoostable;
+import be.kuleuven.gt.a306.Enums.Items;
 
-public class FishingMinigame extends AppCompatActivity {
+public class FishingMinigame extends AppCompatActivity implements ResourceBoostable {
 
     private static final int GRID_SIZE = 6;
     private static final int[] FISH_IMAGES = {
@@ -158,6 +160,11 @@ public class FishingMinigame extends AppCompatActivity {
     }
 
     private void onTileClicked(int row, int col) {
+        Items selectedItem = hotbarManager.getSelectedItem();
+        if (selectedItem != null && selectedItem.isPotion()) {
+            hotbarManager.onWorldTap(0, 0, null);
+            return;
+        }
         if (moves <= 0) return;
 
         if (selectedRow == -1) {
@@ -171,7 +178,8 @@ public class FishingMinigame extends AppCompatActivity {
                 updateUI();
 
                 if (checkAndClearMatches()) {
-                    // matches found!
+                    // chain reaction — keep clearing until no more matches
+                    while (checkAndClearMatches()) {}
                 } else {
                     swapTiles(selectedRow, selectedCol, row, col);
                     Toast.makeText(this, "No match! Try again", Toast.LENGTH_SHORT).show();
@@ -318,6 +326,12 @@ public class FishingMinigame extends AppCompatActivity {
                 "Game Over! Score: " + score + " | Fish: " + fishEarned,
                 Toast.LENGTH_LONG).show();
         findViewById(R.id.exitBtn).setEnabled(true);
+    }
+    @Override
+    public void applyResourceMultiplier(double multiplier) {
+        moves += 5;
+        updateUI();
+        Toast.makeText(this, "+5 moves added!", Toast.LENGTH_SHORT).show();
     }
 
     @Override
