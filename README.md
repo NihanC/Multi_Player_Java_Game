@@ -8,9 +8,9 @@ Login credentials you can use to log in:
     
 When creating an account, username needs to be varchar(50) and password should be a 4 digit number. Don't worry for added security, the password is later stored as a hash in the database ;). User test1 and test2 are newly created accounts for testing. Usernames are not case sensitive.
 
-It is recommended to use the app in light mode, otherwise texts will not be as visible.
+When playing our game, there are a few things to note:
+Use the app in light mode, otherwise texts will not be as visible due to insufficient contrast with the background.
+The app is run in lanndscape mode! So be sure to turn your device or set the emulator to landscape.
 
-Important: Our app is run in lanndscape mode!
-
-This app uses android version Panda 2.
+To create this app, we used android version Panda 2.
 
