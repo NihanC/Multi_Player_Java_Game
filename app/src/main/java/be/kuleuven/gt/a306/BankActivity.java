@@ -88,28 +88,7 @@ public class BankActivity extends AppCompatActivity {
                     inventoryItemNames.add("Fish x" + fish);
                     inventoryItems.add(R.drawable.ic_fish1);
                 }
-
-                db.getPlayerResources(currentUser, new DataBaseService.JSONCallback() {
-                    @Override
-                    public void onSuccess(JSONArray items) {
-                        try {
-                            for (int i = 0; i < items.length(); i++) {
-                                JSONObject obj = items.getJSONObject(i);
-                                String name = obj.getString("item_name");
-                                int qty = obj.getInt("quantity");
-                                inventoryItemNames.add(name + " x" + qty);
-                                inventoryItems.add(getImageForItem(name));
-                            }
-                            refreshInventory();
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                        }
-                    }
-                    @Override
-                    public void onFailure(String error) {
-                        refreshInventory();
-                    }
-                });
+                refreshInventory();
             }
             @Override
             public void onFailure(String error) {
@@ -361,16 +340,6 @@ public class BankActivity extends AppCompatActivity {
             case "berries": return R.drawable.ic_berries;
             case "wood": return R.drawable.ic_wood;
             case "fish": return R.drawable.ic_fish1;
-            case "axe": return R.drawable.axefinal;
-            case "reinforced axe": return R.drawable.betteraxe;
-            case "sword": return R.drawable.sword;
-            case "wand": return R.drawable.wand;
-            case "time potion": return R.drawable.ic_potion;
-            case "x2 resource potion": return R.drawable.potion_resources;
-            case "x2 xp potion": return R.drawable.potion_xp;
-            case "flower seed":
-            case "magic seed":
-            case "tree seed": return R.drawable.ic_settings;
             default: return R.drawable.ic_settings;
         }
     }

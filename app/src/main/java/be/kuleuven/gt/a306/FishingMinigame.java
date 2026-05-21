@@ -278,6 +278,7 @@ public class FishingMinigame extends AppCompatActivity implements ResourceBoosta
                 Action.CATCH_FISH,
                 currentXp
         );
+        state.addXp(Action.CATCH_FISH.getXpReward() * fishToSave);
 
 
         fish += fishToSave;
