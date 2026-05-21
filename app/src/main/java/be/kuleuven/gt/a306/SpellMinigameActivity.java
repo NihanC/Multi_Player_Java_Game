@@ -110,7 +110,7 @@ public class SpellMinigameActivity extends AppCompatActivity {
 
             case 5:
                 switch (unlockedCount) {
-                    case 0: return new String[]{"Curo", "Tempesta", "Custodio"};
+                    case 0: return new String[]{"Sanaria", "Tempesta", "Custodio"};
                     case 1: return new String[]{"Ascua", "Incendia", "Detecto"};
                     case 2: return new String[]{"Marea", "Disolvo", "Exploro"};
                     case 3: return new String[]{"Bruma", "Vendaval", "Falsifico"};
