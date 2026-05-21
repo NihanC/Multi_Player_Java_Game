@@ -33,7 +33,7 @@ public class FishingMinigame extends AppCompatActivity implements ResourceBoosta
     private int selectedRow = -1;
     private int selectedCol = -1;
     private int score = 0;
-    private int moves = 20;
+    private int moves = 5;
     private int fishEarned = 0;
     private String currentUser;
 
