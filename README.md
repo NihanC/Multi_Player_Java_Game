@@ -13,4 +13,4 @@ When playing our game, there are a few things to note:
 Use the app in light mode, otherwise texts will not be as visible due to insufficient contrast with the background.
 Also, the app is run in landscape mode! So be sure to turn your device or set the emulator to landscape.
 
-To create this app, we used android version Panda 2.
+To create this app, we used android version Panda 2. Apart from the standard gradle libraries, no external libraries were used.
