@@ -19,6 +19,7 @@ import be.kuleuven.gt.a306.helperclass.HotbarManager;
 import be.kuleuven.gt.a306.helperclass.InventoryManager;
 import be.kuleuven.gt.a306.helperclass.PlayerInventory;
 import be.kuleuven.gt.a306.helperclass.SessionManager;
+import android.widget.FrameLayout;
 
 public class MonsterMinigame extends AppCompatActivity {
 
@@ -102,7 +103,7 @@ public class MonsterMinigame extends AppCompatActivity {
             public void onTick(long millisUntilFinished) {
                 int secondsLeft = (int) (millisUntilFinished / 1000);
                 timerText.setText("⏱ " + secondsLeft);
-                if (secondsLeft % 3 == 0) {
+                if (secondsLeft % 2 == 0) {
                     moveMonsterToRandomPosition();
                 }
             }
@@ -140,18 +141,7 @@ public class MonsterMinigame extends AppCompatActivity {
         }
     }
 
-    private void killMonster() {
-        monstersKilled++;
-        score += XP_KILL_BONUS;
-        xpEarned += XP_KILL_BONUS;
 
-        Toast.makeText(this, "Monster killed! 💀 +" + XP_KILL_BONUS + " bonus XP!", Toast.LENGTH_SHORT).show();
-
-        monsterHp = MONSTER_MAX_HP;
-        monsterHpBar.setProgress(100);
-        moveMonsterToRandomPosition();
-        updateUI();
-    }
 
     private void moveMonsterToRandomPosition() {
         monsterImage.post(() -> {
@@ -166,8 +156,8 @@ public class MonsterMinigame extends AppCompatActivity {
             ObjectAnimator animX = ObjectAnimator.ofFloat(monsterImage, "x", monsterImage.getX(), newX);
             ObjectAnimator animY = ObjectAnimator.ofFloat(monsterImage, "y", monsterImage.getY(), newY);
 
-            animX.setDuration(500);
-            animY.setDuration(500);
+            animX.setDuration(300);
+            animY.setDuration(300);
             animX.setInterpolator(new DecelerateInterpolator());
             animY.setInterpolator(new DecelerateInterpolator());
 
@@ -223,6 +213,51 @@ public class MonsterMinigame extends AppCompatActivity {
             @Override
             public void onFailure(String error) {}
         });
+    }
+    private void killMonster() {
+        monstersKilled++;
+        score += XP_KILL_BONUS;
+        xpEarned += XP_KILL_BONUS;
+
+        Toast.makeText(this, "Monster killed! 💀 +" + XP_KILL_BONUS + " bonus!", Toast.LENGTH_SHORT).show();
+
+        // Stop the timer
+        if (countDownTimer != null) countDownTimer.cancel();
+
+        // Show amethyst overlay
+        FrameLayout root = findViewById(android.R.id.content);
+
+        ImageView amethyst = new ImageView(this);
+        amethyst.setImageResource(R.drawable.amethyst);
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(200, 200);
+        params.gravity = android.view.Gravity.CENTER;
+        params.topMargin = -100;
+        amethyst.setLayoutParams(params);
+        root.addView(amethyst);
+
+        TextView acquired = new TextView(this);
+        acquired.setText("Amethyst Acquired!");
+        acquired.setTextColor(0xFFFFD700);
+        acquired.setTextSize(24);
+        acquired.setTypeface(null, android.graphics.Typeface.BOLD);
+        FrameLayout.LayoutParams textParams = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT
+        );
+        textParams.gravity = android.view.Gravity.CENTER;
+        textParams.topMargin = 120;
+        acquired.setLayoutParams(textParams);
+        root.addView(acquired);
+
+        // End game and remove overlay after 4 seconds
+        root.postDelayed(() -> {
+            root.removeView(amethyst);
+            root.removeView(acquired);
+            endGame();
+        }, 4000);
+
+        gameRunning = false;
+        monsterImage.setOnClickListener(null);
     }
 
     @Override
