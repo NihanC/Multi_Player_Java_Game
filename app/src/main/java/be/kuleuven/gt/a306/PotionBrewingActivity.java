@@ -38,7 +38,6 @@ import be.kuleuven.gt.a306.helperclass.XpBoostable;
 public class PotionBrewingActivity extends AppCompatActivity
         implements MemorizationPhase, XpBoostable {
 
-    private Button toVillage;
     private HotbarManager hotbarManager;
     private Button activateButton;
     private double xpMultiplier = 1.0;
@@ -112,8 +111,6 @@ public class PotionBrewingActivity extends AppCompatActivity
         setupListeners();
 
         startNewRound();
-
-        toVillage = findViewById(R.id.potionToVillage);
 
     }
 
