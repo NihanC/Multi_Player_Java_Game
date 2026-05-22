@@ -46,6 +46,7 @@ public class SpellMinigameActivity extends AppCompatActivity {
     private DataBaseService db;
     private String currentUser;
 
+    //So phone pronounces the spell
     private TextToSpeech textToSpeech;
 
     @Override
@@ -133,11 +134,14 @@ public class SpellMinigameActivity extends AppCompatActivity {
         progressText.setText("Round " + (currentRound + 1) + "/" + TOTAL_ROUNDS
                 + " | Correct: " + correctAnswers + "/" + TOTAL_ROUNDS);
 
+        //Deactivates the button to speak while phone is pronouncing spell
         speakButton.setEnabled(false);
 
+        //Sets the volume of the voice
         Bundle params = new Bundle();
         params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 0.85f);
 
+        //The phone pronounces the current spell
         textToSpeech.speak(
                 roundSpells[currentRound],
                 TextToSpeech.QUEUE_FLUSH,
@@ -145,9 +149,11 @@ public class SpellMinigameActivity extends AppCompatActivity {
                 "spell_" + currentRound
         );
 
+        //After 2.5 seconds, it activates the button enabling the player to speak
         speakButton.postDelayed(() -> speakButton.setEnabled(true), 2500);
     }
 
+    //Permission to use the microphone
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
@@ -162,10 +168,12 @@ public class SpellMinigameActivity extends AppCompatActivity {
     }
 
     private void startSpeechRecognition() {
+        //Stops phone voice so it does not iterfere when listening
         if (textToSpeech != null) {
             textToSpeech.stop();
         }
 
+        //Creates an Android intent to recognise the voice
         Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         intent.putExtra(
                 RecognizerIntent.EXTRA_LANGUAGE_MODEL,
@@ -187,10 +195,13 @@ public class SpellMinigameActivity extends AppCompatActivity {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
 
+        //checks if result comes from the speech recognition and if it valid
         if (requestCode == SPEECH_REQUEST_CODE && resultCode == RESULT_OK && data != null) {
+            //retrieves the possible sentences detected
             ArrayList<String> results =
                     data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
 
+            //if there are results, it checks the first one and compares it with the correct answer
             if (results != null && !results.isEmpty()) {
                 checkAnswer(results.get(0));
             }
@@ -224,6 +235,7 @@ public class SpellMinigameActivity extends AppCompatActivity {
             return true;
         }
 
+        //if the first 4 letter coincides it also accepts it
         if (spoken.length() >= 4 && target.length() >= 4) {
             return spoken.substring(0, 4).equals(target.substring(0, 4));
         }
