@@ -66,10 +66,6 @@ public class PotionBrewingActivity extends AppCompatActivity
     private TextView resultScore;
     private Button continueButton;
 
-    private TextView xpValue;
-
-    private TextView levelValue;
-
 
     private Recipe targetRecipe;
     private final Map<Ingredient, Integer> playerInput = new HashMap<>();
@@ -128,9 +124,6 @@ public class PotionBrewingActivity extends AppCompatActivity
         resultTitle = findViewById(R.id.resultTitle);
         resultScore = findViewById(R.id.resultScore);
         continueButton = findViewById(R.id.continueButton);
-
-        xpValue = findViewById(R.id.xpValue);
-        levelValue = findViewById(R.id.levelValue);
 
         activateButton = findViewById(R.id.activateButton);
     }
