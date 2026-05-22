@@ -37,9 +37,11 @@ public class MarketActivity extends AppCompatActivity{
 
     private View abandonedStall;
 
+    //elements of the shop
     private LinearLayout shopBox;
     private LinearLayout shopGrid;
     private TextView shopTitle;
+    //
 
     private LinearLayout myStallBox;
     private LinearLayout myInventoryGrid;
@@ -48,27 +50,36 @@ public class MarketActivity extends AppCompatActivity{
     private TextView sellValueText;
     private TextView myStallResources;
 
+
+    // control if your stall has been cleaned and its current cleaning percentage
     private int cleaningProgress = 0;
     private boolean stallCleaned = false;
 
+    //saves the current currencies of the player
     private int berries = 0;
     private int wood = 0;
     private int fish = 0;
 
+    //local lists to show the inventory in the market
     private ArrayList<String> inventoryNames=new ArrayList<>();
     private ArrayList<Integer> inventoryImages=new ArrayList<>();
+    private ArrayList<Integer> inventoryQuantities = new ArrayList<>();
 
+
+    //saves which item the player selected to sell
     private String selectedSellItem=null;
 
+    //buttons to open shops
     private Button potionStallButton;
     private Button toolStallButton;
     private Button spellStallButton;
+
+    //main layout, used to change layouts when your shop is clean
     private View mainLayout;
 
     private DataBaseService db;
     private String currentUser;
 
-    private ArrayList<Integer> inventoryQuantities = new ArrayList<>();
     private int inventoryPage = 0;
     private static final int ITEMS_PER_PAGE = 7;
     private HotbarManager hotbarManager;
@@ -174,8 +185,6 @@ public class MarketActivity extends AppCompatActivity{
 
 
     //buy (1)
-
-
     private void openPotionShop() {
         if (PlayerState.getInstance().getLevel() < 2) {
             messageText.setText("Potions unlock at level 2.");
@@ -202,7 +211,6 @@ public class MarketActivity extends AppCompatActivity{
         addShopItem(Items.REINFORCED_AXE);
         addShopItem(Items.SWORD);
         addShopItem(Items.WAND);
-        //addShopItem("Hammer", R.drawable.ic_settings, "wood", 4);
     }
 
     private void openSpellShop() {
@@ -348,18 +356,18 @@ public class MarketActivity extends AppCompatActivity{
         });
     }
 
-    private void addOrIncreaseLocalItem(Items item) {
-        int index = inventoryNames.indexOf(item.getName());
-
-        if (index == -1) {
-            inventoryNames.add(item.getName());
-            inventoryImages.add(item.getDrawableRes());
-            inventoryQuantities.add(1);
-        } else {
-            int currentQuantity = inventoryQuantities.get(index);
-            inventoryQuantities.set(index, currentQuantity + 1);
-        }
-    }
+//    private void addOrIncreaseLocalItem(Items item) {
+//        int index = inventoryNames.indexOf(item.getName());
+//
+//        if (index == -1) {
+//            inventoryNames.add(item.getName());
+//            inventoryImages.add(item.getDrawableRes());
+//            inventoryQuantities.add(1);
+//        } else {
+//            int currentQuantity = inventoryQuantities.get(index);
+//            inventoryQuantities.set(index, currentQuantity + 1);
+//        }
+//    }
 
     //sell (1)
     private void openMyStall() {
@@ -510,6 +518,7 @@ public class MarketActivity extends AppCompatActivity{
         });
     }
 
+
     private String getSellValueText(String itemName) {
         Items item = Items.fromName(itemName);
 
@@ -614,7 +623,7 @@ public class MarketActivity extends AppCompatActivity{
         loadInventoryFromInventoryManager();
     }
 
-    // New helper — rebuilds local display lists from InventoryManager's in-memory state
+    // New helper: rebuilds local display lists from InventoryManager's in-memory state
     private void loadInventoryFromInventoryManager() {
         inventoryNames.clear();
         inventoryImages.clear();
@@ -645,13 +654,13 @@ public class MarketActivity extends AppCompatActivity{
         }
     }
 
-    private int getImageForItem(String itemName) {
-        Items item = Items.fromName(itemName);
-
-        if (item == null) return R.drawable.ic_settings;
-
-        return item.getDrawableRes();
-    }
+//    private int getImageForItem(String itemName) {
+//        Items item = Items.fromName(itemName);
+//
+//        if (item == null) return R.drawable.ic_settings;
+//
+//        return item.getDrawableRes();
+//    }
 
     private void refreshUI() {
         String panelText =
