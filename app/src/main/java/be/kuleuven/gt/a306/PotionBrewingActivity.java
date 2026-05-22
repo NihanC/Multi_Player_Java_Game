@@ -38,7 +38,6 @@ import be.kuleuven.gt.a306.helperclass.XpBoostable;
 public class PotionBrewingActivity extends AppCompatActivity
         implements MemorizationPhase, XpBoostable {
 
-    private Button toVillage;
     private HotbarManager hotbarManager;
     private Button activateButton;
     private double xpMultiplier = 1.0;
@@ -66,10 +65,6 @@ public class PotionBrewingActivity extends AppCompatActivity
     private TextView resultTitle;
     private TextView resultScore;
     private Button continueButton;
-
-    private TextView xpValue;
-
-    private TextView levelValue;
 
 
     private Recipe targetRecipe;
@@ -113,8 +108,6 @@ public class PotionBrewingActivity extends AppCompatActivity
 
         startNewRound();
 
-        toVillage = findViewById(R.id.potionToVillage);
-
     }
 
     private void bindViews() {
@@ -131,9 +124,6 @@ public class PotionBrewingActivity extends AppCompatActivity
         resultTitle = findViewById(R.id.resultTitle);
         resultScore = findViewById(R.id.resultScore);
         continueButton = findViewById(R.id.continueButton);
-
-        xpValue = findViewById(R.id.xpValue);
-        levelValue = findViewById(R.id.levelValue);
 
         activateButton = findViewById(R.id.activateButton);
     }

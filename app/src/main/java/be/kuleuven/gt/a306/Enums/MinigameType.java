@@ -9,7 +9,6 @@ import be.kuleuven.gt.a306.SpellMinigameActivity;
 import be.kuleuven.gt.a306.login.LoginPage;
 
 public enum MinigameType {
-    example(0, "example", LoginPage.class),
     POTION_BREWING(1, "Potion Brewing", PotionBrewingActivity.class),
     FOREST(2, "Forest", ForestMinigame.class),
     FISHING(3, "Fishing", FishingMinigame.class),
@@ -17,12 +16,6 @@ public enum MinigameType {
     SPELL_ACADEMY(5, "Spell Academy", SpellMinigameActivity.class),
     MONSTER(6, "Monster", MonsterMinigame.class);
 
-//    BANK(3, "Royal Bank", BankActivity.class),
-//    ENCHANTED_GARDEN(4, "Enchanted Garden", EnchantedGardenActivity.class),
-//    TROLL_RIDDLE(5, "Troll's Riddle", TrollRiddleActivity.class),
-//    MEMORY_BALL(6, "Princess's Memory Ball", MemoryBallActivity.class),
-//    TEA_PARTY(7, "Tea Party Seating", TeaPartyActivity.class),
-//    MAGIC_MIRROR(8, "Magic Mirror", MagicMirrorActivity.class);
     private final int minigameId;
     private final String displayName;
     private final Class<?> activityClass;

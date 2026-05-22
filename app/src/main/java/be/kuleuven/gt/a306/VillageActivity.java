@@ -40,7 +40,6 @@ public class VillageActivity extends AppCompatActivity {
 
     private ConstraintLayout worldLayer;
     private ImageView character;
-    private HudView hud;
 
     private final List<Portal> portals = new ArrayList<>();
     private AnimatorSet currentAnimation;
@@ -53,7 +52,6 @@ public class VillageActivity extends AppCompatActivity {
 
         worldLayer = findViewById(R.id.worldLayer);
         character = findViewById(R.id.avatar_default);
-        hud = findViewById(R.id.hud);
         Btnlogout = findViewById(R.id.BtnLogout);
         hotbarManager = new HotbarManager(this, findViewById(android.R.id.content));
         InventoryManager.getInstance().ensureLoaded(this, () ->
@@ -94,7 +92,6 @@ public class VillageActivity extends AppCompatActivity {
     private void setupTapToMove() {
         worldLayer.setOnTouchListener((view, event) -> {
             if (event.getAction() == MotionEvent.ACTION_UP) {
-                hotbarManager.onWorldTap(event.getX(), event.getY(), null);
                 walkTo(event.getX(), event.getY());
                 return true;
             }
