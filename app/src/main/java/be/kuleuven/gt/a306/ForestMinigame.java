@@ -73,13 +73,6 @@ public class ForestMinigame extends AppCompatActivity {
 
         loadCurrencies();
 
-        //treeButton1.setOnClickListener(v -> showPopupTree("+10 wood", v));
-        //treeButton2.setOnClickListener(v -> showPopupTree("+10 wood", v));
-        //berryButton1.setOnClickListener(v -> showPopupBerry("+5 berries", v));
-        //berryButton2.setOnClickListener(v -> showPopupBerry("+5 berries", v));
-        //berryButton3.setOnClickListener(v -> showPopupBerry("+5 berries", v));
-        //berryButton4.setOnClickListener(v -> showPopupBerry("+5 berries", v));
-
         treeButton1.setOnClickListener(v -> collectWood(v));
         treeButton2.setOnClickListener(v -> collectWood(v));
 
@@ -90,10 +83,10 @@ public class ForestMinigame extends AppCompatActivity {
 
         hotbarManager = new HotbarManager(this, findViewById(android.R.id.content));
         if (InventoryManager.getInstance().getInventory() != null) {
-            // Already loaded — refresh immediately
+            // Already loaded: refresh immediately
             hotbarManager.refresh(findViewById(android.R.id.content));
         } else {
-            // Not yet loaded — load then refresh
+            // Not yet loaded: load then refresh
             InventoryManager.getInstance().loadFromDB(new DataBaseService.PlayerItemsCallback() {
 
                 @Override
@@ -111,50 +104,6 @@ public class ForestMinigame extends AppCompatActivity {
 
     }
 
-    private void consumeSelectedHotbarItem() {
-        if (hotbarManager == null) return;
-
-        int selectedIndex = hotbarManager.getSelectedIndex();
-        InventorySlot slot = hotbarManager.getSelectedSlot();
-
-        if (selectedIndex == -1 || slot == null || slot.isEmpty()) return;
-
-        Items item = slot.getItem();
-        String itemName = item.getName();
-
-        InventoryManager.getInstance().getInventory().decreaseHotbarItem(selectedIndex);
-        InventoryManager.getInstance().getInventory().decreaseBackpackItem(item);
-
-        db.decreaseInventoryItem(
-                PlayerState.getInstance().getPlayerId(),
-                itemName,
-                new DataBaseService.VolleyCallback() {
-                    @Override
-                    public void onSuccess(boolean result) {
-                        db.deleteEmptyInventoryItems(
-                                PlayerState.getInstance().getPlayerId(),
-                                new DataBaseService.VolleyCallback() {
-                                    @Override
-                                    public void onSuccess(boolean result) {}
-
-                                    @Override
-                                    public void onFailure(String error) {}
-                                }
-                        );
-                    }
-
-                    @Override
-                    public void onFailure(String error) {}
-                }
-        );
-
-        hotbarManager.refresh(findViewById(android.R.id.content));
-    }
-
-    private Items getSelectedHotbarItem() {
-        if (hotbarManager == null) return null;
-        return hotbarManager.getSelectedItem();
-    }
     private void loadCurrencies() {
         db.getPlayerCurrencies(currentUser, new DataBaseService.CurrencyCallback() {
             @Override
@@ -174,6 +123,13 @@ public class ForestMinigame extends AppCompatActivity {
             }
         });
     }
+
+
+    private Items getSelectedHotbarItem() {
+        if (hotbarManager == null) return null;
+        return hotbarManager.getSelectedItem();
+    }
+
 
     private void collectWood(View v) {
         Items selected = getSelectedHotbarItem();
@@ -255,6 +211,46 @@ public class ForestMinigame extends AppCompatActivity {
                 showPopupBerry("Error saving berries", v);
             }
         });
+    }
+
+    private void consumeSelectedHotbarItem() {
+        if (hotbarManager == null) return;
+
+        int selectedIndex = hotbarManager.getSelectedIndex();
+        InventorySlot slot = hotbarManager.getSelectedSlot();
+
+        if (selectedIndex == -1 || slot == null || slot.isEmpty()) return;
+
+        Items item = slot.getItem();
+        String itemName = item.getName();
+
+        InventoryManager.getInstance().getInventory().decreaseHotbarItem(selectedIndex);
+        InventoryManager.getInstance().getInventory().decreaseBackpackItem(item);
+
+        db.decreaseInventoryItem(
+                PlayerState.getInstance().getPlayerId(),
+                itemName,
+                new DataBaseService.VolleyCallback() {
+                    @Override
+                    public void onSuccess(boolean result) {
+                        db.deleteEmptyInventoryItems(
+                                PlayerState.getInstance().getPlayerId(),
+                                new DataBaseService.VolleyCallback() {
+                                    @Override
+                                    public void onSuccess(boolean result) {}
+
+                                    @Override
+                                    public void onFailure(String error) {}
+                                }
+                        );
+                    }
+
+                    @Override
+                    public void onFailure(String error) {}
+                }
+        );
+
+        hotbarManager.refresh(findViewById(android.R.id.content));
     }
 
     private void showPopupTree(String text, View clickedView){
