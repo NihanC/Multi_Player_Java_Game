@@ -1,3 +1,5 @@
+Attention!! To connect to this game, you have to be connect to a KU Leuven network or a VPN.
+
 Login credentials you can use to log in:
 
     - username: test1 
