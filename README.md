@@ -1,4 +1,5 @@
-Attention!! To connect to this game, you have to be connect to a KU Leuven network or a VPN.
+Attention!! To connect to this game, you have to be connect to a KU Leuven network or a VPN. 
+This is an adventure game in which player levels up and unlocks other minigames by playing different minigames. You can also send resources to your friends through the bank. The goal of this game is to reach the end minigame and defeat the mob. You can also just enjoy the minigame and don't have to reach a certain goal, there is some relaxing music in the background for you to enjoy :)
 
 Login credentials you can use to log in:
 
