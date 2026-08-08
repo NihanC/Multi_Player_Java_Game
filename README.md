@@ -32,3 +32,4 @@ We used various design patterns in the app, each for different reasons:
 7. Null Object / safe default — InventorySlot.isEmpty() and BackpackActivity.safeGet() centralise all null and bounds checks so no caller ever needs to write if (slot != null && slot.getItem() != null && slot.getQuantity() > 0).
 
 8. Interface injection — Items.use() implementations cast the Context to MemorizationPhase, XpBoostable, or ResourceBoostable before applying their effect, so a potion only activates in Activities that declare support for it, with no coupling in either direction.
+"# Multi_Player_Java_Game" 
